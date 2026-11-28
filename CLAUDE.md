@@ -312,6 +312,10 @@ without seeing them, and her uncover was flagged "เปิดตัวเลื
 (no `noCover`, stem not an option-picking one, `optPick`; 178 of 589 text-option items now always show options; they still clear
 by the 3-different-days rule). Escape button "ข้อนี้ต้องเห็นตัวเลือกก่อนถึงจะตอบได้" → `coverNeed:true`, never fast; parent page 🙈
 lists those qids: nightly run / next chat adds `noCover` to them. Rule: docs/writing-content.md "Hidden options only where …".
+**Passage questions outside their passage (fixed 28 Nov, same night):** ps1-1 came back in a review with no text ("คำถามอะไร งง").
+Now any question from a `kind:"passage"` set (or its twin) shows its passage open above the stem wherever it is served
+(`passageSetOf`, `passageDetails(set,away)`), with read-aloud; such items are never `coverable`; letter replies fold the passage
+under the stem. verify.js test "a passage question served in a review carries its passage".
 
 ## Reason check: "none of these fits" (22 Nov 2026, built)
 After a right or wrong answer on an item with `check`, she can tap "✍️ วิธีคิดของฉันไม่ตรงกับข้อไหนเลย" and write her own

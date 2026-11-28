@@ -718,7 +718,7 @@ async function importCode(raw, asTest){
 }
 
 /* ---------- updates: GitHub Pages lets the browser keep an old copy for a while, so check for a newer build ---------- */
-const BUILD="2026-11-28 23:07";
+const BUILD="2026-11-28 23:53";
 async function checkUpdate(){ if(!/^https?:/.test(location.protocol)||typeof db!=="undefined"&&db) return;
   try{ const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text(); const m=t.match(/const BUILD="(\d{4}-\d\d-\d\d \d\d:\d\d)"/);
     if(m&&m[1]!==BUILD&&!m[1].includes("@@")&&!document.getElementById("updbar")){ const d=document.createElement("button"); d.id="updbar"; d.className="btn";
@@ -761,7 +761,7 @@ function numify(q){
 const OPT_PICK=/(ข้อสรุป|ข้อความ|คำกล่าว|ประโยค|คำอธิบาย|การทดลอง|ตัวเลือก|เหตุผล)\S{0,4}ใด|ใคร\S{0,14}(ถูก|ผิด|เหมาะ|ดีกว่า)|ข้อใด/;
 const OPT_VALUE=/(เท่ากับ|คือ|ได้|มีค่า|มีค่าเท่ากับ)\s*ข้อใด/;
 function optPick(q){ const t=String(q&&q.q||""); return OPT_PICK.test(t.replace(OPT_VALUE,"")) }
-function coverable(q){ return !!q&&!q.noCover&&!optPick(q) }
+function coverable(q){ return !!q&&!q.noCover&&!optPick(q)&&!passageSetOf(q) }
 function recallize(q){
   if(q.num||!q.opts) return q;
   const n=numify(q); return n?{...n,recall:true}:coverable(q)?{...q,cover:true}:q;
@@ -2196,7 +2196,7 @@ function renderStep(){
   }
   const card = `<section class="card${inl?" wscur":""}"${inl?' id="ws-cur"':""}>${inl?`<span class="wsno2">ข้อ ${st._n||"?"} · กำลังทำ</span>`:header()}
     <span class="row" style="gap:6px">${S.set.kind==="mixed"?`<span class="chip">${/^s/.test(q.spell||"")?"🔬 วิทย์":"📐 คณิต"}</span>`:""}<span class="chip l${q.level}">${LV[q.level]}${S.set.kind==="mixed"&&!ans?"":" · "+esc(q.topic)}</span>${q.en?`<span class="chip">English corner</span>`:""}</span>
-    ${st.passage?passageDetails():""}
+    ${st.passage?passageDetails():passageSetOf(q)?passageDetails(passageSetOf(q),true):""}
     <p class="prompt">${qLines(gloss(q.q))}</p>
     ${figHtml(q.fig)}${friendHtml(q)}
     ${q.predict&&S.predictPick!=null&&!ans?`<p class="small muted">🔮 ทายไว้ว่า: ${esc(q.predict.opts[S.predictPick])}</p>`:""}
@@ -2224,7 +2224,7 @@ function renderStep(){
   if(qb){ if(qb.disabled) RD.timer=setTimeout(()=>{ qb.disabled=false; qb.dataset.label="🔊 ฟังโจทย์"; if(RD.where!=="q") qb.textContent="🔊 ฟังโจทย์" },waitMs);
     qb.onclick=()=>readAloud("q",[q.q,...(q.fig&&q.fig.desc?["รูป: "+q.fig.desc]:[]),...(q.num||(q.cover&&!S.uncovered)?[]:q.opts.map((o,k)=>`ตัวเลือกที่ ${k+1}. ${o}`))],()=>{S.listenQ=(S.listenQ||0)+1}) }
   const eb=$v.querySelector('[data-read="ex"]'); if(eb) eb.onclick=()=>readAloud("ex",[q.ex],()=>{S.listenEx=(S.listenEx||0)+1});
-  bindPassage();
+  bindPassage(st.passage?null:passageSetOf(q));
   if(RD.where&&RD.box&&!RD.box.isConnected){ const nb=$v.querySelector(`[data-read="${RD.where}"]`); if(nb){ (nb.closest(".row")||nb).insertAdjacentElement("afterend",RD.box); nb.textContent="⏹ หยุดอ่าน" } }
   const ucn=document.getElementById("uncover-need"); if(ucn) ucn.onclick=()=>{ S.uncovered=true; S.coverNeed=true; S.coverSec=Math.round((Date.now()-S.qStart)/1000); S.coverFloor=0; const y=window.scrollY; renderStep(); window.scrollTo({top:y}) };
   const uc=document.getElementById("uncover"); if(uc) uc.onclick=()=>{ S.uncovered=true; S.coverSec=Math.round((Date.now()-S.qStart)/1000); S.coverFloor=coverFloor(q); const y=window.scrollY; renderStep(); window.scrollTo({top:y}) };
@@ -2570,8 +2570,11 @@ function passageHtml(set){ const P=set.passage;
   return `<div class="passage"><b>${esc(P.title)}</b>${P.paras.map(x=>`<p>${gloss(x)}</p>`).join("")}
     ${P.table?`<div style="overflow-x:auto"><table class="mt">${P.table.caption?`<caption class="small muted" style="text-align:left">${esc(P.table.caption)}</caption>`:""}<thead><tr>${P.table.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${P.table.rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}</div>` }
 function passageText(set){ const P=set.passage; return [P.title,...P.paras,...(P.table?[(P.table.caption||"ตาราง")+": "+P.table.rows.map(r=>r.map((x,k)=>P.table.cols[k]+" "+x).join(", ")).join(". ")]:[])] }
-function passageDetails(){ return `<details class="small"><summary>📄 ดูบทความอีกครั้ง</summary>${passageHtml(S.set)}<div style="margin-top:6px">${readBtn("passage","🔊 ฟังบทความ")}</div></details>` }
-function bindPassage(){ const b=$v.querySelector('[data-read="passage"]'); if(b) b.onclick=()=>readAloud("passage",passageText(S.set),()=>{S.listenPassage=(S.listenPassage||0)+1}) }
+/* a passage question served outside its own passage set (mistake review, sweep, due check, twin, letter): 28 Nov, ps1-1 came
+   back in a review with no text and she typed "คำถามอะไร งง". Every such question now carries its passage, open, above the stem. */
+function passageSetOf(q){ if(!q) return null; const e=QBANK[q.of||q.id]||QBANK[q.id]; return e&&e.set&&e.set.kind==="passage"&&e.set.passage?e.set:null }
+function passageDetails(set,away){ set=set||S.set; return `<details class="small"${away?" open":""}><summary>${away?"📄 บทความของข้อนี้ (อ่านก่อนตอบ)":"📄 ดูบทความอีกครั้ง"}</summary>${passageHtml(set)}<div style="margin-top:6px">${readBtn("passage","🔊 ฟังบทความ")}</div></details>` }
+function bindPassage(set){ const b=$v.querySelector('[data-read="passage"]'); if(b) b.onclick=()=>readAloud("passage",passageText(set||S.set),()=>{S.listenPassage=(S.listenPassage||0)+1}) }
 function renderPassage(){
   const chars=S.set.passage.paras.join("").length;
   $v.innerHTML=`<section class="card">${header()}
@@ -2959,7 +2962,7 @@ function qShow(q){ return `<p class="prompt" style="margin:4px 0">${qLines(esc(q
 function replyHtml(r){ if(!r) return ""; const q=qLookup(r.qid), ask=r.ask||(r.qid?(myAsks().find(c=>c.qid===r.qid)||{}).ask:"");
   const who=esc(nm("{name}")), ans=`<p style="white-space:pre-wrap;margin:6px 0 0">${esc(nm(r.text||""))}</p>${figHtml(r.fig)}`;
   if(!q) return `<div class="lreply" data-lr="${esc(r.qid||"")}" data-found="0">${ask?`<p class="small">✍️ ${who}ถามว่า “${esc(ask)}”</p>`:""}${ans}</div>`;
-  return `<div class="lreply" data-lr="${esc(r.qid)}" data-found="1"><span class="eyebrow" style="text-transform:none">โจทย์ที่ถาม${q.topic?" · "+esc(q.topic):""}</span>${qShow(q)}
+  return `<div class="lreply" data-lr="${esc(r.qid)}" data-found="1"><span class="eyebrow" style="text-transform:none">โจทย์ที่ถาม${q.topic?" · "+esc(q.topic):""}</span>${passageSetOf(q)?`<details class="small"><summary>📄 บทความของข้อนี้</summary>${passageHtml(passageSetOf(q))}</details>`:""}${qShow(q)}
     ${ask?`<p class="small lask">✍️ ${who}ถามว่า “${esc(ask)}”</p>`:""}<div class="lans"><b class="small">ตอบ</b>${ans}</div></div>` }
 function letterBody(L,cls){ const p=t=>t?`<p class="${cls||""}" style="white-space:pre-wrap">${esc(nm(t))}</p>`:"";
   return p(L.text)+(L.replies||[]).map(replyHtml).join("")+p(L.end) }

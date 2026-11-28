@@ -481,6 +481,18 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     await play(false); const it=await pg.evaluate(qid=>{ const a=mine().filter(a=>a.type==="review").pop(); return a&&a.items.find(x=>x.qid===qid) },qid);
     if(!it||!it.coverNeed) return "the record lacks coverNeed: "+JSON.stringify(it) });
 
+  await T("a passage question served in a review carries its passage (28 Nov)",async()=>{ await noToday();
+    const qid=await pg.evaluate(()=>{ const s=SETS.find(s=>s.kind==="passage"); return s&&s.practice[0].id });
+    if(!qid) return "no passage set";
+    const day=n=>new Date(Date.now()+86400000-n*86400000).toISOString();
+    await reset([{type:"passage",setId:"x",topic:"x",startedAt:day(3),endedAt:day(3),durationSec:60,correct:0,total:1,items:[{qid,level:2,correct:false}]}]);
+    await pg.evaluate(()=>startReview(1)); await pg.waitForTimeout(200);
+    const cur=await pg.evaluate(()=>S&&S.steps&&S.steps[S.i]&&S.steps[S.i].q&&S.steps[S.i].q.id);
+    if(cur!==qid) return "the review did not serve the passage question first: "+cur;
+    if(!await pg.locator("details[open] .passage").count()) return "the passage is not shown open above the question";
+    if(await pg.locator("#uncover").count()) return "a passage question still hides its options";
+    if(await pg.evaluate(()=>coverable(QBANK[SETS.find(s=>s.kind==="passage").practice[0].id].q))) return "passage questions are coverable" });
+
   await T("home renders on special days and wave intros",async()=>{ await noToday(); await reset();
     await pg.evaluate(()=>{ localStorage.removeItem("fieldnote.waveSeen"); CAL.checkpoints=[...(CAL.checkpoints||[]),{date:isoDay(todayKey()),kind:"full",subject:"คณิต"}]; render() });
     await pg.waitForTimeout(900);
