@@ -117,6 +117,13 @@ original with options hidden until she has thought ("คิดแล้ว ข�
   ignore them in analysis too.
 
 
+**Hidden options only where she can answer first (28 Nov 2026).** A review hides a text-option question's choices
+("คิดแล้ว ขอดูตัวเลือก") only if the stem can be answered without them. Stems that pick one of the options themselves
+("ข้อสรุปใด…", "ข้อความใด…", "การทดลองใด…", "ข้อใดถูกต้อง", "ข้อใดเป็น…", "ใครพูดถูก") are never hidden (`optPick` in app.html;
+"… เท่ากับข้อใด" / "คือข้อใด" stays hidden, she can work the value out). If a new item asks her to choose among statements in other
+words, add `"noCover": true`. Under the hidden options she also has "ข้อนี้ต้องเห็นตัวเลือกก่อนถึงจะตอบได้": it opens them without
+the too-fast flag and records `coverNeed:true`; the parent page lists those qids (🙈) — give each one `noCover` or rewrite the stem.
+
 ## Reason check (right answer, wrong reasoning)
 
 She often skips the explanation when she is right, so a lucky or wrong-method right answer goes unnoticed.

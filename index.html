@@ -718,7 +718,7 @@ async function importCode(raw, asTest){
 }
 
 /* ---------- updates: GitHub Pages lets the browser keep an old copy for a while, so check for a newer build ---------- */
-const BUILD="2026-11-27 23:07";
+const BUILD="2026-11-28 22:18";
 async function checkUpdate(){ if(!/^https?:/.test(location.protocol)||typeof db!=="undefined"&&db) return;
   try{ const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text(); const m=t.match(/const BUILD="(\d{4}-\d\d-\d\d \d\d:\d\d)"/);
     if(m&&m[1]!==BUILD&&!m[1].includes("@@")&&!document.getElementById("updbar")){ const d=document.createElement("button"); d.id="updbar"; d.className="btn";
@@ -754,9 +754,17 @@ function numify(q){
   const ans=parseAns(m[q.a][1]); if(!isFinite(ans)) return null;
   return {...q,num:true,answer:ans,answerText:m[q.a][1].trim(),tol:Math.max(0.01,Math.abs(ans)*0.005),unit};
 }
+/* hidden options need a question she can answer before seeing the choices. "Which conclusion / statement / experiment ...",
+   "ข้อใดถูกต้อง", "ข้อใดเป็นสารบริสุทธิ์" pick one of the options themselves, so hiding them asks the impossible and the
+   uncover was then flagged as too fast (sw-s23-2, 28 Nov). Such stems are never hidden; "… เท่ากับข้อใด" (a value she can work
+   out) still is. A content item can opt out by hand with "noCover": true; the escape button records coverNeed (see below). */
+const OPT_PICK=/(ข้อสรุป|ข้อความ|คำกล่าว|ประโยค|คำอธิบาย|การทดลอง|ตัวเลือก|เหตุผล)\S{0,4}ใด|ใคร\S{0,14}(ถูก|ผิด|เหมาะ|ดีกว่า)|ข้อใด/;
+const OPT_VALUE=/(เท่ากับ|คือ|ได้|มีค่า|มีค่าเท่ากับ)\s*ข้อใด/;
+function optPick(q){ const t=String(q&&q.q||""); return OPT_PICK.test(t.replace(OPT_VALUE,"")) }
+function coverable(q){ return !!q&&!q.noCover&&!optPick(q) }
 function recallize(q){
   if(q.num||!q.opts) return q;
-  const n=numify(q); return n?{...n,recall:true}:{...q,cover:true};
+  const n=numify(q); return n?{...n,recall:true}:coverable(q)?{...q,cover:true}:q;
 }
 /* exam style (first round has a written/fill-in part): level-3 questions, and level 2 in exam-style mixed sets, are answered
    by typing the number instead of choosing, whenever the options allow it. A question can opt out with "fill": false. */
@@ -2129,7 +2137,8 @@ function renderStep(){
       <span class="small muted">ทายตามความรู้สึกก่อน ยังไม่ต้องคำนวณ ทายผิดไม่เสียอะไร แล้วค่อยมาเช็กว่าตรงไหม</span></div>`;
   } else if(q.cover&&!ans&&!S.uncovered){
     body=`<div class="feedback trialbox"><b>🧠 ข้อนี้เคยเจอแล้ว</b><span class="small">ลองคิดคำตอบในใจหรือในกระดาษทดก่อน ว่าต้องใช้วิธีไหน ได้คำตอบอะไร แล้วค่อยกดดูตัวเลือก</span>
-      <button class="btn" id="uncover" type="button">คิดแล้ว ขอดูตัวเลือก</button></div>`;
+      <button class="btn" id="uncover" type="button">คิดแล้ว ขอดูตัวเลือก</button>
+      <button class="btn ghost small" id="uncover-need" type="button">ข้อนี้ต้องเห็นตัวเลือกก่อนถึงจะตอบได้</button></div>`;
   } else if(q.num){
     const coarse=matchMedia("(pointer: coarse)").matches;
     body = `<div class="num"><input id="numin" inputmode="${coarse?"none":"decimal"}" aria-label="คำตอบ" ${ans?"disabled":""} value="${ans&&!ans.dontknow?esc(ans.raw):esc(S.numDraft||"")}"><span class="muted" style="align-self:center">${q.unit}</span>
@@ -2217,6 +2226,7 @@ function renderStep(){
   const eb=$v.querySelector('[data-read="ex"]'); if(eb) eb.onclick=()=>readAloud("ex",[q.ex],()=>{S.listenEx=(S.listenEx||0)+1});
   bindPassage();
   if(RD.where&&RD.box&&!RD.box.isConnected){ const nb=$v.querySelector(`[data-read="${RD.where}"]`); if(nb){ (nb.closest(".row")||nb).insertAdjacentElement("afterend",RD.box); nb.textContent="⏹ หยุดอ่าน" } }
+  const ucn=document.getElementById("uncover-need"); if(ucn) ucn.onclick=()=>{ S.uncovered=true; S.coverNeed=true; S.coverSec=Math.round((Date.now()-S.qStart)/1000); S.coverFloor=0; const y=window.scrollY; renderStep(); window.scrollTo({top:y}) };
   const uc=document.getElementById("uncover"); if(uc) uc.onclick=()=>{ S.uncovered=true; S.coverSec=Math.round((Date.now()-S.qStart)/1000); S.coverFloor=coverFloor(q); const y=window.scrollY; renderStep(); window.scrollTo({top:y}) };
   const pb=document.getElementById("parts"); if(pb) pb.onclick=()=>{S.partsShown=true;const y=window.scrollY;renderStep();window.scrollTo({top:y})};
   $v.querySelectorAll("[data-pred]").forEach(b=>b.onclick=()=>{ S.predictPick=+b.dataset.pred; const y=window.scrollY; renderStep(); window.scrollTo({top:y}) });
@@ -2273,7 +2283,7 @@ function renderStep(){
     { const xb=document.getElementById("expl"); if(xb) xb.onclick=()=>openExpl(q,false) }
     const nx=document.getElementById("next"); if(nx) nx.onclick=()=>{
       S.items.push({qid:q.id,topic:q.topic,level:q.level,spell:q.spell,phase:st.phase,correct:ans.correct,dontknow:!!ans.dontknow,...(S.dkAsk?{dkAsk:S.dkAsk}:{}),errorType:ans.correct?null:(ans.dontknow?"dontknow":((S.why||[])[0]||"unspecified")),errorTypes:ans.correct?[]:(ans.dontknow?["dontknow"]:(S.why&&S.why.length?S.why:["unspecified"])),hints:S.hints,...(st.chk?{chk:1}:{}),...(st.leg!=null&&S.legs&&S.legs.length>=2?{leg:st.leg}:{}),...(S.hints&&S.hints>=(q.hints||[]).length+1?{hintStep:true}:{}),...(S.hintKnown&&S.hintKnown.length?{hintKnown:S.hintKnown}:{}),...(exStepped(q,ans)?{exSteps:Math.min(S.exStep||1,exSteps(q.ex).length),exTotal:exSteps(q.ex).length}:{}),struck:S.struck.length,timeSec:Math.round((ans.at-S.qStart)/1000),prompt:q.q,
-        ...(ans.conf?{conf:ans.conf}:{}),...(st.explain?{explain:true,ownWhy:ans.ownWhy||"",ownWhyPad:!!ans.ownWhyPad}:{}),...(st.due?{due:true}:{}),...(S.libOpen?{lib:S.libOpen}:{}),...(st.retry?{retry:true}:{}),...(S.listenQ?{listen:S.listenQ}:{}),...(S.listenEx?{listenEx:S.listenEx}:{}),...(S.partsShown?{parts:true}:{}),...(q.of?{of:q.of}:{}),...(q.recall?{recall:true}:{}),...(q.num&&!q.recall?{fill:true}:{}),...(S.whyOther&&(S.why||[]).includes("other")?{whyOther:S.whyOther.trim()}:{}),...(ans.correct&&(S.guessed||S.checkPick===-1)?{guessed:true}:{}),...(S.checkPick===-2?{checkNone:true,...(S.checkOwn&&S.checkOwn.trim()?{checkOwn:S.checkOwn.trim().slice(0,300)}:{})}:{}),...(S.notTaught?{notTaught:true}:{}),...(q.num&&!ans.correct&&ans.raw?{typed:String(ans.raw).slice(0,20)}:{}),...(q.cover?{cover:true,coverSec:S.coverSec||0,coverFloor:S.coverFloor||coverFloor(q)}:{}),...(q.check&&S.checkPick!=null&&S.checkPick!==-1&&S.checkPick!==-2?{checkOk:S.checkPick===q.check.a,...(ans.correct?{}:{checkAfterWrong:true})}:{}),...(q.predict&&S.predictPick!=null?{predict:S.predictPick,predictOk:S.predictPick===q.predict.a}:{}),...(q.friend?{friend:true}:{}),...(q.sit?{sit:q.sit}:{}),...(st.loop?{loop:st.loop}:{}),...(!ans.correct&&q.optErr&&ans.choice>=0&&q.optErr[ans.choice]?{optErr:q.optErr[ans.choice]}:{}),...(ans.choice>=0&&q.perm?{orig:q.perm[ans.choice]}:{}),...(S.peekQ?{peek:S.peekQ}:{}),...(st.carry?{carry:true}:{}),...(st.mid?{mid:true}:{}),...(S.explQ?{expl:S.explQ,explWhen:S.explWhen||"after",...(S.explSrc?{explSrc:S.explSrc}:{})}:{}),len:q.q.length});
+        ...(ans.conf?{conf:ans.conf}:{}),...(st.explain?{explain:true,ownWhy:ans.ownWhy||"",ownWhyPad:!!ans.ownWhyPad}:{}),...(st.due?{due:true}:{}),...(S.libOpen?{lib:S.libOpen}:{}),...(st.retry?{retry:true}:{}),...(S.listenQ?{listen:S.listenQ}:{}),...(S.listenEx?{listenEx:S.listenEx}:{}),...(S.partsShown?{parts:true}:{}),...(q.of?{of:q.of}:{}),...(q.recall?{recall:true}:{}),...(q.num&&!q.recall?{fill:true}:{}),...(S.whyOther&&(S.why||[]).includes("other")?{whyOther:S.whyOther.trim()}:{}),...(ans.correct&&(S.guessed||S.checkPick===-1)?{guessed:true}:{}),...(S.checkPick===-2?{checkNone:true,...(S.checkOwn&&S.checkOwn.trim()?{checkOwn:S.checkOwn.trim().slice(0,300)}:{})}:{}),...(S.notTaught?{notTaught:true}:{}),...(q.num&&!ans.correct&&ans.raw?{typed:String(ans.raw).slice(0,20)}:{}),...(q.cover?{cover:true,coverSec:S.coverSec||0,coverFloor:S.coverNeed?0:S.coverFloor||coverFloor(q),...(S.coverNeed?{coverNeed:true}:{})}:{}),...(q.check&&S.checkPick!=null&&S.checkPick!==-1&&S.checkPick!==-2?{checkOk:S.checkPick===q.check.a,...(ans.correct?{}:{checkAfterWrong:true})}:{}),...(q.predict&&S.predictPick!=null?{predict:S.predictPick,predictOk:S.predictPick===q.predict.a}:{}),...(q.friend?{friend:true}:{}),...(q.sit?{sit:q.sit}:{}),...(st.loop?{loop:st.loop}:{}),...(!ans.correct&&q.optErr&&ans.choice>=0&&q.optErr[ans.choice]?{optErr:q.optErr[ans.choice]}:{}),...(ans.choice>=0&&q.perm?{orig:q.perm[ans.choice]}:{}),...(S.peekQ?{peek:S.peekQ}:{}),...(st.carry?{carry:true}:{}),...(st.mid?{mid:true}:{}),...(S.explQ?{expl:S.explQ,explWhen:S.explWhen||"after",...(S.explSrc?{explSrc:S.explSrc}:{})}:{}),len:q.q.length});
       const gateNote=S.gate&&st.phase==="ฝึกทำ"&&(q.level||1)===1?gateApply():null;
       advance(); if(gateNote) gateNote();
     };
@@ -2282,7 +2292,7 @@ function renderStep(){
 function answer(a){ readStop(); S.answered={...a,at:Date.now()}; if(!a.dontknow) S.why=[]; const y=window.scrollY; renderStep(); window.scrollTo({top:y}) }
 /* per-question state, reset when the next question opens (advance) or when she picks another item on the worksheet */
 const DK_CONFIRM_MS=4000;
-function qReset(){ S.dkAsk=0; S.answered=null; S.libOpen=0; S.peekQ=0; S.explQ=0; S.explWhen=null; S.explSrc=null; S.why=[]; S.pick=null; S.whyText=""; S.numDraft=""; S.listenQ=0; S.listenEx=0; S.partsShown=false; S.checkPick=null; S.checkDone=false; S.checkOwn=""; S.checkOwnOpen=false; S.whyOther=""; S.guessed=false; S.notTaught=false; S.checkOrder=null; S.uncovered=false; S.coverSec=0; S.coverFloor=0; S.hints=0; S.hintKnown=[]; S.exStep=1; S.struck=[]; S.askOpen=null; S.predictPick=null; S.predOrder=null; S.qStart=Date.now(); PAD.strokes=[]; PAD.hist=[]; }
+function qReset(){ S.dkAsk=0; S.answered=null; S.libOpen=0; S.peekQ=0; S.explQ=0; S.explWhen=null; S.explSrc=null; S.why=[]; S.pick=null; S.whyText=""; S.numDraft=""; S.listenQ=0; S.listenEx=0; S.partsShown=false; S.checkPick=null; S.checkDone=false; S.checkOwn=""; S.checkOwnOpen=false; S.whyOther=""; S.guessed=false; S.notTaught=false; S.checkOrder=null; S.uncovered=false; S.coverNeed=false; S.coverSec=0; S.coverFloor=0; S.hints=0; S.hintKnown=[]; S.exStep=1; S.struck=[]; S.askOpen=null; S.predictPick=null; S.predOrder=null; S.qStart=Date.now(); PAD.strokes=[]; PAD.hist=[]; }
 /* worksheet view (P2, father agreed 24 Nov after her feedback "in a book I see the whole page and choose which item to do first").
    On a lesson's own practice items: the page of items opens when practice starts and from the "📄" button on any item; she
    picks any open item, or skips one and comes back later. Level 2 stays locked until the level-1 gate is done (gated lessons).
@@ -5359,6 +5369,7 @@ function parentDash(list){
   { const x=examNext(); if(x){ const d=Math.round((new Date(x.from+"T12:00:00")-new Date(isoDay(todayKey())+"T12:00:00"))/DAY);
       if(d<=30) A.push(["green","📅",`${x.name} ${examFmt(x)} · ${d>0?`อีก ${d} วัน · 7 วันก่อนสอบแอปเปลี่ยนเป็นโหมดทบทวนเรื่องที่จะสอบเอง`:"อยู่ในช่วงสอบ ภารกิจเหลือแค่คำศัพท์"}${x.estimated?" (วันที่ประมาณจากปีก่อน ถ้าโรงเรียนประกาศแล้ว ส่งวันจริงมาได้)":""}`]) } }
   { const nt=it7.filter(x=>x.notTaught); if(nt.length){ const tp=[...new Set(nt.map(x=>x.topic).filter(Boolean))].slice(0,3).join(", "); A.push(["amber","📭",`น้องบอกว่ายังไม่ได้เรียน ${nt.length} ข้อ (${esc(tp)}) ไม่นับเป็นผิด ระบบประจำวันจะเช็กกับแผนของโรงเรียน`]) } }
+  { const nd=[...new Set(it7.filter(x=>x.coverNeed).map(x=>x.qid))]; if(nd.length) A.push(["green","🙈",`น้องบอกว่าข้อที่ซ่อนตัวเลือก ${nd.length} ข้อ ต้องเห็นตัวเลือกก่อนถึงจะตอบได้ (${nd.slice(0,6).map(esc).join(", ")}) ไม่นับว่าเปิดเร็ว ผมจะตั้งข้อเหล่านี้ให้ไม่ซ่อนตัวเลือก`]) }
   { const cv=it7.filter(x=>x.cover&&!x.skipped), fs=cv.filter(x=>coverFast(x)); if(fs.length) A.push([fs.length>=3&&fs.length/cv.length>=0.5?"amber":"green","⏩",`ข้อที่ซ่อนตัวเลือกให้คิดก่อน น้องกดเปิดเร็วกว่าเวลาอ่านโจทย์และคิด ${fs.length}/${cv.length} ครั้งใน 7 วัน (เร็วสุด ${Math.min(...fs.map(x=>x.coverSec||0))} วิ) ข้อเหล่านี้ตอบถูกก็ยังไม่นับว่าแก้แล้ว ระบบจะวนกลับมาอีก`]) }
   { const gs=it7.filter(x=>x.guessed).length; if(gs>=2) A.push(["amber","🎲",`น้องบอกเองว่าตอบถูกเพราะเดา ${gs} ข้อในสัปดาห์นี้ ไม่นับเป็นความชำนาญ และส่งกลับไปทวนแล้ว`]) }
   { const co=it7.filter(x=>x.checkNone); if(co.length) A.push(["green","💭",`น้องบอกว่าวิธีคิดไม่ตรงกับตัวเลือกเหตุผล ${co.length} ข้อใน 7 วัน${co.filter(x=>x.checkOwn).length?": "+co.filter(x=>x.checkOwn).slice(-3).map(x=>"“"+esc(x.checkOwn)+"”").join(" · "):" (ไม่ได้พิมพ์)"}`]) }
@@ -5748,7 +5759,9 @@ const tooFast=(sec,floor)=>floor>=10&&sec<floor;
    coverFloor and are judged against the stem as it is now. */
 const COVER_THINK=8;
 function coverFloor(q){ return Math.max(10,Math.round(plainLen(q&&q.q)/25)+COVER_THINK) }
-function coverFast(x){ if(!x||!x.cover) return false; const f=x.coverFloor!=null?x.coverFloor:coverFloor(QBANK[x.qid]&&QBANK[x.qid].q); return (x.coverSec||0)<f }
+/* coverNeed (28 Nov): she said the item cannot be answered without the options. Not "fast"; counted on the parent page so the
+   item gets "noCover" (or a rewrite) instead of staying hidden. */
+function coverFast(x){ if(!x||!x.cover||x.coverNeed) return false; const f=x.coverFloor!=null?x.coverFloor:coverFloor(QBANK[x.qid]&&QBANK[x.qid].q); return (x.coverSec||0)<f }
 function workedChars(c){ return ((c&&c.worked)||[]).reduce((s,w)=>s+plainLen(w.q)+lpSteps(w).reduce((t,x)=>t+plainLen(x.t),0)+plainLen(w.answer),0) }
 function cardRead(a){ if(!a) return null;
   if(a.fast!=null){ const card=a.cardFloor!=null&&tooFast(a.cardSec,a.cardFloor); return {sec:card?a.cardSec:a.durationSec,floor:card?a.cardFloor:a.floorSec,fast:!!a.fast,card} }

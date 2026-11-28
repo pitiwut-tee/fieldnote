@@ -306,6 +306,13 @@ What she and he reported, and what was done (app.html; verify.js test "feedback 
   library ~4) against 45–60. calendar.json `december`: school days carry 4 (was 6), review 4 + 1 loop check (was 6), sweep 5 (was 6);
   holidays unchanged. Starting point, not final: judge with the first week's minutes (front-page queue 1).
 
+## Hidden options vs "which conclusion" items (28 Nov 2026, father reported)
+In a sweep the PM2.5 table item (sw-s23-2, "ข้อสรุปใดอ้างจากข้อมูลนี้ได้") was shown with hidden options; it cannot be answered
+without seeing them, and her uncover was flagged "เปิดตัวเลือกเร็วไปนิด". Fixed: `recallize` hides options only when `coverable(q)`
+(no `noCover`, stem not an option-picking one, `optPick`; 178 of 589 text-option items now always show options; they still clear
+by the 3-different-days rule). Escape button "ข้อนี้ต้องเห็นตัวเลือกก่อนถึงจะตอบได้" → `coverNeed:true`, never fast; parent page 🙈
+lists those qids: nightly run / next chat adds `noCover` to them. Rule: docs/writing-content.md "Hidden options only where …".
+
 ## Reason check: "none of these fits" (22 Nov 2026, built)
 After a right or wrong answer on an item with `check`, she can tap "✍️ วิธีคิดของฉันไม่ตรงกับข้อไหนเลย" and write her own
 reason BEFORE the explanation shows (so it is not contaminated). Stored on the item as `checkNone:true` and `checkOwn`

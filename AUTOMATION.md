@@ -108,6 +108,8 @@ the next 3 days is enough, do just the small tasks (apply approvals, answer new 
 - Also: reading data (see "Reading"), `reflect`, `teach` records rated "ยังงงอยู่บ้าง", `mission` results,
   `feedback` docs with `kind`.
 - Vocabulary: words wrong on spelling repeatedly.
+- Hidden options she said she needed (`items[].coverNeed`, 28 Nov): add `"noCover": true` to that question (keep its id) and
+  list the qids in ③ as "ผมจัดการแล้ว"; a wrong flag (an item she could have worked out) stays hidden, just mention it.
 - Misconceptions (parent page, tab ความพร้อมสอบ, "ความเข้าใจผิดที่กลับมาซ้ำ"; the same logic as `miscState` in
   `src/app.html`): list the open ones in your notes for the father. Writing a `reteach.json` card or friend's-mistake
   items is Opus content work: leave it for the father's Opus chat unless he says otherwise, and say which subtopics

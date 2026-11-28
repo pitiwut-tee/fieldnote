@@ -441,7 +441,7 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
 
   await T("hidden options: a fast uncover does not clear the mistake",async()=>{ await noToday();
     /* a text-option question without twins, so the review serves it with options hidden */
-    const qid=await pg.evaluate(()=>Object.values(QBANK).map(o=>o.q).find(q=>!q.of&&!(VARIANTS[q.id]||[]).length&&q.opts&&!numify(q)&&QBANK[q.id].set.kind==="lesson")?.id);
+    const qid=await pg.evaluate(()=>Object.values(QBANK).map(o=>o.q).find(q=>!q.of&&!(VARIANTS[q.id]||[]).length&&q.opts&&!numify(q)&&coverable(q)&&QBANK[q.id].set.kind==="lesson")?.id);
     if(!qid) return "no text-option question without twins";
     const day=n=>new Date(Date.now()+86400000-n*86400000).toISOString();
     const miss={type:"set",setId:"x",topic:"x",startedAt:day(3),endedAt:day(3),durationSec:60,correct:0,total:1,items:[{qid,level:2,correct:false}]};
@@ -461,6 +461,25 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     const fl=f.it.coverFloor, sl=await one(fl+1); if(typeof sl==="string") return sl;
     if(sl.note) return "the fast note showed after waiting "+(fl+1)+" s";
     if(sl.inPool) return "a right answer after thinking "+(fl+1)+" s did not clear the mistake" });
+
+  await T("hidden options: never on 'which conclusion' items, and the 'needs the options' button",async()=>{ await noToday();
+    const r=await pg.evaluate(()=>{ const g=id=>QBANK[id]&&QBANK[id].q;
+      const pm=g("sw-s23-2"); if(!pm) return "sw-s23-2 missing";
+      if(!optPick(pm)||recallize(pm).cover) return "the PM2.5 'which conclusion' item is still hidden";
+      if(optPick({q:"(x + 3)(x − 5) เท่ากับข้อใด"})) return "a 'เท่ากับข้อใด' value item lost its hidden options";
+      if(coverable({q:"ข้อนี้ไม่มีคำถามแบบเลือก",noCover:true})) return "noCover is ignored";
+      if(coverFast({cover:true,coverNeed:true,coverSec:1,coverFloor:0})) return "coverNeed counted as fast";
+      return "" });
+    if(r) return r;
+    const qid=await pg.evaluate(()=>Object.values(QBANK).map(o=>o.q).find(q=>!q.of&&!(VARIANTS[q.id]||[]).length&&q.opts&&!numify(q)&&coverable(q)&&QBANK[q.id].set.kind==="lesson")?.id);
+    const day=n=>new Date(Date.now()+86400000-n*86400000).toISOString();
+    await reset([{type:"set",setId:"x",topic:"x",startedAt:day(3),endedAt:day(3),durationSec:60,correct:0,total:1,items:[{qid,level:2,correct:false}]}]);
+    await pg.evaluate(()=>startReview(1)); await pg.waitForTimeout(200);
+    if(!await pg.locator("#uncover-need").count()) return "no 'needs the options' button";
+    await pg.click("#uncover-need"); await pg.waitForTimeout(100);
+    if(await pg.locator("p.small",{hasText:"เปิดตัวเลือกเร็วไปนิด"}).count()) return "the fast note showed after 'needs the options'";
+    await play(false); const it=await pg.evaluate(qid=>{ const a=mine().filter(a=>a.type==="review").pop(); return a&&a.items.find(x=>x.qid===qid) },qid);
+    if(!it||!it.coverNeed) return "the record lacks coverNeed: "+JSON.stringify(it) });
 
   await T("home renders on special days and wave intros",async()=>{ await noToday(); await reset();
     await pg.evaluate(()=>{ localStorage.removeItem("fieldnote.waveSeen"); CAL.checkpoints=[...(CAL.checkpoints||[]),{date:isoDay(todayKey()),kind:"full",subject:"คณิต"}]; render() });
