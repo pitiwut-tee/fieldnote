@@ -900,6 +900,20 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     await pg.click("#mq-back"); if(await pg.evaluate(()=>view)!=="home") return "back does not return home";
     await reset() });
   /* 24 Nov 2026 (front-page queue 2b): a tap right after a box closes must not fall through; an early "ยังคิดไม่ออก" asks again */
+  /* 29 Nov 2026: a holiday needs a second unit only while a probe / weekly mixed set / weekly passage exists to give her.
+     When none is left the day needs one unit and has no empty "ด่านสำรวจ" stop (she was stuck on a button that only scrolled up). */
+  await T("holiday second unit: no empty probe stop when no special set is left (29 Nov)",async()=>{ await noToday(); await reset();
+    const r=await pg.evaluate(()=>{ const oldInfo=dayInfo; dayInfo=(dk,modes)=>({kind:"holiday",level:"full",name:"x",override:false,lowered:false,min:false,reason:""});
+      try{ const ago=n=>new Date(Date.now()-n*86400000).toISOString(), out={}, rec=(s,i)=>({type:s.kind,setId:s.id,topic:s.id,startedAt:ago(i%6+2),endedAt:ago(i%6+2),durationSec:600,correct:5,total:6,items:[]});
+        const specials=SETS.filter(s=>["probe","mixed","passage"].includes(s.kind));
+        const run=(label,list)=>{ attempts=list; lsWrite(attempts); const p=progressOf(mine()); out[label]={units:p.need.units,probe:missionList(p).some(m=>m.key==="probe")} };
+        run("none left",specials.map(rec));
+        run("one probe left",specials.filter(s=>s.kind!=="probe"||s.id!==specials.find(x=>x.kind==="probe").id).map(rec));
+        return out }finally{ dayInfo=oldInfo } });
+    if(r["none left"].units!==1||r["none left"].probe) return "nothing left to offer, yet the day still wants 2 units / shows a probe stop: "+JSON.stringify(r["none left"]);
+    if(r["one probe left"].units!==2||!r["one probe left"].probe) return "a probe is left, so the second unit must stay: "+JSON.stringify(r["one probe left"]);
+    await reset() });
+
   await T("tap guard after a box closes, and an early 'ยังคิดไม่ออก' asks once more (24 Nov)",async()=>{ await noToday(); await reset();
     await pg.evaluate(()=>{ window.__noTapGuard=false; window.__hit=0; $v.insertAdjacentHTML("beforeend",'<button id="tg-b" style="position:fixed;top:300px;left:20px;z-index:1">x</button>'); document.getElementById("tg-b").onclick=()=>{ window.__hit++ };
       sheet({title:"ทดสอบ",html:"<p>x</p>",actions:[{label:"ปิด",fn:closeSheet}]}) });

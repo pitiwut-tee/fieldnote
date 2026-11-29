@@ -948,13 +948,24 @@ function progressOf(list){
   const probeCount=SETS.filter(s=>s.kind==="probe").length, firstProbe={};
   list.filter(a=>a.type==="probe").forEach(a=>{const k=dayKey(a.endedAt); firstProbe[a.setId]=Math.min(firstProbe[a.setId]??Infinity,k)});
   const probesLeft=d=>probeCount-Object.values(firstProbe).filter(x=>x<d).length>0;
+  /* 29 Nov 2026 fix: a holiday asks for a second unit, which was always a probe, a weekly mixed set or a weekly passage.
+     When none is left (all done, or this week's one is used) the day asked for a unit that did not exist: the "ด่านสำรวจ" stop
+     had only a "เลือกชุด" button that jumped to the top of the page, and the day could never be completed. Same rules as
+     planToday (probe: any unused; mixed / passage: an unused one and under the weekly limit), asked for any day d. */
+  const specialCache=new Map();
+  const specialOn=d=>{ if(specialCache.has(d)) return specialCache.get(d);
+    const SP=["probe","mixed","passage"], before=list.filter(a=>dayKey(a.endedAt)<d), wk=weekStart(d);
+    const unused=k=>SETS.some(s=>s.kind===k&&!before.some(a=>a.type===k&&a.setId===s.id));
+    const room=(k,lim)=>before.filter(a=>a.type===k&&dayKey(a.endedAt)>=wk).length<lim;
+    const r=list.some(a=>SP.includes(a.type)&&dayKey(a.endedAt)===d)||unused("probe")||(unused("mixed")&&room("mixed",CAL.mixedPerWeek||1))||(unused("passage")&&room("passage",CAL.passagePerWeek||1));
+    specialCache.set(d,r); return r };
   const today=todayKey();
   const noVocabToday=(()=>{try{const v=vocabToday();return !v.due.length&&!v.fresh.length}catch(e){return false}})();
   const need=d=>{ const info=dayInfo(d,modes); const ex=examAt(d); if(ex&&ex.phase==="during") return {units:0,probe:false,info,exam:true};
     if(info.min) return {units:0,probe:false,info,min:true};
     { const c=checkpointAt(d); if(c) return {units:1,probe:false,info,cp:c.kind==="short"?c:null,paper:c.kind==="full"?c:null}; }
     if(ex&&ex.phase==="prep") return {units:1,probe:false,info};
-    if(info.level==="school") return {units:1,probe:false,info}; const L=LEVELS[info.level]; return {units:L.units,probe:L.probe&&probesLeft(d),info} };
+    if(info.level==="school") return {units:1,probe:false,info}; const L=LEVELS[info.level]; return {units:L.units>1&&!specialOn(d)?1:L.units,probe:L.probe&&probesLeft(d),info} };
   const sweepFrom=CAL.sweepFrom?new Date(CAL.sweepFrom+"T00:00:00").getTime():Infinity, noSweepToday=!sweepAny(list);
   const sweepOk=d=>d<sweepFrom||examAt(d)||sweepDays.has(d)||(d===today&&noSweepToday)||(()=>{ const n=need(d); return n.cp||n.paper })();
   /* 19 Nov (father): the daily mistake review is required for the flame from DAY_RULES_FROM, on the days it is a mission
@@ -1462,7 +1473,7 @@ function missionList(p){
   const m=[{key:"lesson",done:nonProbe>=1||(!probeLeft&&u>=1)},{key:"vocab",done:p.vocabToday||p.noVocabToday}];
   const ex=examAt(todayKey()); if(ex&&ex.phase==="during") return m.slice(1); if(ex) return m;
   if(splitOn()&&(p.carryNeeded||p.carryToday)) m.splice(1,0,{key:"carry",done:p.carryToday});
-  if(lv==="full"||lv==="mid") m.push({key:"probe",done:probeLeft?p.probesToday>=1:u>=2});
+  if((lv==="full"||lv==="mid")&&p.need.units>=2) m.push({key:"probe",done:probeLeft?p.probesToday>=1:u>=2});   /* no second unit left to offer (29 Nov fix): no empty stop */
   if(p.reviewNeeded||(p.reviewToday&&todayKey()>=DAY_RULES_FROM)) m.push({key:"review",done:p.reviewToday});
   if(p.sweepNeeded||p.sweepToday) m.push({key:"sweep",done:p.sweepToday});
   return m;
@@ -1673,7 +1684,7 @@ function renderHome(){
   on("review-go2",()=>startReview());
   on("go-mission",()=>{missionShown=activeMission();view="mission";render();window.scrollTo({top:0})});
   on("go-extra",()=>{ if(plan.extra){introSet=plan.extra;view="intro";render()} });
-  on("go-extra2",()=>{showAll=true;renderHome();window.scrollTo({top:0})});
+  on("go-extra2",()=>{showAll=true;renderHome();const t=document.querySelector(".sets"); if(t) t.scrollIntoView({block:"start"}); else window.scrollTo({top:0})});
   on("other",()=>{showAll=!showAll;renderHome()});
   $v.querySelectorAll(".set").forEach(b=>b.onclick=()=>{introSet=SETS[+b.dataset.k];view="intro";render()});
   on("send-open",()=>{view="send";render()});

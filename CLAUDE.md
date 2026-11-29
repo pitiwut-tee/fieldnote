@@ -341,6 +341,16 @@ What she and he reported, and what was done (app.html; verify.js test "feedback 
   library ~4) against 45–60. calendar.json `december`: school days carry 4 (was 6), review 4 + 1 loop check (was 6), sweep 5 (was 6);
   holidays unchanged. Starting point, not final: judge with the first week's minutes (front-page queue 1).
 
+## Empty "ด่านสำรวจ" stop on a holiday (29 Nov 2026, father reported: she could not go on, the page jumped to the top)
+A full/mid day asked for a second unit that was always a probe, a weekly mixed set or a weekly passage. On Sun 29 Nov none was
+left (4 probes, 2 mixed, 2 passages used; the week's passage done on Sat), so the stop showed only "เลือกชุด", which re-rendered the
+page and scrolled to the top, and the day could not be completed. **Fixed 29 Nov (app.html `specialOn` in `progressOf`):** a day
+needs 2 units only while a special set can be offered that day (same rules as `planToday`: any unused probe; an unused mixed /
+passage under its weekly limit; or one already done that day); otherwise 1 unit and no probe stop in `missionList`. It is
+evaluated per day, so past days keep their old result. Not a second lesson: queue lessons must not be pulled forward (the midterm
+plan dates each one). New special sets (more mixed / passage) switch the second unit back on by themselves. The "เลือกชุด" button now
+scrolls to the set list. verify.js test "holiday second unit ...".
+
 ## Hidden options vs "which conclusion" items (28 Nov 2026, father reported)
 In a sweep the PM2.5 table item (sw-s23-2, "ข้อสรุปใดอ้างจากข้อมูลนี้ได้") was shown with hidden options; it cannot be answered
 without seeing them, and her uncover was flagged "เปิดตัวเลือกเร็วไปนิด". Fixed: `recallize` hides options only when `coverable(q)`
