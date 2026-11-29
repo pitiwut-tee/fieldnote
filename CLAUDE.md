@@ -31,7 +31,8 @@ This file is the long-term memory. Chats are disposable; this repo and the statu
 Do not plan for the entrance exam yet. December is a trial to decide, in a first pass, whether this system really helps her learn.
 Only two goals count until then:
 - **G1 midterm:** she walks into the school midterm (**Mon 14 – Thu 17 Dec 2026**, school schedule the father got 24 Nov evening;
-  was estimated 21–25 Dec) ready and confident, on the school's scope (content/midterm-plan.md, section "24 Nov: midterm moved").
+  was estimated 21–25 Dec; **per subject, father 29 Nov: science Mon 14 Dec, 50 min · math Thu 17 Dec, 70 min**, plan impact in
+  content/midterm-plan.md "29 Nov: science 14 Dec 50 min, math 17 Dec 70 min") ready and confident, on the school's scope (content/midterm-plan.md, section "24 Nov: midterm moved").
   Final exam Tue 23 – Fri 26 Feb 2027.
   **Father chose plan ก (24 Nov 19:33):** lessons run to Wed 9 Dec (changed 26 Nov, father: sci-solution-6 with ppm / preparing solutions is taught before the midterm, 9 Dec, after math-parallel-2), prep Thu 10 – Sun 13 Dec (`prepDays` 4 on the midterm; was 5),
   cp-1 Sun 6 Dec, mock Thu 10 Dec (holiday), repair 11–13 Dec; **26 Nov (father): compass constructions are probably NOT tested, so no
@@ -167,6 +168,29 @@ One page he reads in ~2 minutes a day. Keep it short; history goes to the other 
 - ④ รอพ่อตัดสินใจ (or "ไม่มีเรื่องค้าง") · ⑤ วันสำคัญข้างหน้า (drop past dates) · ⑥ ของที่พ่อหามาให้ (one line; the
   full needs table stays in the other tab).
 - Every chat and every nightly run updates the date chip at the top.
+
+## Father's feedback 29 Nov 2026 on the talk cards (input for front-page queue 1, which he runs ~30 Nov night)
+- She says clearly the new cards are better than the old ones. But on sci-solution-3 (28 Nov: % w/w, % v/v, % w/v) she understood
+  almost nothing reading alone; the father opened the card screen by screen and explained each one aloud; only then she understood
+  and did the practice (gate 6/6, L2 2/3).
+- **The data hid it:** card passed in 18 s, no tapped sentence, rating "เข้าใจบางส่วน", 6/6. The 28 Nov nightly run read the 18 s as
+  "barely read, maybe thought she knew it". Rule: when a person helped, ratings, taps and accuracy say nothing about the card; never
+  read them as "the card works". We have no record of help yet: queue 1 adds one (e.g. a tap "มีคนช่วยอธิบาย" on the rating screen,
+  record `talk.helped`), and criterion 2 of the December decision counts helped cards separately (a helped card is evidence for
+  "a person explaining works", the P1/P3 reading). The "เข้าใจบางส่วน" 4 lessons in a row may partly be "understood after help".
+- What helps (father, from asking her): the spoken, told-as-a-story style helps; some wordings still confuse her; any long run of
+  continuous text loses her; visual separation helps: boxes, colour-coded sections, bullets, space between lines.
+- My read of the sci-solution-3 card (6 screens of 5–6 lines, every line the same plain style): rules, examples, traps and
+  calculations look alike; the formula sits inside a sentence ("คิดจาก มวลตัวละลาย ÷ มวลสารละลาย × 100"); screen 4 brings two new
+  names (v/v, w/v) and a three-way unit rule in ONE sentence (should be a 3-row table); abstract phrases ("ร้อยละถามคำถามเดียว",
+  "100 ส่วน"); look-alike words (สารละลาย / ตัวละลาย / ตัวทำละลาย) side by side with nothing to tell them apart.
+- Queue 1 does, besides the week review: (a) line roles in talk cards that render differently: idea (plain) · example box ·
+  rule/formula box · trap box (warning colour) · comparison table · calculation one step per row; check dark mode; (b) writing
+  rule in docs/writing-content.md "Spoken-style cards": ≤ 4 short lines per screen, one new term per screen, the three solution
+  words always in their own fixed colour, every "A vs B vs C" as a table, a formula never inside a sentence, a worked number
+  example before the rule; (c) rewrite the sci-solution-3 card first as the model (before/after shown to the father), then the
+  next 3 lessons' cards; the nightly run follows the new rule; (d) the help record above. Ask the father which sentences
+  confused her, if he remembers (her words beat my guesses).
 
 ## Letters answer questions the student can still see (rule from 22 Nov 2026)
 She does not remember which question she typed about (sweeps are 10–15 items, the letter comes the next day), so a

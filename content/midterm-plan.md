@@ -252,3 +252,19 @@ computer): write the two paper sets, blind check, printable files + separate key
 lowers confidence a week before the exam and spoils the 7 → 10 Dec comparison; weak spots are served by the 10 Dec repair check). Her data is used for
 only three things: (1) never reuse an item she has already answered (check the parent db / bank "seen" list, and re-check against lesson items the nightly
 run adds after 1 Dec); (2) L2–L3 distractors and situations built from her real misconceptions; (3) lessons of 3–6 Dec have no data, write from the lesson sets.
+
+## 29 Nov: science 14 Dec 50 min, math 17 Dec 70 min (father got the school's per-subject schedule)
+Facts: science exam Mon 14 Dec, 50 min; math exam Thu 17 Dec, 70 min. Other subjects' days (15–16 Dec) not known yet.
+What it changes:
+1. **Checkpoint 1 (paper mock, Mon 7 Dec) uses the real lengths, science first** (queue 2ข writes it): science **50 min** (was 60),
+   math **70 min** (was 60). Default sizes at ~3 min an item, same ladder shares (L3–L4 ~25–30%): science ~16 items =
+   Part A 13 MC (L1 4 · L2 6 · L3 3) + Part B 3 written (L2 1 · L3 1 · L4 1); math ~23 items = Part A 18 MC (L1 6 · L2 8 · L3 4)
+   + Part B 5 written (L2 2 · L3 2 · L4 1). Real MC/written split still unknown: if the father learns it before 1 Dec, follow it.
+2. **The app's exam mode is one block today** (`schoolExams` midterm 14–17 Dec, `prepDays` 4): 10–13 Dec review mixes all midterm
+   spells; 14–17 Dec = "during" = vocabulary only. So **15–16 Dec (the two days before math) would have no math review**. Proposed
+   (front page ④ ฉ, father decides; an app change, so not built yet): split the midterm into a science exam (14 Dec, spells s4 s3)
+   and a math exam (17 Dec, spells m22 m16 m15): 10–12 Dec review both, science-weighted; Sun 13 Dec science only; 14 Dec evening
+   nothing required; 15–16 Dec math review ~20 min (light, other exams those days); 17 Dec nothing. Small app change in
+   `examAt`/`startExamReview` + calendar.json; needs to be live before 10 Dec.
+3. Optional swap: sci-solution-6 (9 Dec) ↔ math-parallel-2 (8 Dec), so the last new science lesson is 6 days before its exam
+   instead of 5, math still 9 days before. Both stay in the 10 Dec repair check. Father decides (④ ฉ).

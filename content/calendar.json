@@ -139,7 +139,7 @@
   }
  ],
  "examPrepDays": 7,
- "schoolExamsNote": "Dates from the school schedule the father received 24 Nov 2026: midterm Mon 14 – Thu 17 Dec 2026 (one week earlier than the 18 Nov estimate of 21–25 Dec), final Tue 23 – Fri 26 Feb 2027 (22 Feb is a holiday). examPrepDays days before (per exam: prepDays; the midterm uses 4 since 26 Nov (was 5), father): slot 1 becomes a review of the exam spells (no new lessons, no carried items, sweep or daily review). During exam days only vocab is required. Spells follow content/school-plan.md; update them if the school's exam scope differs.",
+ "schoolExamsNote": "Dates from the school schedule the father received 24 Nov 2026: midterm Mon 14 – Thu 17 Dec 2026 (one week earlier than the 18 Nov estimate of 21–25 Dec), final Tue 23 – Fri 26 Feb 2027 (22 Feb is a holiday). examPrepDays days before (per exam: prepDays; the midterm uses 4 since 26 Nov (was 5), father): slot 1 becomes a review of the exam spells (no new lessons, no carried items, sweep or daily review). During exam days only vocab is required. Spells follow content/school-plan.md; update them if the school's exam scope differs. Per subject (father, 29 Nov): science Mon 14 Dec 50 min, math Thu 17 Dec 70 min; the app still treats 14–17 Dec as one block (proposal in content/midterm-plan.md '29 Nov').",
  "voidRules": [
   {
    "type": "labverdict",
