@@ -319,3 +319,12 @@ that a person explaining aloud is clearer; CLAUDE.md "Student feedback 23 Nov"):
 - Level-1 top-up order (each to >= 6 level-1 items, blind-checked): math-stats-6 (1 Dec), sci-separation-2 (2 Dec), math-georeason-1 (3 Dec; has only 2), sci-solution-5 (5 Dec), math-parallel-2 (8 Dec).
 - Talk cards: forward first (sci-solution-4, math-stats-6, sci-separation-2, math-georeason-1, sci-solution-5, math-parallel-2), then backwards for the older midterm lessons. sci-solution-8 already has its own talk card.
 - Compass constructions are cut (father, 26 Nov); parallelogram proofs stay in math-georeason-1. sci-solution-6 (ppm, energy) is after the midterm.
+
+## Added 29 Nov 2026 (father's decision: lesson swap + per-subject review)
+- Lesson order swapped: **sci-solution-6 (ppm, preparing solutions) is Tue 8 Dec, math-parallel-2 is Wed 9 Dec** (both before the
+  midterm; the 26 Nov line above saying sci-solution-6 is after the midterm is out of date). Neither has a `talk` card yet:
+  write them in queue order (sci-solution-6 before math-parallel-2), following the new card rule from front-page queue 1
+  (docs/writing-content.md "Spoken-style cards", once queue 1 has written it). math-parallel-2 still needs level-1 items to 6.
+- Per-subject review (father chose option 1): built by front-page queue 1 (app), live before 10 Dec. Until then nothing changes.
+- The real midterm format (how many MC / written items) is NOT available: the school does not give it. Do not ask the father again;
+  use the default sizes in content/midterm-plan.md "29 Nov".

@@ -32,7 +32,9 @@ Do not plan for the entrance exam yet. December is a trial to decide, in a first
 Only two goals count until then:
 - **G1 midterm:** she walks into the school midterm (**Mon 14 – Thu 17 Dec 2026**, school schedule the father got 24 Nov evening;
   was estimated 21–25 Dec; **per subject, father 29 Nov: science Mon 14 Dec, 50 min · math Thu 17 Dec, 70 min**, plan impact in
-  content/midterm-plan.md "29 Nov: science 14 Dec 50 min, math 17 Dec 70 min") ready and confident, on the school's scope (content/midterm-plan.md, section "24 Nov: midterm moved").
+  content/midterm-plan.md "29 Nov: science 14 Dec 50 min, math 17 Dec 70 min"; **father 29 Nov 14:10: review split by subject
+  (option 1, app change in front-page queue 1, live before 10 Dec) and lessons swapped: sci-solution-6 Tue 8 Dec, math-parallel-2
+  Wed 9 Dec**; the school gives no MC/written split, so use the default sizes there and do not ask again) ready and confident, on the school's scope (content/midterm-plan.md, section "24 Nov: midterm moved").
   Final exam Tue 23 – Fri 26 Feb 2027.
   **Father chose plan ก (24 Nov 19:33):** lessons run to Wed 9 Dec (changed 26 Nov, father: sci-solution-6 with ppm / preparing solutions is taught before the midterm, 9 Dec, after math-parallel-2), prep Thu 10 – Sun 13 Dec (`prepDays` 4 on the midterm; was 5),
   cp-1 Sun 6 Dec, mock Thu 10 Dec (holiday), repair 11–13 Dec; **26 Nov (father): compass constructions are probably NOT tested, so no
@@ -165,7 +167,13 @@ One page he reads in ~2 minutes a day. Keep it short; history goes to the other 
   Never leave work only in a chat. Plain questions/discussion chats need no queue item.
 - ③ ประเด็นน้องรายวัน: table วันที่ · เกิดอะไร · ใครต้องทำ (one of: **พ่อควรทำ** / ผมจัดการแล้ว / แค่รู้ไว้), newest
   first, ≤ 3 points a day, keep 7 days. The nightly run writes it. "พ่อควรทำ" rows also add an item to ①.
-- ④ รอพ่อตัดสินใจ (or "ไม่มีเรื่องค้าง") · ⑤ วันสำคัญข้างหน้า (drop past dates) · ⑥ ของที่พ่อหามาให้ (one line; the
+- ④ รอพ่อตัดสินใจ: **only items still waiting for him** (rule from 29 Nov: the old ④ had 18 items, 16 already decided, and he
+  could not tell what was still his). One table row per open item: ด่วน (🔴 within 3 days · 🟡 within the week · ⚪ not urgent) ·
+  เรื่อง · ตอบภายใน (the date, and why: which chat or app date needs it) · ทางเลือก (⭐ = my recommendation; short; details in
+  CLAUDE.md / midterm-plan.md, not here) · ถ้ายังไม่ตอบ (what happens). None open → one row "ไม่มีเรื่องค้าง ✅". The moment he
+  decides, in the same chat: delete the row and add ONE line to the table "บันทึกการตัดสินใจของพ่อ" in tab สถานะและบันทึกงาน
+  (วันที่ · เรื่อง · พ่อตัดสินว่า · ทำแล้วหรือยัง, newest first). Never two items with the same letter. ①: drop items whose date
+  has passed. · ⑤ วันสำคัญข้างหน้า (drop past dates) · ⑥ ของที่พ่อหามาให้ (one line; the
   full needs table stays in the other tab).
 - Every chat and every nightly run updates the date chip at the top.
 
@@ -178,6 +186,9 @@ One page he reads in ~2 minutes a day. Keep it short; history goes to the other 
   read them as "the card works". We have no record of help yet: queue 1 adds one (e.g. a tap "มีคนช่วยอธิบาย" on the rating screen,
   record `talk.helped`), and criterion 2 of the December decision counts helped cards separately (a helped card is evidence for
   "a person explaining works", the P1/P3 reading). The "เข้าใจบางส่วน" 4 lessons in a row may partly be "understood after help".
+- **Her words (father, 29 Nov 14:10):** she cannot point to one sentence; reading the whole card, everything blurred together. So the
+  fix is the card's structure as a whole (roles, boxes, ≤ 4 lines, one term per screen), not rewording tapped sentences; do not ask
+  the father for sentences again. Tap-to-mark misses this kind of confusion: a card can be "all confusing" with zero taps.
 - What helps (father, from asking her): the spoken, told-as-a-story style helps; some wordings still confuse her; any long run of
   continuous text loses her; visual separation helps: boxes, colour-coded sections, bullets, space between lines.
 - My read of the sci-solution-3 card (6 screens of 5–6 lines, every line the same plain style): rules, examples, traps and

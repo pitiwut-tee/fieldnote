@@ -268,3 +268,6 @@ What it changes:
    `examAt`/`startExamReview` + calendar.json; needs to be live before 10 Dec.
 3. Optional swap: sci-solution-6 (9 Dec) ↔ math-parallel-2 (8 Dec), so the last new science lesson is 6 days before its exam
    instead of 5, math still 9 days before. Both stay in the 10 Dec repair check. Father decides (④ ฉ).
+**Father's decision 29 Nov 14:10:** option (1) split review by subject (app change in front-page queue 1, live before 10 Dec) and
+the swap: sci-solution-6 Tue 8 Dec, math-parallel-2 Wed 9 Dec (done in `calendar.json` the same chat). The school gives no
+MC/written split: use the default sizes in point 1. The 10 Dec repair check still covers both lessons.
