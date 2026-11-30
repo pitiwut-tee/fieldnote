@@ -358,6 +358,31 @@ Example (crystallisation, before → after): "การตกผลึก: เ�
 In the app (`renderTalk`): hook first, then one screen per tap, every line tappable to mark "งง", then a rating screen (เข้าใจ /
 เข้าใจบางส่วน / ยังงง, a button to open the old card and say which is easier, an optional note), then formulas and vocab. 📖 peek shows the talk card.
 
+### Role boxes (30 Nov 2026; father + student 29 Nov; model card: sci-solution-3, then sci-solution-4)
+Why: on 28 Nov she read the 6-screen percent card alone and understood almost nothing; the father explained it screen by screen.
+She could not point to one sentence: "everything blurred together". Every line looked the same, so examples, rules, traps and
+calculations were indistinguishable, the formula sat inside a sentence, one screen brought two new names and a three-way unit rule
+in one sentence, and the look-alike words สารละลาย / ตัวละลาย / ตัวทำละลาย stood side by side with nothing to tell them apart.
+A talk line is a plain string (an idea, said aloud) or ONE role object; each object is drawn as its own coloured box:
+- `{"ex": "…" | ["…","…"]}` 👀 example (accent box) · `{"f": "A = B ÷ C × 100"}` 📌 formula (green box, big, centred)
+- `{"rule": "…" | […]}` 📌 rule to remember (green box) · `{"trap": "…" | […]}` ⚠️ trap (red box)
+- `{"calc": ["step 1", "step 2", …]}` 🧮 a worked calculation, ONE step per row (numbered)
+- `{"table": {"cols": [...], "rows": [[...], ...]}}` a comparison table. Every optional `"label"` replaces the default box title.
+Rules for every new or rewritten talk card (the nightly run follows them too):
+1. **≤ 4 blocks per screen** (a box counts as one block; a box has ≤ 3 short lines). More content = more screens, not longer ones.
+2. **One new term per screen.** Review words from earlier lessons may appear, new names never two at once.
+3. **A worked number example before the rule** (an `ex` or `calc` box first, then the `f`/`rule` box).
+4. **A formula never inside a sentence:** always its own `f` box.
+5. **Every "A vs B (vs C)" is a `table`** (two meanings, three units, what changes capacity vs speed, graph regions).
+6. **Every common mistake is a `trap` box** with the wrong working shown and why it is wrong in one line.
+7. The three solution words are coloured automatically (ตัวละลาย orange · ตัวทำละลาย blue · สารละลาย purple; app `swWords`), so write
+   them in full; never abbreviate them or swap in synonyms.
+8. Keep the spoken tone in the plain lines; the boxes carry the structure. Tap-to-mark still works (a box is one tap).
+9. A screen has `h`; figures stay on the screen they explain. Check dark mode (render both).
+**Help record:** the rating screen now asks "อ่านเองคนเดียว / มีคนช่วยอธิบาย" (required; record `talk.helped`). A helped card's
+rating, taps and accuracy say nothing about whether the card works alone; count helped cards separately (criterion 2 of the
+end-of-December decision) and read them as evidence that a person explaining works.
+
 ## Structure beats length (24 Nov night, father and the student)
 She reads long explanations when the parts are clearly separated (headings, numbered steps, bullets, boxes) and gets lost in
 paragraph after paragraph with only line breaks. The app now structures text on its own (`richText` in app.html): a lead

@@ -39,7 +39,7 @@ for(const f of files){
     if(pr.length<12) warn(`${where}: a checkpoint needs 12-30 questions (has ${pr.length})`);
     if(!pr.some(q=>/^s/.test(q.spell||""))||!pr.some(q=>/^m/.test(q.spell||""))) warn(`${where}: a checkpoint mixes science and math`);
     if(s.warm&&s.warm.length||s.challenge) warn(`${where}: a checkpoint has no warm-up and no challenge`);
-    if(!(CPS.some(c=>c.kind==="short"&&c.setId===s.id))) warn(`${where}: checkpoint set is not in calendar.json checkpoints`); }
+    if(!(CPS.some(c=>c.kind==="short"&&c.setId===s.id))&&!(CAL0.parkedCheckpoints||[]).includes(s.id)) warn(`${where}: checkpoint set is not in calendar.json checkpoints`); }
   if(s.kind==="passage"&&!(s.passage&&s.passage.title&&Array.isArray(s.passage.paras)&&s.passage.paras.length)) warn(`${where}: passage needs passage.title and passage.paras`);
   if(s.kind==="mixed"){
     const sp=new Set((s.practice||[]).map(q=>q.spell));
@@ -99,6 +99,16 @@ for(const f of files){ let s; try{ s=J("content/sets/"+f) }catch(e){ continue } 
   for(const q of qs) if(q.level===3&&!(q.parts&&Array.isArray(q.parts.given)&&q.parts.given.length&&q.parts.ask)) warn(`${f} ${q.id}: level-3 question needs parts {given:[...], ask, watch?}`);
   if(s.kind==="lesson"&&s.concept&&s.concept.hook){ const h=s.concept.hook; if(!h.text||!h.reveal) warn(`${f}: concept.hook needs text and reveal (q and opts optional)`) }
   if(s.kind==="lesson"&&s.concept&&s.concept.more&&s.concept.more.length!==s.concept.points.length) warn(`${f}: concept.more must have one entry per point`);
+  /* 30 Nov 2026: talk lines are strings or ONE role object (docs/writing-content.md "Role boxes") */
+  if(s.kind==="lesson"&&s.concept&&Array.isArray(s.concept.talk)) s.concept.talk.forEach((sc,i)=>{ const W=`${f} talk screen ${i+1}`;
+    if(!sc.h) warn(`${W}: needs a heading h`); if(!Array.isArray(sc.lines)||!sc.lines.length) { warn(`${W}: needs lines`); return }
+    sc.lines.forEach((l,k)=>{ if(typeof l==="string"){ if(!l.trim()) warn(`${W} line ${k+1}: empty`); return }
+      const roles=["ex","f","rule","trap","calc","table"].filter(r=>l&&l[r]!=null); if(roles.length!==1){ warn(`${W} line ${k+1}: an object line needs exactly one role of ex/f/rule/trap/calc/table`); return }
+      const r=roles[0], val=l[r];
+      if(r==="table"){ if(!(val&&Array.isArray(val.cols)&&Array.isArray(val.rows)&&val.rows.every(x=>Array.isArray(x)&&x.length===val.cols.length))) warn(`${W} line ${k+1}: table needs cols and rows of the same width`) }
+      else if(!(typeof val==="string"&&val.trim()||Array.isArray(val)&&val.length&&val.every(x=>typeof x==="string"&&x.trim()))) warn(`${W} line ${k+1}: ${r} needs a string or a list of strings`);
+      if(r==="calc"&&!Array.isArray(val)) warn(`${W} line ${k+1}: calc is a list of steps`) });
+    if(sc.lines.some(l=>typeof l==="object")&&sc.lines.length>5) warn(`${W}: a box-format screen has at most 5 blocks (rule: ≤ 4)`) });
   if(s.kind==="lesson"&&!(s.concept&&s.concept.use)) warn(`${f}: lesson concept needs a "use" line (where this is used in real life)`);
 }
 /* missions */
@@ -229,7 +239,7 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     for(let i=0;i<140;i++){
       if(await pg.locator("#sheet").count()){ await pg.evaluate(()=>closeSheet()); continue }   /* e.g. the level-1 gate's note (23 Nov) */
       if(await pg.locator("[data-hk]").count()){ await pg.locator("[data-hk]").first().click(); continue }
-      if(await pg.locator("[data-tu]").count()&&!await pg.locator("[data-tu].picked").count()){ await pg.click('[data-tu="ok"]'); continue }   /* spoken-style card rating (24 Nov) */
+      if(await pg.locator("[data-tu]").count()&&!await pg.locator("[data-tu].picked").count()){ await pg.click('[data-tu="ok"]'); await pg.click('[data-th="0"]'); continue }   /* spoken-style card rating (24 Nov) */
       /* worksheet (24 Nov night): the current item is answered in place inside the page, nothing to open */
       if(await pg.locator("[data-pred]").count()){ await pg.click(`[data-pred="0"]`); continue }   /* the right prediction is written first */
       if(await pg.locator("#cnext").count()){ await pg.click("#cnext"); continue }
@@ -333,7 +343,7 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
       return {qid:o.q.id,screens:c?1+c.steps.length+(c.trap?1:0):0,taps:c?c.steps.filter(x=>x.tap).length+(c.whatTap?1:0)+(c.trapTap?1:0):0} });
     for(let i=0;i<25&&!await pg.locator("#go-lib-q").count();i++){
       if(await pg.locator("[data-hk]").count()){ await pg.locator("[data-hk]").first().click(); continue }
-      if(await pg.locator("[data-tu]").count()&&await pg.locator("#cnext[disabled]").count()){ await pg.click('[data-tu="ok"]'); continue }   /* a talk card's rating screen */
+      if(await pg.locator("[data-tu]").count()&&await pg.locator("#cnext[disabled]").count()){ await pg.click('[data-tu="ok"]'); await pg.click('[data-th="0"]'); continue }   /* a talk card's rating screen */
       if(await pg.locator("#cnext").count()){ await pg.click("#cnext"); continue }
       if(await pg.locator(".opt:not([disabled]):not(.ckopt)").count()){ const k=await pg.evaluate(()=>{ const q=S.steps[S.i].q; return q.opts.findIndex((_,k)=>k!==q.a) }); await pg.locator(".opt:not(.ckopt)").nth(k).click();
         for(const b of ["#send-sure","#send-plain"]) if(await pg.locator(b).count()){ await pg.click(b); break } continue }
@@ -610,10 +620,12 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     for(let k=0;k<20&&!await pg.locator("[data-tu]").count();k++) await pg.click("#cnext");
     if(!await pg.locator("#cnext[disabled]").count()) return "the rating screen must wait for a rating";
     await pg.click('[data-tu="part"]'); await pg.click("#topen"); if(!await pg.locator("#sheet li").count()) return "the old card does not open"; await pg.evaluate(()=>{ closeSheet(); renderTalk() });
-    await pg.click('[data-tc="new"]'); await pg.fill("#tnote","ตอนที่ 2 งง"); await pg.click("#cnext");
+    await pg.click('[data-tc="new"]'); await pg.fill("#tnote","ตอนที่ 2 งง");
+    if(!await pg.locator("#cnext[disabled]").count()) return "the rating screen must also wait for 'อ่านเอง / มีคนช่วย' (30 Nov)";
+    await pg.click('[data-th="1"]'); await pg.click("#cnext");
     if(!await pg.locator("#next").count()) return "no last screen with formulas";
     const T2=await pg.evaluate(()=>S.talk);
-    if(!(T2.marks.length===1&&T2.marks[0].s===0&&T2.marks[0].l===0&&T2.u==="part"&&T2.cmp==="new"&&T2.oldOpen===1&&T2.note==="ตอนที่ 2 งง")) return "talk record wrong: "+JSON.stringify(T2);
+    if(!(T2.marks.length===1&&T2.marks[0].s===0&&T2.marks[0].l===0&&T2.u==="part"&&T2.cmp==="new"&&T2.oldOpen===1&&T2.note==="ตอนที่ 2 งง"&&T2.helped===true)) return "talk record wrong: "+JSON.stringify(T2);
     const r=await pg.evaluate(()=>{ saveProgress(); const t=JSON.stringify(S.talk); S=null; resumeSet(); return JSON.stringify(S.talk)===t });
     if(!r) return "resume lost the talk record";
     await pg.click("#next"); for(let k=0;k<12&&!await pg.evaluate(()=>canPeek(S.steps[S.i]));k++) await pg.evaluate(()=>{ S.answered={at:Date.now()}; advance() });
@@ -914,6 +926,34 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     if(r["one probe left"].units!==2||!r["one probe left"].probe) return "a probe is left, so the second unit must stay: "+JSON.stringify(r["one probe left"]);
     await reset() });
 
+  /* 30 Nov 2026: a school Friday listed in calendar.lessonDays serves the queue lesson, not the Friday repair set */
+  await T("lessonDays: a listed Friday is a lesson day, not a repair day (30 Nov)",async()=>{ await noToday();
+    const old=await pg.evaluate(()=>new Date(Date.now()-3*86400000).toISOString());
+    const L=await pg.evaluate(()=>SETS.find(s=>s.kind==="lesson"&&s.practice.length>=6).practice.slice(0,6).map(q=>q.id));
+    await reset([{type:"set",setId:"zz-old",startedAt:old,endedAt:old,durationSec:600,correct:0,total:6,xp:5,items:L.map(id=>({qid:id,correct:false,level:1,timeSec:20}))}]);
+    const r=await pg.evaluate(()=>{ const g=Date.prototype.getDay, keep=CAL.lessonDays; Date.prototype.getDay=function(){ return 5 };
+      try{ const info={kind:"school",level:"school"}, t=isoDay(todayKey());
+        CAL.lessonDays={}; const a=repairToday(mine(),info), pa=planToday(mine(),{info});
+        CAL.lessonDays={[t]:"x"}; const b=repairToday(mine(),info), pb=planToday(mine(),{info});
+        return {a,b,la:!!pa.lesson,lb:!!pb.lesson} }finally{ Date.prototype.getDay=g; CAL.lessonDays=keep } });
+    if(!r.a) return "test setup: an ordinary school Friday with 6 mistakes should be a repair day";
+    if(r.b||!r.lb) return "a Friday in lessonDays must serve the lesson: "+JSON.stringify(r);
+    await reset() });
+  /* 30 Nov 2026 (father's option 1, 29 Nov): the midterm review is split by subject with a per-day plan */
+  await T("midterm per-day plan: science-weighted review, science-only day, rest exam days, light math days (30 Nov)",async()=>{
+    const r=await pg.evaluate(()=>{ const at=s=>examAt(new Date(s+"T12:00:00").getTime()), o={};
+      for(const d of ["2026-12-09","2026-12-10","2026-12-13","2026-12-14","2026-12-15","2026-12-17","2026-12-18"]){ const e=at(d); o[d]=e?{ph:e.phase,sci:e.day&&e.day.sci,math:e.day&&e.day.math,rest:!!(e.day&&e.day.rest),light:!!(e.day&&e.day.light)}:null }
+      return o });
+    if(r["2026-12-09"]) return "9 Dec must still be a lesson day: "+JSON.stringify(r["2026-12-09"]);
+    if(!(r["2026-12-10"]&&r["2026-12-10"].ph==="prep"&&r["2026-12-10"].sci>r["2026-12-10"].math&&r["2026-12-10"].math>0)) return "10 Dec must review both subjects, science-weighted";
+    if(!(r["2026-12-13"]&&r["2026-12-13"].ph==="prep"&&!r["2026-12-13"].math)) return "13 Dec must be science only";
+    if(!(r["2026-12-14"]&&r["2026-12-14"].ph==="during"&&r["2026-12-14"].rest)) return "14 Dec (science exam) must be a rest day";
+    if(!(r["2026-12-15"]&&r["2026-12-15"].ph==="prep"&&r["2026-12-15"].light&&!r["2026-12-15"].sci)) return "15 Dec must be light math review";
+    if(!(r["2026-12-17"]&&r["2026-12-17"].rest)||r["2026-12-18"]) return "17 Dec rest, 18 Dec back to normal";
+    /* the review set takes the day's counts per subject */
+    const n=await pg.evaluate(()=>{ const x=CAL.schoolExams[0], keep=examAt; examAt=()=>({x,phase:"prep",day:{kind:"prep",sci:7,math:3}});
+      try{ startExamReview(x,10); const qs=S.steps.filter(s=>s.kind==="q").map(s=>s.q.spell); return {s:qs.filter(k=>/^s/.test(k)).length,m:qs.filter(k=>/^m/.test(k)).length} }finally{ examAt=keep; view="home"; S=null; render() } });
+    if(n.s!==7||n.m!==3) return "review set should be science 7 + math 3, got "+JSON.stringify(n) });
   await T("tap guard after a box closes, and an early 'ยังคิดไม่ออก' asks once more (24 Nov)",async()=>{ await noToday(); await reset();
     await pg.evaluate(()=>{ window.__noTapGuard=false; window.__hit=0; $v.insertAdjacentHTML("beforeend",'<button id="tg-b" style="position:fixed;top:300px;left:20px;z-index:1">x</button>'); document.getElementById("tg-b").onclick=()=>{ window.__hit++ };
       sheet({title:"ทดสอบ",html:"<p>x</p>",actions:[{label:"ปิด",fn:closeSheet}]}) });
@@ -923,7 +963,7 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     if(late!==1) return "taps must work again after the guard";
     const set=await pg.evaluate(()=>SETS.find(s=>s.kind==="lesson"&&!gateEligible(s)&&s.practice.some(q=>!q.predict)).id);
     await pg.evaluate(id=>{ localStorage.removeItem("fieldnote.inprogress"); introSet=SETS.find(s=>s.id===id); view="intro"; render() },set); await pg.click("#go");
-    for(let k=0;k<40&&!await pg.locator("#dontknow").count();k++){ if(await pg.locator("#sheet").count()){ await pg.evaluate(()=>closeSheet()); await pg.waitForTimeout(650); continue } if(await pg.locator("#cnext").count()){ await pg.click("#cnext"); continue } if(await pg.locator("[data-tu]").count()){ await pg.click('[data-tu="ok"]'); continue } if(await pg.locator("[data-ws]").count()){ await pg.locator("[data-ws]").first().click(); continue } if(await pg.locator("[data-pred]").count()){ await pg.click('[data-pred="0"]'); continue } if(await pg.locator("#next").count()){ await pg.click("#next"); continue } break }
+    for(let k=0;k<40&&!await pg.locator("#dontknow").count();k++){ if(await pg.locator("#sheet").count()){ await pg.evaluate(()=>closeSheet()); await pg.waitForTimeout(650); continue } if(await pg.locator("#cnext").count()){ await pg.click("#cnext"); continue } if(await pg.locator("[data-tu]").count()){ await pg.click('[data-tu="ok"]'); await pg.click('[data-th="0"]'); continue } if(await pg.locator("[data-ws]").count()){ await pg.locator("[data-ws]").first().click(); continue } if(await pg.locator("[data-pred]").count()){ await pg.click('[data-pred="0"]'); continue } if(await pg.locator("#next").count()){ await pg.click("#next"); continue } break }
     if(!await pg.locator("#dontknow").count()) return "could not reach a question with 'ยังคิดไม่ออก'";
     const n0=await pg.evaluate(()=>S.items.length);
     await pg.evaluate(()=>{ S.qStart=Date.now() }); await pg.click("#dontknow");

@@ -122,7 +122,51 @@
     "m15",
     "s4",
     "s3"
-   ]
+   ],
+   "days": {
+    "2026-12-10": {
+     "kind": "prep",
+     "sci": 7,
+     "math": 3
+    },
+    "2026-12-11": {
+     "kind": "prep",
+     "sci": 7,
+     "math": 3
+    },
+    "2026-12-12": {
+     "kind": "prep",
+     "sci": 7,
+     "math": 3
+    },
+    "2026-12-13": {
+     "kind": "prep",
+     "sci": 10,
+     "math": 0
+    },
+    "2026-12-14": {
+     "kind": "during",
+     "label": "สอบวิทย์",
+     "rest": true
+    },
+    "2026-12-15": {
+     "kind": "prep",
+     "sci": 0,
+     "math": 8,
+     "light": true
+    },
+    "2026-12-16": {
+     "kind": "prep",
+     "sci": 0,
+     "math": 8,
+     "light": true
+    },
+    "2026-12-17": {
+     "kind": "during",
+     "label": "สอบคณิต",
+     "rest": true
+    }
+   }
   },
   {
    "name": "สอบปลายภาค",
@@ -139,7 +183,7 @@
   }
  ],
  "examPrepDays": 7,
- "schoolExamsNote": "Dates from the school schedule the father received 24 Nov 2026: midterm Mon 14 – Thu 17 Dec 2026 (one week earlier than the 18 Nov estimate of 21–25 Dec), final Tue 23 – Fri 26 Feb 2027 (22 Feb is a holiday). examPrepDays days before (per exam: prepDays; the midterm uses 4 since 26 Nov (was 5), father): slot 1 becomes a review of the exam spells (no new lessons, no carried items, sweep or daily review). During exam days only vocab is required. Spells follow content/school-plan.md; update them if the school's exam scope differs. Per subject (father, 29 Nov): science Mon 14 Dec 50 min, math Thu 17 Dec 70 min; the app still treats 14–17 Dec as one block (proposal in content/midterm-plan.md '29 Nov').",
+ "schoolExamsNote": "Dates from the school schedule the father received 24 Nov 2026: midterm Mon 14 – Thu 17 Dec 2026 (one week earlier than the 18 Nov estimate of 21–25 Dec), final Tue 23 – Fri 26 Feb 2027 (22 Feb is a holiday). examPrepDays days before (per exam: prepDays; the midterm uses 4 since 26 Nov (was 5), father): slot 1 becomes a review of the exam spells (no new lessons, no carried items, sweep or daily review). During exam days only vocab is required. Spells follow content/school-plan.md; update them if the school's exam scope differs. Per subject (father, 29 Nov): science Mon 14 Dec 50 min, math Thu 17 Dec 70 min; the app still treats 14–17 Dec as one block (proposal in content/midterm-plan.md '29 Nov'). (30 Nov: the midterm carries a per-day plan `days` (father's option 1, 29 Nov): 10–12 Dec review science 7 + math 3, 13 Dec science 10, 14 Dec science exam (rest day, nothing required), 15–16 Dec light math review 8, 17 Dec math exam (rest). With `days`, only listed dates belong to the exam; prepDays is ignored for it.)",
  "voidRules": [
   {
    "type": "labverdict",
@@ -165,10 +209,9 @@
  },
  "checkpoints": [
   {
-   "date": "2026-12-06",
-   "kind": "short",
-   "setId": "cp-1",
-   "mins": 50
+   "date": "2026-12-07",
+   "kind": "full",
+   "subject": "กลางภาคจำลอง วิทย์ + คณิต"
   },
   {
    "date": "2027-01-02",
@@ -198,7 +241,15 @@
    "subject": "คณิต"
   }
  ],
- "checkpointsNote": "Approved 17 Nov 2026. short = our own unseen timed mixed set (content/sets kind 'checkpoint', ~24 items, topics taught >= 7 days earlier) in place of the lesson; full = a recalled paper printed at home, 90 min, father enters the score on the parent page. Decision on tutoring ~8-10 Feb 2027.",
+ "checkpointsNote": "Approved 17 Nov 2026. short = our own unseen timed mixed set (content/sets kind 'checkpoint', ~24 items, topics taught >= 7 days earlier) in place of the lesson; full = a recalled paper printed at home, 90 min, father enters the score on the parent page. Decision on tutoring ~8-10 Feb 2027. (30 Nov: cp-1's app slot on Sun 6 Dec dropped; checkpoint 1 is the printed midterm mock on Mon 7 Dec (kind full = paper day: paper + vocab only), father's plan of 26 Nov; Sun 6 Dec serves the next queue lesson, sci-solution-8.)",
+ "parkedCheckpoints": [
+  "cp-1"
+ ],
+ "parkedCheckpointsNote": "Checkpoint sets kept in the bank without a date (verify.js accepts them). cp-1: its app slot (Sun 6 Dec) gave way to the printed mock on Mon 7 Dec (30 Nov); its 13 midterm items are reused by the mock and its 11 off-scope items wait for a January checkpoint (decided after December).",
+ "lessonDays": {
+  "2026-12-04": "สอนบทแทนชุดซ่อมวันศุกร์ (30 พ.ย. น้องทำวันขั้นต่ำ บทเลื่อน 1 วัน พ่อเลือกชดเชยวันนี้)"
+ },
+ "lessonDaysNote": "School Fridays listed here serve the next queue lesson instead of the Friday repair set (repairToday returns false), so the daily mistake review is a mission again. Added 30 Nov 2026 (father): she took a minimum day on Mon 30 Nov, the queue slid one day, and math-parallel-2 would have fallen into the prep week.",
  "gate": {
   "from": "2026-11-23",
   "min": 6,

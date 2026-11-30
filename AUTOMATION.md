@@ -328,3 +328,23 @@ that a person explaining aloud is clearer; CLAUDE.md "Student feedback 23 Nov"):
 - Per-subject review (father chose option 1): built by front-page queue 1 (app), live before 10 Dec. Until then nothing changes.
 - The real midterm format (how many MC / written items) is NOT available: the school does not give it. Do not ask the father again;
   use the default sizes in content/midterm-plan.md "29 Nov".
+
+## Added 30 Nov 2026 (front-page queue 1: role-box cards, help record, lesson slip)
+- **Card format changed (read docs/writing-content.md "Role boxes" before writing any talk card).** Lines are plain strings or ONE
+  role object each (`ex`, `f`, `rule`, `trap`, `calc`, `table`); ≤ 4 blocks a screen, one new term a screen, a number example before
+  the rule, a formula only in an `f` box, every comparison a `table`, every common mistake a `trap` box. Models: sci-solution-3 and
+  sci-solution-4 (rewritten 30 Nov). Old plain cards still render; **convert them one a night, in serve order, before writing
+  back-filled cards**: math-stats-6 (2 Dec), sci-separation-2 (3 Dec), math-georeason-1 (4 Dec), sci-solution-5 (5 Dec),
+  sci-solution-8 (6 Dec), then sci-solution-6 (8 Dec) and math-parallel-2 (9 Dec) are written new in the box format. A lesson
+  served tomorrow without a box card is the priority of the night. Render each converted card in light AND dark before committing.
+- **Help record:** lesson records now carry `talk.helped` (true = someone explained it, false = read alone; missing = before 1 Dec).
+  Never read a helped card's rating/taps/accuracy as "the card works". In ③ report alone vs helped separately, e.g.
+  "การ์ดสารละลาย 4: อ่านเอง · เข้าใจบางส่วน · แตะงง 0". Two helped cards in a row = a G2 signal for the father (a person explaining
+  is what works); say so in ③ as แค่รู้ไว้, not as a fault.
+- **Lesson slip:** Mon 30 Nov was a minimum day, so every lesson slid one day; `calendar.json` `lessonDays` makes Fri 4 Dec a lesson day
+  (no Friday repair) and the plan is back on its dates from Sat 5 Dec. Checkpoint 1 is now the printed mock on Mon 7 Dec
+  (`checkpoints` kind `full` = paper day); Sun 6 Dec serves sci-solution-8.
+- **Living midterm plan (tab "แผนสู่กลางภาค", every run):** run `python3 tools/plan.py --done <ids of lessons done, from the parent db>`
+  and paste its table into that tab (rules in that file's header). If a lesson date moved since yesterday (a minimum day, a skipped day),
+  add one ③ line naming what moved and, if a midterm lesson would fall into the prep days, a ④ row with the options (see the tab's
+  "ถ้าพลาดอีกวัน" order). Never move lessons yourself; the father decides.
