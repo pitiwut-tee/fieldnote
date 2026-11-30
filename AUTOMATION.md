@@ -337,6 +337,8 @@ that a person explaining aloud is clearer; CLAUDE.md "Student feedback 23 Nov"):
   back-filled cards**: math-stats-6 (2 Dec), sci-separation-2 (3 Dec), math-georeason-1 (4 Dec), sci-solution-5 (5 Dec),
   sci-solution-8 (6 Dec), then sci-solution-6 (8 Dec) and math-parallel-2 (9 Dec) are written new in the box format. A lesson
   served tomorrow without a box card is the priority of the night. Render each converted card in light AND dark before committing.
+  Also convert **math-stats-5** early (rated "ยังงง" on 29 Nov with 11 tapped sentences; the 📖 button in reviews opens it): rewrite
+  the tapped sentences inside the new boxes (class boundary, midpoint as one worked `calc`, relative frequency as a `table` of two classes).
 - **Help record:** lesson records now carry `talk.helped` (true = someone explained it, false = read alone; missing = before 1 Dec).
   Never read a helped card's rating/taps/accuracy as "the card works". In ③ report alone vs helped separately, e.g.
   "การ์ดสารละลาย 4: อ่านเอง · เข้าใจบางส่วน · แตะงง 0". Two helped cards in a row = a G2 signal for the father (a person explaining
@@ -344,7 +346,11 @@ that a person explaining aloud is clearer; CLAUDE.md "Student feedback 23 Nov"):
 - **Lesson slip:** Mon 30 Nov was a minimum day, so every lesson slid one day; `calendar.json` `lessonDays` makes Fri 4 Dec a lesson day
   (no Friday repair) and the plan is back on its dates from Sat 5 Dec. Checkpoint 1 is now the printed mock on Mon 7 Dec
   (`checkpoints` kind `full` = paper day); Sun 6 Dec serves sci-solution-8.
-- **Living midterm plan (tab "แผนสู่กลางภาค", every run):** run `python3 tools/plan.py --done <ids of lessons done, from the parent db>`
-  and paste its table into that tab (rules in that file's header). If a lesson date moved since yesterday (a minimum day, a skipped day),
+- **Living midterm plan (tab "แผนสู่กลางภาค", tab body node `91a24c72-8a02`, every run):** run
+  `python3 tools/plan.py --today <today> --done <id=YYYY-MM-DD for every lessonQueue lesson she finished since calendar.startDay, from the parent db>`.
+  In the tab keep the title, the first paragraph and the last section "อ่านตารางนี้ยังไง"; replace everything from the
+  "อัปเดต …" line through section "ส่วนที่ 3" with the script's output (one `update`: insert the new markdown after the first
+  paragraph, delete the old blocks with `ifRev`). Rows the script cannot date ("✅ สอนแล้ว" without a date) mean you did not pass
+  the date: look it up. Add one line to the ส่วนที่ 2 row of a past day only if it was a minimum/skipped day. If a lesson date moved since yesterday (a minimum day, a skipped day),
   add one ③ line naming what moved and, if a midterm lesson would fall into the prep days, a ④ row with the options (see the tab's
   "ถ้าพลาดอีกวัน" order). Never move lessons yourself; the father decides.

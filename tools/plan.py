@@ -45,6 +45,9 @@ HEAD = {
   "sci-separation-1": ("วิทย์", "การแยกสารผสม"), "sci-separation-3": ("วิทย์", "การแยกสารผสม"),
   "sci-separation-4": ("วิทย์", "การแยกสารผสม"), "sci-separation-2": ("วิทย์", "การแยกสารผสม"),
 }
+# names the father uses on the front page where the set's own topic is misleading (sci-solution-8's topic says "สารละลาย 6")
+NAME = {"sci-solution-8": "สารละลาย 8: สารละลายรอบตัว การใช้และความเข้มข้นบนฉลาก"}
+def nm(sets, lid): return NAME.get(lid) or sets[lid].get("topic", lid)
 SUBJ_SPELLS = {"วิทย์": {"s3", "s4"}, "คณิต": {"m15", "m16", "m22"}}
 
 def load():
@@ -144,7 +147,7 @@ def build(args):
             if sw < exd: tests.append(f"ย้อนคาถา ตั้งแต่ {th(sw, False)}")
             else: tests.append("ทบทวนก่อนสอบ (สอนไม่ถึง 7 วันก่อนสอบ)")
         elif lid in done: tests.append("ด่าน / ย้อนคาถา")
-        rows.append({"id": lid, "subject": subj, "head": head, "topic": s.get("topic", lid), "status": st, "tests": tests,
+        rows.append({"id": lid, "subject": subj, "head": head, "topic": nm(sets, lid), "status": st, "tests": tests,
                      "date": td.isoformat() if td else None, "exam": exd.isoformat()})
     # what one more lost day would do: re-project from start+1 with the same done list
     lost = project(cal, sets, done, start + dt.timedelta(days=1), end)
@@ -156,17 +159,23 @@ def md(r):
     sets = r["sets"]; out = []
     out.append(f"อัปเดต {th(D(r['today']))} · คำนวณจากกติกาแอปจริง โดยสมมติว่าตั้งแต่ {th(D(r['from']))} น้องทำครบทุกวัน")
     out.append("")
-    out.append("## 1. หัวข้อที่โรงเรียนสอบ: สอนแล้วหรือยัง และทดสอบที่ไหน")
+    out.append("## ส่วนที่ 1: หัวข้อที่โรงเรียนสอบ สอนแล้วหรือยัง และทดสอบที่ไหน")
     out.append("| วิชา | หัวข้อตามโรงเรียน | บทในแอป | สถานะ | ทดสอบที่ |")
     out.append("|---|---|---|---|---|")
     for x in sorted(r["rows"], key=lambda x: (x["subject"] != "วิทย์", x["head"], x["date"] or "9999")):
         out.append(f"| {x['subject']} | {x['head']} | {x['topic']} | {x['status']} | {' · '.join(x['tests']) or '–'} |")
+    for sj in ("วิทย์", "คณิต"):
+        rs = [x for x in r["rows"] if x["subject"] == sj]
+        globals().setdefault("_sum", []).append(f"{sj}สอนแล้ว {sum(x['status'].startswith('✅') for x in rs)} จาก {len(rs)} บท")
+    late = [x for x in r["rows"] if "⚠️" in x["status"]]
     out.append("")
-    out.append("## 2. ปฏิทินรายวันถึงวันสอบ")
+    out.append("สรุป: " + " · ".join(globals().pop("_sum")) + (" · ⚠️ ไม่ทันก่อนสอบ " + str(len(late)) + " บท" if late else " · บทที่เหลือลงวันครบก่อนสอบ"))
+    out.append("")
+    out.append("## ส่วนที่ 2: ปฏิทินรายวันถึงวันสอบ")
     out.append("| วัน | ภารกิจหลัก |")
     out.append("|---|---|")
     for d, k, v in r["proj"]:
-        if k == "lesson": txt = f"📘 บทใหม่: {sets[v]['topic']}" if v else "ไม่มีบทใหม่ (คิวหมด)"
+        if k == "lesson": txt = f"📘 บทใหม่: {nm(sets, v)}" if v else "ไม่มีบทใหม่ (คิวหมด)"
         elif k == "repair": txt = "🔧 ชุดซ่อมวันศุกร์ (ไม่มีบทใหม่)"
         elif k == "paper": txt = f"📝 {v} (ทำบนกระดาษ)"
         elif k == "prep": txt = f"🔁 {v} (ไม่มีบทใหม่)"
@@ -175,9 +184,9 @@ def md(r):
         if d == REPAIR_CHECK: txt += " · ด่านเช็กซ่อม"
         out.append(f"| {th(d)} | {txt} |")
     out.append("")
-    out.append("## 3. ถ้าพลาดอีกวัน (วันขั้นต่ำหรือไม่ได้ทำ)")
+    out.append("## ส่วนที่ 3: ถ้าพลาดอีกวัน (วันขั้นต่ำหรือไม่ได้ทำ)")
     if r["falls"]:
-        out.append("ทุกบทจะเลื่อนไป 1 วัน และบทนี้จะไม่ทันก่อนสอบ: " + ", ".join(sets[i]["topic"] for i in r["falls"]))
+        out.append("ทุกบทจะเลื่อนไป 1 วัน และบทนี้จะไม่ทันก่อนสอบ: " + ", ".join(nm(sets, i) for i in r["falls"]))
         out.append("ทางเลือกที่ผมจะเสนอพ่อ (พ่อตัดสิน ผมไม่ย้ายเอง): ใช้วันศุกร์หรือวันด่านเช็กซ่อมสอนแทน หรือตัดบทที่สำคัญน้อยที่สุดก่อน "
                    "(ลำดับตัดที่ตกลงไว้: ppm ในสารละลาย 6 ก่อน แล้วโจทย์รวมสารละลาย 5)")
     else:
