@@ -133,6 +133,9 @@ math-parallel-1 (Z / C / F with 62°/118° figures, zigzag); remaining six are n
   `reteach.json` (repeated-error loop cards by subtopic), `library.json` (สมุดคาถา reading cards by subtopic + extra
   glossary `terms`)
 - `tools/` build and verify (nightly run never edits)
+- `content/paper/*.json` + `tools/paper.py` printed paper checkpoints (since 2 Dec: cp1 = midterm mock 7 Dec). Build:
+  `python3 tools/paper.py content/paper/cp1.json OUTDIR --pdf` (needs `npm i @fontsource/sarabun` in OUTDIR or /home/claude/work/paper for the Thai font).
+  PDFs go to the father, never into the repo. The key (printed letters, levels, days since taught) is in the `-key` file.
 - `AUTOMATION.md` the lean nightly runbook; `docs/*.md` topic notes it points to (read only when needed)
 - `content/school-plan.md`, `content/exam-analysis.md` what the school teaches now and what the real exam asks
 

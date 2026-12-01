@@ -271,3 +271,30 @@ What it changes:
 **Father's decision 29 Nov 14:10:** option (1) split review by subject (app change in front-page queue 1, live before 10 Dec) and
 the swap: sci-solution-6 Tue 8 Dec, math-parallel-2 Wed 9 Dec (done in `calendar.json` the same chat). The school gives no
 MC/written split: use the default sizes in point 1. The 10 Dec repair check still covers both lessons.
+
+## 2 Dec: checkpoint 1 paper WRITTEN (front-page queue 1, was "2ข")
+Files: `content/paper/cp1.json` (source: items, correct option first, `optErr`, level, subtopics, lessons + dates taught, written answers and
+marking guide) and `tools/paper.py` (builds the student papers and the father's key as HTML, `--pdf` prints A4; the printed option order is
+shuffled once with a fixed seed and the answer letters spread over ก ข ค ง, so re-running gives the same paper). PDFs are sent to the father,
+never committed. Figure generator kept outside the repo (approach: compute points, assert the stated angles); every figure was rendered and looked at.
+- **Science 50 min:** Part A 13 MC = solutions 7 (s4.1, s4.8, s4.4, s4.2 ×2, s4.6, s4.9) + separation 6 (s3.7, s3.5 funnel, s3.1, s3.2 condenser,
+  s3.4 extraction, s3.3 Rf with unequal solvent fronts); levels L1 4 · L2 6 · L3 3. Part B: W1 L2 dilute a 25% w/v cleaner to 2% (10 g, 40 cm³,
+  460 cm³) · W2 L3 separate sand + salt + naphthalene with reasons in order · W3 L4 boss: two-solute solubility table, crystals on cooling,
+  evaporate-to-dryness vs crystallise, how much water may be evaporated before the second solute crystallises.
+- **Math 70 min:** Part A 18 MC = statistics 7 (median, dot-plot mode, stem-and-leaf, class boundaries, mean from a frequency table, median class
+  from a histogram, comparing spread) + congruence 5 (corresponding parts, ด.ม.ด., the SSA trap, isosceles bisector, kite by ด.ด.ด.) + parallel
+  lines and reasoning 6 (alternate angles, converse, co-interior with algebra, zigzag reversed, converse test for parallel, counterexample);
+  levels L1 6 · L2 8 · L3 4. Part B: W1 L2 missing value + combined mean · W2 L2 angles of a triangle between parallels with reasons ·
+  W3 L3 proof BE = CD (overlapping triangles, ด.ม.ด.) · W4 L3 parallelogram proof AE = CF · W5 L4 boss: 5 scores with mean 6, median 7,
+  single mode 8 (3 sets; range 5 → 3, 4, 7, 8, 8).
+- Reused from the parked cp-1 (she has never seen them): cp1-03, cp1-05, cp1-14 (the last two turned into MC). All other items new; contexts
+  checked against the bank for repeats (item ว10 moved from copper sulphate to alum because sep-1 has a copper-sulphate crystal item).
+- Items on lessons of 3–6 Dec (sep-2, georeason-1, sol-5, sol-8) are written from the lesson sets; if she misses one of those days, the key's
+  "สอนใน" line shows which items were not yet taught: score them apart ("not taught yet" vs "taught but wrong").
+- **Blind check:** a separate agent solved all 39 items from the printed papers without the key: 31/31 MC and 8/8 written agree. Fixed after
+  it: zigzag figure (P too close to m, labels overlapping), z label in W2, bottles renamed 1/2/3 in ว6 (they clashed with option letters),
+  a nonsense distractor in ค10, three options that gave the answer away by length, histogram margin in ค6, and key notes (cold surface for
+  sublimation not required; second congruence route accepted in W4; P starts crystallising during evaporation in ว-W3). Two items lean slightly
+  above the ม.2 core (ว-W2 sublimation, ค18 isosceles-trapezoid diagonals): the key says not to read a single miss there as weakness.
+- Day plan unchanged: Mon 7 Dec science ~09:00 (50 min), math after lunch (70 min), ≥ 1 h break, only vocabulary in the app that day.
+  Return format and the analysis plan: section "26 Nov: checkpoint 1 = paper midterm mock" above (front-page queue 2 reads it).
