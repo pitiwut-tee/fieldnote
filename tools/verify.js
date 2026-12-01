@@ -109,8 +109,17 @@ for(const f of files){ let s; try{ s=J("content/sets/"+f) }catch(e){ continue } 
       else if(!(typeof val==="string"&&val.trim()||Array.isArray(val)&&val.length&&val.every(x=>typeof x==="string"&&x.trim()))) warn(`${W} line ${k+1}: ${r} needs a string or a list of strings`);
       if(r==="calc"&&!Array.isArray(val)) warn(`${W} line ${k+1}: calc is a list of steps`) });
     if(sc.lines.some(l=>typeof l==="object")&&sc.lines.length>5) warn(`${W}: a box-format screen has at most 5 blocks (rule: ≤ 4)`) });
+  /* 1 Dec 2026 (student): screens read as separate topics. A box-format card needs a thread and a lead on every screen */
+  if(s.kind==="lesson"&&s.concept&&Array.isArray(s.concept.talk)&&s.concept.talk.some(sc=>(sc.lines||[]).some(l=>l&&typeof l==="object"))){
+    if(!(typeof s.concept.thread==="string"&&s.concept.thread.trim())) warn(`${f}: a box-format talk card needs concept.thread (docs/writing-content.md "Leads and thread")`);
+    s.concept.talk.forEach((sc,i)=>{ if(!(typeof sc.lead==="string"&&sc.lead.trim())) warn(`${f} talk screen ${i+1}: a box-format screen needs a lead`) }) }
   if(s.kind==="lesson"&&!(s.concept&&s.concept.use)) warn(`${f}: lesson concept needs a "use" line (where this is used in real life)`);
 }
+/* 1 Dec 2026 (student: "the wording often does not make sense"): translated-English phrases she could not read. Add to this
+   list whenever she or the father reports one (docs/writing-content.md "Thai that reads like a person"). */
+{ const BAD=["ที่ต้องแลก","แลกกับการ","คำถามเดียว","ประโยคกุญแจ"];
+  const files=[...fs.readdirSync("content/sets").map(x=>"content/sets/"+x),"content/variants.json","content/library.json","content/reteach.json"];
+  for(const fl of files){ const t=fs.readFileSync(fl,"utf8"); for(const w of BAD) if(t.includes(w)) warn(`${fl}: "${w}" reads like a translation; say it as a Thai teacher would`) } }
 /* missions */
 const MS=J("content/missions.json").missions||[];
 for(const m of MS){ const w=`missions.json ${m.id}`;
@@ -607,6 +616,27 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     if(!(it&&it.checkNone===true&&it.checkOwn==="ฉันนับจากรูปเอง")) return "own reason not recorded: "+JSON.stringify(it&&{checkNone:it.checkNone,checkOwn:it.checkOwn});
     if(it.checkOk!==undefined) return "an own reason must not be scored as a wrong or right option (checkOk set)";
     await reset() });
+
+  await T("talk card leads + thread, and the 'hint made it worse' tap (1 Dec)",async()=>{ await noToday(); await reset();
+    const bk=await pg.evaluate(()=>{ const s=SETS.find(s=>s.id==="math-stats-5"); if(!s) return "math-stats-5 missing"; const h=bookHtml(bookOf("talk",s.concept));
+      if(!h.includes("tthread")) return "book view lacks the thread"; if((h.match(/class="tlead"/g)||[]).length!==s.concept.talk.length) return "book view lacks a lead per section";
+      startSet(s,true); return "" });
+    if(bk) return bk;
+    for(let k=0;k<30&&!await pg.locator("[data-tl]").count();k++){ if(await pg.locator("#sheet").count()){ await pg.evaluate(()=>closeSheet()); continue } if(await pg.locator("[data-hk]").count()){ await pg.locator("[data-hk]").first().click(); continue } if(await pg.locator("#cnext").count()) await pg.click("#cnext"); else break }
+    if(!await pg.locator(".tthread").count()) return "first talk screen lacks the thread";
+    if(!await pg.locator(".tlead").count()) return "talk screen lacks its lead";
+    await pg.click("#cnext"); if(await pg.locator(".tthread").count()) return "the thread should show on the first screen only";
+    if(!await pg.locator(".tlead").count()) return "second talk screen lacks its lead";
+    await reset(); await pg.evaluate(()=>startSet(SETS.find(s=>s.id==="zz-test"),false));
+    for(let k=0;k<10&&!(await pg.locator("#hint").count()&&await pg.evaluate(()=>!S.steps[S.i].q.predict));k++) await pg.evaluate(()=>{ if(document.getElementById("sheet")) closeSheet(); S.answered={at:Date.now()}; advance() });
+    if(!await pg.locator("#hint").count()) return "no hint button on the test item";
+    await pg.click("#hint"); if(!await pg.locator('[data-hb="0"]').count()) return "no 'งงกว่าเดิม' button under the hint";
+    await pg.click('[data-hb="0"]'); if(await pg.locator('[data-hb="0"]').count()) return "the button stays after the tap";
+    const qid=await pg.evaluate(()=>S.steps[S.i].q.id);
+    { const k=await pg.evaluate(()=>S.steps[S.i].q.a); await pg.locator(".opt:not(.ckopt)").nth(k).click() } for(const b of ["#send-sure","#send-plain"]) if(await pg.locator(b).count()){ await pg.click(b); break } await pg.waitForTimeout(150);
+    for(let k=0;k<6&&!await pg.evaluate(qid=>S.items.some(x=>x.qid===qid),qid);k++){ if(await pg.locator("[data-ck]").count()){ const a=await pg.evaluate(()=>S.steps[S.i].q.check.a); await pg.click(`[data-ck="${a}"]`); continue } if(await pg.locator("#next").count()) await pg.click("#next"); else break }
+    const it=await pg.evaluate(qid=>S.items.find(x=>x.qid===qid)||{dbg:{qid,n:S.items.length,ans:!!S.answered,opts:document.querySelectorAll(".opt").length,txt:(document.querySelector(".opt")||{}).textContent}},qid);
+    if(!(it&&it.hintBad&&it.hintBad[0]&&it.hintBad[0].k===0&&it.hintBad[0].t)) return "item lacks hintBad: "+JSON.stringify(it) });
 
   /* 24 Nov 2026 (father, after her feedback): spoken-style card with tap-to-mark and rating, and the worksheet page */
   await T("spoken-style card: tap a confusing line, rate, compare with the old card (24 Nov)",async()=>{ await noToday(); await reset();

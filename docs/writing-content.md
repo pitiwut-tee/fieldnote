@@ -383,6 +383,41 @@ Rules for every new or rewritten talk card (the nightly run follows them too):
 rating, taps and accuracy say nothing about whether the card works alone; count helped cards separately (criterion 2 of the
 end-of-December decision) and read them as evidence that a person explaining works.
 
+### Leads and thread (1 Dec 2026; student, after reading math-stats-5 alone in the book view)
+Her words via the father: the screens "looked like different topics"; on screen 8 (two classrooms) she could not tell what it was about
+or whether its table had anything to do with the table before. Cause: no screen said what it was for or how it joined the last one;
+the hook used a different example (40 heights) from the card (30 scores); the second classroom was not said to be the first table.
+- Every screen of a box-format card has `lead`: ONE spoken sentence under the heading that says what this screen does, tied to the
+  running example or to a named earlier screen ("ตาราง 30 คนเดิม", "ต่อจากตอนที่แล้ว", "ตอนที่ 4"). Statements, not riddles. The app labels screens
+  "ตอนที่ N", never "หน้า"; better still, name the example ("ตัวอย่างเกลือ 12 g") so the book view and summary still make sense.
+  Drawn as a grey 🔗 box in the lesson and in the book view (where she re-reads, so sections must not stand alone).
+- The card has `thread`: one line naming the running example or the two halves of the card. Shown on screen 1 and at the top of the book view.
+- Keep ONE running example per card wherever possible, and make the hook use the same numbers. When a screen brings a new example,
+  the lead says so plainly ("เปลี่ยนเรื่อง: …"). When a second group appears, say which one is the old table.
+- verify.js requires `thread` and a `lead` on every screen of a card that uses role boxes.
+
+### Thai that reads like a person (1 Dec 2026)
+She stopped at "ที่ต้องแลก: รู้แค่ว่าใครอยู่ช่วงไหน ไม่รู้คะแนนจริงทีละคนแล้ว": she did not know what "ที่ต้องแลก" meant (it is the English
+"trade-off" translated), and "…ทีละคนแล้ว" felt unfinished, as if a clause was coming. She says this happens often.
+- Read every line aloud as her Thai science teacher would say it. If a teacher would not say it, rewrite it.
+- No translated idioms: ที่ต้องแลก / แลกกับการ (say "ข้อเสียคือ"), ถามคำถามเดียว (say "บอกสิ่งเดียวกัน คือ"), ราคาที่ต้องจ่าย as a metaphor,
+  ประโยคกุญแจ. verify.js keeps a list (`BAD`): add every phrase she or the father reports.
+- A sentence ends complete. Do not end on a dangling "แล้ว" after a negative ("ไม่รู้…แล้ว"); say "จะไม่รู้อีกต่อไปว่า…" or restructure.
+- No labels ending in a colon followed by a fragment ("ที่ต้องแลก: …"); give a full sentence or a role box with a plain label.
+
+## Hints (1 Dec 2026; "อ่านคำใบ้แล้วยิ่งงงกว่าเดิม", said many times, again on pl1p9~v1)
+Measured 1 Dec: 897 of 1048 items have hints; 1 in 8 first hints is a question back at her ("T อยู่บนเส้นขนานเส้นไหนไหม"), and most are
+telegraphic fragments ("ของเหลวทั้งคู่ จึงดูปริมาณ", "แบ่งของ หรือรอให้รอบตรงกัน") that only make sense once you already see the solution.
+On pl1p9~v1 the stem described a zigzag in words with no figure, and both hints asked her to look at that imagined figure.
+Rules for every new or rewritten hint:
+1. A hint is a full sentence that tells, never a question back. It names something IN THIS question (its letters, numbers, objects).
+2. Hint 1 = where to look and what that thing means ("ดูที่จุด T ในรูป: T ไม่ได้อยู่บนแถบไหนเลย มุมที่ T จึงยังใช้กฎมุมแย้งตรงๆ ไม่ได้").
+   Hint 2 = the first step done with this question's own numbers, or the key fact applied to it. Never a new term the lesson did not teach.
+3. If answering needs her to picture a shape, the question has a figure (rule "Figures"); hints point at the figure.
+4. ≤ 2 short lines each; read them aloud like the other text.
+5. The app now has "😵 อ่านแล้วงงกว่าเดิม" under each hint she opens (item `hintBad:[{k,t}]`); the parent page lists those items.
+   Every reported hint is rewritten by these rules the same night.
+
 ## Structure beats length (24 Nov night, father and the student)
 She reads long explanations when the parts are clearly separated (headings, numbered steps, bullets, boxes) and gets lost in
 paragraph after paragraph with only line breaks. The app now structures text on its own (`richText` in app.html): a lead

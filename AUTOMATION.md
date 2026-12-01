@@ -354,3 +354,13 @@ that a person explaining aloud is clearer; CLAUDE.md "Student feedback 23 Nov"):
   the date: look it up. Add one line to the ส่วนที่ 2 row of a past day only if it was a minimum/skipped day. If a lesson date moved since yesterday (a minimum day, a skipped day),
   add one ③ line naming what moved and, if a midterm lesson would fall into the prep days, a ④ row with the options (see the tab's
   "ถ้าพลาดอีกวัน" order). Never move lessons yourself; the father decides.
+
+## Added 1 Dec 2026 (father: card screens read as separate topics, hints make it worse, wording)
+- Read docs/writing-content.md "Leads and thread", "Thai that reads like a person" and "Hints" before writing any card or hint.
+- Every box-format card needs `concept.thread` and a `lead` on every screen (verify.js fails otherwise), so every card you convert
+  gets them in the same night; the hook uses the card's running example. Done 1 Dec: math-stats-5, math-stats-6, sci-solution-3, sci-solution-4.
+- Hints: read `hintBad` in the day's items (parent page ⚠ "😵"); rewrite each reported hint by the rules the same night and report it in ③.
+  Then, when stocks allow, rewrite the hints of items that will be served in the next 2 days (carried items, the review, the sweep's
+  midterm items) that are questions back at her or fragments; never more than 15 a night; blind-check them like any content.
+- Language: when the father or she reports a phrase she could not read, fix it everywhere in content and list it in ③ so the next daytime chat adds it to `BAD` in tools/verify.js (the nightly run never edits tools/).
+

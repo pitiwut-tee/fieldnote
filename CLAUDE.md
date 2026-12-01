@@ -232,6 +232,21 @@ One page he reads in ~2 minutes a day. Keep it short; history goes to the other 
 - Not done in queue 1 (moved to the nightly run): box versions of math-stats-6, sci-separation-2, math-georeason-1, sci-solution-5,
   sci-solution-8, and math-stats-5 (rated ยังงง; its card opens from the 📖 button in reviews).
 
+## Father's feedback 1 Dec 2026 (chat, not a queue item; queue 1 = checkpoint 1 still to run)
+- She re-read math-stats-5 alone (library book view, 1 Dec, 10.5 min) and understood most of it; the father helped only a little.
+  She says the box cards are much clearer. Evidence for G2 (a box card can teach alone), but one card, and the father helped a bit.
+- (1) Screens read as separate topics (screen 8 "two classrooms": what is it about, is its table the earlier one?). Fixed: `lead` per
+  screen + `thread` per card (app `leadHtml`, `threadHtml`; talk flow, book view, summary), one running example incl. the hook;
+  verify.js requires them on box cards. Done for math-stats-5, math-stats-6, sci-solution-3, sci-solution-4.
+- (2) "ที่ต้องแลก: … ไม่รู้คะแนนจริงทีละคนแล้ว": translated idiom + dangling "แล้ว". Rule "Thai that reads like a person"
+  (docs/writing-content.md) + `BAD` phrase list in verify.js.
+- (3) "อ่านคำใบ้แล้วยิ่งงง" (often; 1 Dec on pl1p9~v1, review, 2 hints, 141 s): the stem described a zigzag in words with no figure,
+  and both hints were questions about that imagined figure. Measured: 1 in 8 first hints is a question back at her, most are
+  telegraphic fragments. Fixed pl1p9 + pl1p9~v1 (figure, hints); hint rules in docs/writing-content.md "Hints"; app button
+  "😵 อ่านแล้วงงกว่าเดิม" under each opened hint (`hintBad`, parent page alert); nightly rewrites reported hints and, slowly,
+  the hints of items served next (AUTOMATION.md "Added 1 Dec").
+- Not done (ask the father before building): tap-to-mark inside the book view (she now re-reads cards there, where taps are not recorded).
+
 ## Letters answer questions the student can still see (rule from 22 Nov 2026)
 She does not remember which question she typed about (sweeps are 10–15 items, the letter comes the next day), so a
 letter that only explains the idea leaves her unable to follow it. Every answer in a letter must carry, in the letter
