@@ -363,4 +363,5 @@ that a person explaining aloud is clearer; CLAUDE.md "Student feedback 23 Nov"):
   Then, when stocks allow, rewrite the hints of items that will be served in the next 2 days (carried items, the review, the sweep's
   midterm items) that are questions back at her or fragments; never more than 15 a night; blind-check them like any content.
 - Language: when the father or she reports a phrase she could not read, fix it everywhere in content and list it in ③ so the next daytime chat adds it to `BAD` in tools/verify.js (the nightly run never edits tools/).
-
+- Since 2 Dec she can also tap confusing lines in the book view (re-reading): read item `bookMarks` and `lib` records' `marks`
+  ({card, s = screen index, l = line index, t}) like `talk.marks`: rewrite those lines by the writing rules the same night, report in ③.

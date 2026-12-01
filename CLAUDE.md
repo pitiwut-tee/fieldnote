@@ -245,7 +245,9 @@ One page he reads in ~2 minutes a day. Keep it short; history goes to the other 
   telegraphic fragments. Fixed pl1p9 + pl1p9~v1 (figure, hints); hint rules in docs/writing-content.md "Hints"; app button
   "😵 อ่านแล้วงงกว่าเดิม" under each opened hint (`hintBad`, parent page alert); nightly rewrites reported hints and, slowly,
   the hints of items served next (AUTOMATION.md "Added 1 Dec").
-- Not done (ask the father before building): tap-to-mark inside the book view (she now re-reads cards there, where taps are not recorded).
+- **Book-view marks BUILT 2 Dec (father: "เพิ่มได้เลย"):** in the book view of a talk card every line/box is tappable "❓ งง" (toggle;
+  `bindBook(root,c,sink)`, `cardIdOf`): over a question (📖 peek / 📖 อ่านคำอธิบาย) the marks go to the item (`bookMarks:[{card,s,l,t}]`),
+  in the library to the `lib` record (`marks`). Parent page alert "❓"; the nightly run rewrites those lines like talk.marks.
 
 ## Letters answer questions the student can still see (rule from 22 Nov 2026)
 She does not remember which question she typed about (sweeps are 10–15 items, the letter comes the next day), so a

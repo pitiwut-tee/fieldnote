@@ -617,7 +617,7 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     if(it.checkOk!==undefined) return "an own reason must not be scored as a wrong or right option (checkOk set)";
     await reset() });
 
-  await T("talk card leads + thread, and the 'hint made it worse' tap (1 Dec)",async()=>{ await noToday(); await reset();
+  await T("talk card leads + thread, the 'hint made it worse' tap (1 Dec), book-view marks (2 Dec)",async()=>{ await noToday(); await reset();
     const bk=await pg.evaluate(()=>{ const s=SETS.find(s=>s.id==="math-stats-5"); if(!s) return "math-stats-5 missing"; const h=bookHtml(bookOf("talk",s.concept));
       if(!h.includes("tthread")) return "book view lacks the thread"; if((h.match(/class="tlead"/g)||[]).length!==s.concept.talk.length) return "book view lacks a lead per section";
       startSet(s,true); return "" });
@@ -632,11 +632,23 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     if(!await pg.locator("#hint").count()) return "no hint button on the test item";
     await pg.click("#hint"); if(!await pg.locator('[data-hb="0"]').count()) return "no 'งงกว่าเดิม' button under the hint";
     await pg.click('[data-hb="0"]'); if(await pg.locator('[data-hb="0"]').count()) return "the button stays after the tap";
+    /* 2 Dec: a confusing line can be tapped in the book view too (item bookMarks) */
+    await pg.evaluate(()=>bookSheet("talk",SETS.find(s=>s.id==="math-stats-5").concept,"t"));
+    const bm=pg.locator("#sheet [data-bm]").nth(2); if(!await bm.count()) return "book view lines are not tappable";
+    await bm.click(); if(!await pg.evaluate(()=>S.bookMarks.length===1&&!!document.querySelector("#sheet .bml.bmark"))) return "tapping a book line does not mark it";
+    await bm.click(); if(await pg.evaluate(()=>S.bookMarks.length)) return "a second tap must unmark the line";
+    await bm.click(); await pg.evaluate(()=>closeSheet()); await pg.waitForTimeout(700);
     const qid=await pg.evaluate(()=>S.steps[S.i].q.id);
     { const k=await pg.evaluate(()=>S.steps[S.i].q.a); await pg.locator(".opt:not(.ckopt)").nth(k).click() } for(const b of ["#send-sure","#send-plain"]) if(await pg.locator(b).count()){ await pg.click(b); break } await pg.waitForTimeout(150);
     for(let k=0;k<6&&!await pg.evaluate(qid=>S.items.some(x=>x.qid===qid),qid);k++){ if(await pg.locator("[data-ck]").count()){ const a=await pg.evaluate(()=>S.steps[S.i].q.check.a); await pg.click(`[data-ck="${a}"]`); continue } if(await pg.locator("#next").count()) await pg.click("#next"); else break }
     const it=await pg.evaluate(qid=>S.items.find(x=>x.qid===qid)||{dbg:{qid,n:S.items.length,ans:!!S.answered,opts:document.querySelectorAll(".opt").length,txt:(document.querySelector(".opt")||{}).textContent}},qid);
-    if(!(it&&it.hintBad&&it.hintBad[0]&&it.hintBad[0].k===0&&it.hintBad[0].t)) return "item lacks hintBad: "+JSON.stringify(it) });
+    if(!(it&&it.hintBad&&it.hintBad[0]&&it.hintBad[0].k===0&&it.hintBad[0].t)) return "item lacks hintBad: "+JSON.stringify(it);
+    if(!(it.bookMarks&&it.bookMarks.length===1&&it.bookMarks[0].card==="math-stats-5"&&it.bookMarks[0].t)) return "item lacks bookMarks: "+JSON.stringify(it.bookMarks);
+    await reset(); await pg.evaluate(()=>{ const sub=Object.keys(QTAGS||{}).map(k=>QTAGS[k]).find(x=>{ const so=libSource(x); return so&&so.src==="talk" }); window.__sub=sub; openLib(sub,null,"home") });
+    if(!await pg.locator("[data-bm]").count()) return "library book view of a talk card has no tappable lines ("+await pg.evaluate(()=>window.__sub)+")";
+    await pg.locator("[data-bm]").first().click(); await pg.evaluate(()=>libSave());
+    const rec=await pg.evaluate(()=>mine().filter(a=>a.type==="lib").pop());
+    if(!(rec&&rec.marks&&rec.marks.length===1)) return "lib record lacks marks: "+JSON.stringify(rec&&rec.marks) });
 
   /* 24 Nov 2026 (father, after her feedback): spoken-style card with tap-to-mark and rating, and the worksheet page */
   await T("spoken-style card: tap a confusing line, rate, compare with the old card (24 Nov)",async()=>{ await noToday(); await reset();
