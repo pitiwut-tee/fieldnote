@@ -263,6 +263,7 @@
   "carryDays": 14
  },
  "gateNote": "Acquisition gate (father agreed A+B 22 Nov; queue 2 built 23 Nov): a new lesson with >= minL1 level-1 items serves level 1 first until need of the last win are right (at least min, at most cap), then l2 level-2 items (l2fail if the gate was not met); the other level-2 and every level-3 item are carried to later lesson days as warm-up, up to carry a day, for carryDays. Lessons with fewer level-1 items run as before.",
+ "hwDay": {"from": "2026-12-05", "note": "Heavy-homework day (father 5 Dec 2026): home button 'วันนี้การบ้านเยอะ' next to the minimum day. Pressed -> required missions are the lesson (or that day's exam-review set) + carried items only; vocab, mistake review and sweep stay optional. Record daymode level hw. Hidden on checkpoint/paper, exam and rest days. Priority when cutting: lesson > carried > review > sweep > vocab. Nightly run: not a skipped mission, not a <25-min alert day."},
  "december": {
   "from": "2026-11-24",
   "to": "2026-12-31",

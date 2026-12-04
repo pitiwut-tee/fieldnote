@@ -906,9 +906,11 @@ function baseDay(dk){
 function dayModes(list){ const m={}; list.filter(a=>a.type==="daymode").sort((a,b)=>new Date(a.endedAt)-new Date(b.endedAt)).forEach(a=>{m[a.day]={...(m[a.day]||{}),...a}}); return m }
 function dayInfo(dk, modes){
   const b=baseDay(dk), o=modes[isoDay(dk)]||{};
-  const kind=o.kind||b.kind, level=o.level==="min"?"min":kind==="school"?"school":(o.level==="school"?"full":o.level||"full");
+  /* 5 Dec 2026 (father): level "hw" = heavy-homework day; the day keeps its normal level, only the required missions change (see need/missionList) */
+  const hw=o.level==="hw", lv0=hw?null:o.level;
+  const kind=o.kind||b.kind, level=lv0==="min"?"min":kind==="school"?"school":(lv0==="school"?"full":lv0||"full");
   const name=o.kind&&o.kind!==b.kind?(o.kind==="holiday"?"หยุดเรียน (แจ้งเอง)":"ไปโรงเรียน (แจ้งเอง)"):b.name;
-  return {kind,level,name,override:!!o.kind&&o.kind!==b.kind,lowered:kind==="holiday"&&level!=="full"&&level!=="min",min:level==="min",reason:o.reason||""};
+  return {kind,level,name,override:!!o.kind&&o.kind!==b.kind,lowered:kind==="holiday"&&level!=="full"&&level!=="min",min:level==="min",hw,reason:o.reason||""};
 }
 
 /* ---------- weekly quests ---------- */
@@ -964,6 +966,7 @@ function progressOf(list){
   const need=d=>{ const info=dayInfo(d,modes); const ex=examAt(d); if(ex&&ex.phase==="during") return {units:0,probe:false,info,exam:true,rest:!!(ex.day&&ex.day.rest)};
     if(info.min) return {units:0,probe:false,info,min:true};
     { const c=checkpointAt(d); if(c) return {units:1,probe:false,info,cp:c.kind==="short"?c:null,paper:c.kind==="full"?c:null}; }
+    if(info.hw) return {units:1,probe:false,info,hw:true};   /* heavy-homework day (5 Dec): lesson (or the day's exam-review set) + carried items only */
     if(ex&&ex.phase==="prep") return {units:1,probe:false,info};
     if(info.level==="school") return {units:1,probe:false,info}; const L=LEVELS[info.level]; return {units:L.units>1&&!specialOn(d)?1:L.units,probe:L.probe&&probesLeft(d),info} };
   const sweepFrom=CAL.sweepFrom?new Date(CAL.sweepFrom+"T00:00:00").getTime():Infinity, noSweepToday=!sweepAny(list);
@@ -984,7 +987,7 @@ function progressOf(list){
     if(d===today) return !carryNow;
     if(!carryCache.has(d)){ let need_=false; try{ const end=nextDay(d); need_=carryQuestions(list.filter(a=>new Date(a.endedAt).getTime()<end),1,null,d).length>0 }catch(e){} carryCache.set(d,!need_) }
     return carryCache.get(d) };
-  const isMet=d=>{ const n=need(d); if(n.rest) return true; if(n.min) return miniDays.has(d)||(units.get(d)||0)>=1; return (vocabDays.has(d)||(d===today&&noVocabToday))&&(units.get(d)||0)>=n.units&&(!n.probe||(probes.get(d)||0)>=1)&&sweepOk(d)&&reviewOk(d)&&carryOk(d) };
+  const isMet=d=>{ const n=need(d); if(n.rest) return true; if(n.min) return miniDays.has(d)||(units.get(d)||0)>=1; if(n.hw) return (units.get(d)||0)>=1&&carryOk(d); return (vocabDays.has(d)||(d===today&&noVocabToday))&&(units.get(d)||0)>=n.units&&(!n.probe||(probes.get(d)||0)>=1)&&sweepOk(d)&&reviewOk(d)&&carryOk(d) };
   const keys=[...byDay.keys(),...skipDays,...[...leaveDays].filter(d=>d<=today)];
   let streak=0, best=0, freeze=0, goalDays=0; const frozen=new Set(), earned=[], questDone=new Set();
   if(keys.length){
@@ -1482,6 +1485,7 @@ function missionList(p){
   if(p.need.min) return [{key:"mini",done:p.miniToday||u>=1}];
   if(p.need.cp) return [{key:"checkpoint",done:p.cpToday||u>=1},{key:"vocab",done:p.vocabToday||p.noVocabToday}];
   if(p.need.paper) return [{key:"paper",done:p.paperToday||u>=1},{key:"vocab",done:p.vocabToday||p.noVocabToday}];
+  if(p.need.hw){ const h=[{key:"lesson",done:u>=1}]; if(splitOn()&&(p.carryNeeded||p.carryToday)) h.push({key:"carry",done:p.carryToday}); return h }   /* heavy-homework day: review, sweep, vocab optional */
   const m=[{key:"lesson",done:nonProbe>=1||(!probeLeft&&u>=1)},{key:"vocab",done:p.vocabToday||p.noVocabToday}];
   const ex=examAt(todayKey()); if(ex&&ex.phase==="during") return m.slice(1); if(ex) return m;
   if(splitOn()&&(p.carryNeeded||p.carryToday)) m.splice(1,0,{key:"carry",done:p.carryToday});
@@ -1529,8 +1533,17 @@ function expRoute(ms,p){ const all=ms.every(x=>x.done), nx=ms.findIndex(x=>!x.do
 function missionsDone(p){ const m=missionList(p); return {done:m.filter(x=>x.done).length,total:m.length} }
 
 let dmOpen=null, dmLevel=null, dmReason=null;
+/* heavy-homework day (father, 5 Dec 2026): offered from CAL.hwDay.from, never on a checkpoint / paper day, an exam day or a minimum day */
+function hwDayOn(p){ const d=(CAL.hwDay||{}).from; if(!d||isoDay(todayKey())<d) return false; const n=p.need; return !(n.min||n.cp||n.paper||n.exam||n.rest) }
+function hwOptionalHtml(p,list,vt){ if(!p.need.hw) return "";
+  const b=[]; if(!p.vocabToday&&(vt.fresh.length||vt.due.length)) b.push(`<button class="btn ghost small" id="vocab-go">🔤 คำศัพท์</button>`);
+  let rv=false; try{ rv=!p.reviewToday&&reviewDueToday(list,p.info) }catch(e){} if(rv) b.push(`<button class="btn ghost small" id="dreview-go">🔁 ทบทวนข้อที่เคยพลาด</button>`);
+  const sw=!p.sweepToday&&sweepAny(list); if(sw&&!sweepLocked(p)) b.push(`<button class="btn ghost small" id="sweep-go">🧭 ย้อนคาถา</button>`);
+  if(!b.length&&!sw) return "";
+  return `<div class="daypanel"><p class="small"><b>ทำเพิ่มได้ ไม่บังคับวันนี้</b>${sw&&sweepLocked(p)?" · ย้อนคาถาเปิดหลังทำบทเรียนและฝึกต่อเสร็จ":""}</p>${b.length?`<div class="row" style="gap:6px">${b.join("")}</div>`:""}</div>` }
 function dayPanel(p){
   const i=p.info, L=LEVELS[i.level];
+  if(i.hw&&p.need.hw) return `<div class="daypanel"><p class="small"><b>วันนี้: วันการบ้านเยอะ</b> · ทำบทเรียนกับฝึกต่อจากบทก่อน ไฟก็ติด · คำศัพท์ ทบทวน ย้อนคาถา ทำเพิ่มได้ถ้ามีเวลา</p>${p.goalToday?"":`<div class="row"><button class="btn ghost small" id="dm-unhw">กลับเป็นวันปกติ</button></div>`}</div>`;
   if(i.min) return `<div class="daypanel"><p class="small"><b>วันนี้: วันขั้นต่ำ</b> · ราว 15 นาที${i.reason?` · เพราะ${esc(i.reason)}`:""} · ทำชุดสั้นจบ ไฟก็ติดเหมือนวันปกติ</p>${p.goalToday?"":`<div class="row"><button class="btn ghost small" id="dm-unmin">กลับเป็นวันปกติ</button></div>`}</div>`;
   const head=i.kind==="school"?`<b>วันนี้: ${esc(i.name)}</b> · ราว 45–60 นาที`
     :`<b>วันนี้: วันหยุด (${esc(i.name)})</b> · ระดับ${L.label} ${L.mins}${i.lowered?` · ลดระดับเพราะ${esc(i.reason)}`:""}`;
@@ -1539,6 +1552,9 @@ function dayPanel(p){
     body=`<p class="small"><b>วันขั้นต่ำ ราว 15 นาที:</b> ชุดสั้น 6–8 ข้อ (ทวนเรื่องที่เพิ่งเรียน ข้อที่เคยพลาด และเรื่องที่ถึงรอบ) ทำจบแล้วนับเป็นวันที่ทำครบ ไฟติดเหมือนเดิม พ่อจะเห็นว่าวันนี้เป็นวันขั้นต่ำ</p>
       <p class="small muted">เพราะอะไร</p><div class="why">${MIN_REASONS.map(r=>`<button data-rs="${r}" aria-pressed="${dmReason===r}">${r}</button>`).join("")}</div>
       <div class="row"><button class="btn" id="dm-minsave" ${dmReason?"":"disabled"}>ใช้วันขั้นต่ำ</button><button class="btn ghost" id="dm-cancel">ยกเลิก</button></div>`;
+  } else if(dmOpen==="hw"){
+    body=`<p class="small"><b>วันการบ้านเยอะ:</b> วันนี้ต้องทำแค่บทเรียนกับฝึกต่อจากบทก่อน ทำ 2 อย่างนี้จบ ไฟติดเหมือนวันปกติ คำศัพท์ ทบทวน และย้อนคาถาไม่บังคับ มีเวลาเหลือค่อยทำ พ่อจะเห็นว่าวันนี้การบ้านเยอะ</p>
+      <div class="row"><button class="btn" id="dm-hwsave">ใช้วันการบ้านเยอะ</button><button class="btn ghost" id="dm-cancel">ยกเลิก</button></div>`;
   } else if(dmOpen==="lower"){
     body=`<div class="why">${["mid","light"].map(l=>`<button data-lv="${l}" aria-pressed="${dmLevel===l}">ระดับ${LEVELS[l].label} · ${LEVELS[l].mins}</button>`).join("")}${i.lowered?`<button data-lv="full" aria-pressed="${dmLevel==="full"}">กลับเป็นระดับเต็ม</button>`:""}</div>
       ${dmLevel&&dmLevel!=="full"?`<p class="small muted">เพราะอะไร</p><div class="why">${LOWER_REASONS.map(r=>`<button data-rs="${r}" aria-pressed="${dmReason===r}">${r}</button>`).join("")}</div>`:""}
@@ -1547,7 +1563,7 @@ function dayPanel(p){
     body=`<p class="small">${i.kind==="school"?"วันนี้โรงเรียนหยุด (เช่น หยุดพิเศษ หยุดกลางภาค) ใช่ไหม ภารกิจจะเป็นแบบวันหยุด":"วันนี้ต้องไปโรงเรียน (เช่น เรียนชดเชย) ใช่ไหม ภารกิจจะเหลือ 2 อย่าง"} พ่อจะเห็นว่าเปลี่ยนไว้</p>
       <div class="row"><button class="btn" id="dm-kind">${i.kind==="school"?"ใช่ วันนี้หยุดเรียน":"ใช่ วันนี้ไปโรงเรียน"}</button><button class="btn ghost" id="dm-cancel">ยกเลิก</button></div>`;
   } else {
-    body=`<div class="row" style="gap:6px">${i.kind==="holiday"?`<button class="btn ghost small" id="dm-lower">${i.lowered?"เปลี่ยนระดับ":"วันนี้มีธุระ ขอลดระดับ"}</button>`:""}${minDayOn()?`<button class="btn ghost small" id="dm-min">⏱️ วันนี้ขอแบบขั้นต่ำ 15 นาที</button>`:""}
+    body=`<div class="row" style="gap:6px">${i.kind==="holiday"?`<button class="btn ghost small" id="dm-lower">${i.lowered?"เปลี่ยนระดับ":"วันนี้มีธุระ ขอลดระดับ"}</button>`:""}${hwDayOn(p)?`<button class="btn ghost small" id="dm-hw">📚 วันนี้การบ้านเยอะ</button>`:""}${minDayOn()?`<button class="btn ghost small" id="dm-min">⏱️ วันนี้ขอแบบขั้นต่ำ 15 นาที</button>`:""}
       <button class="btn ghost small" id="dm-switch">${i.kind==="school"?"วันนี้โรงเรียนหยุด":"วันนี้ต้องไปโรงเรียน"}</button></div>`;
   }
   return `<div class="daypanel"><p class="small">${head}</p>${p.goalToday?"":body}</div>`;
@@ -1557,6 +1573,7 @@ function bindDayPanel(p){
   on("dm-lower",()=>{dmOpen="lower";dmLevel=null;dmReason=null;renderHome()});
   on("dm-switch",()=>{dmOpen="kind";renderHome()});
   on("dm-min",()=>{dmOpen="min";dmReason=null;renderHome()});
+  on("dm-hw",()=>{dmOpen="hw";renderHome()});
   on("dm-cancel",()=>{dmOpen=null;renderHome()});
   $v.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{dmLevel=b.dataset.lv;renderHome()});
   $v.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{dmReason=b.dataset.rs;renderHome()});
@@ -1564,6 +1581,8 @@ function bindDayPanel(p){
   on("dm-save",()=>save({kind:"holiday",level:dmLevel,reason:dmLevel==="full"?"":dmReason}));
   on("dm-minsave",()=>save({level:"min",reason:dmReason}));
   on("dm-unmin",()=>save({level:p.info.kind==="school"?"school":"full",reason:""}));
+  on("dm-hwsave",()=>save({level:"hw",reason:"การบ้านเยอะ"}));
+  on("dm-unhw",()=>save({level:p.info.kind==="school"?"school":"full",reason:""}));
   on("dm-kind",()=>save(p.info.kind==="school"?{kind:"holiday",level:"full",reason:"โรงเรียนหยุด"}:{kind:"school",reason:"ต้องไปโรงเรียน"}));
 }
 
@@ -1647,6 +1666,7 @@ function renderHome(){
       :dec?`<h2>${sz} ข้อใหม่ จากเรื่องที่เรียนไปแล้วอย่างน้อย 1 สัปดาห์</h2><p class="small muted">ข้อที่ยังไม่เคยเห็น ส่วนใหญ่เป็นเรื่องที่จะสอบกลางภาค ตอบเองก่อน แล้วค่อยเปิดอ่านคำอธิบายได้ ผิดไม่เป็นไร เราจะได้รู้ว่าเรื่องไหนยังไม่ติด</p>`
       :`<h2>${sz} ข้อคละเรื่องที่เคยเรียน</h2><p class="small muted">เช็กว่ายังเข้าใจอยู่ไหม ไม่บอกล่วงหน้าว่าเรื่องอะไร ลืมไม่เป็นไร เราจะได้รู้ว่าต้องทวนตรงไหน</p>`,
       md.sweep||lock?"":`<button class="btn" id="sweep-go">เริ่มย้อน</button>`) })():""}
+    ${hwOptionalHtml(p,list,vt)}
   </section>
   ${p.goalToday?`<section class="card usebox" id="m-secret"><span class="eyebrow">🗝️ เส้นทางลับเปิดแล้ว · ภารกิจวันนี้ครบ ทางนี้ไม่บังคับ</span>
     <div class="row">${plan.extra&&!doneToday.some(a=>a.setId===plan.extra.id)?`<button class="btn" data-more="${plan.extra.id}">ฝึกต่อ: ${esc(plan.extra.topic)}</button>`:nextLesson?`<button class="btn" data-more="${nextLesson.id}">ฝึกต่อ: ${esc(nextLesson.topic)}</button>`:""}
@@ -2794,7 +2814,7 @@ function renderDone(){
   const byL=lessonish?[1,2,3].map(l=>{const it=r.items.filter(x=>x.level===l&&!x.skipped);return it.length?`${LV[l].split(" · ")[0]}: ${it.filter(x=>x.correct).length}/${it.length}`:""}).filter(Boolean).join(" · "):"";
   const reached=!b.goalToday&&a.goalToday;
   const pool=reviewPool(S.list), vt=vocabToday();
-  const left=missionList(a).filter(m=>!m.done).map(m=>({lesson:"ชุดฝึก",vocab:"คำศัพท์วันนี้",probe:"ด่านสำรวจ",extra:"ชุดเพิ่มวันหยุด",sweep:"ย้อนคาถาเก่า",mini:"ชุดขั้นต่ำ",checkpoint:"ด่านประเมิน",paper:"ข้อสอบกระดาษ"})[m.key]);
+  const left=missionList(a).filter(m=>!m.done).map(m=>({lesson:"ชุดฝึก",vocab:"คำศัพท์วันนี้",probe:"ด่านสำรวจ",extra:"ชุดเพิ่มวันหยุด",sweep:"ย้อนคาถาเก่า",mini:"ชุดขั้นต่ำ",checkpoint:"ด่านประเมิน",paper:"ข้อสอบกระดาษ",carry:"ฝึกต่อจากบทก่อน",review:"ทบทวนข้อที่เคยพลาด"})[m.key]).filter(Boolean);
   const sp=r.spell&&SPELLS.find(x=>x.id===r.spell), info=sp&&spellStats(S.list)[sp.id];
   const ce=S.cele&&S.ci<S.cele.length?celeHtml(S.cele[S.ci]):null;
   $v.innerHTML=`<section class="card"><span class="eyebrow">เสร็จแล้ว</span>
@@ -5521,9 +5541,10 @@ function talkCard(list){
 function decCard(list){ const from=new Date(DEC.from+"T00:00:00").getTime(), recs=list.filter(a=>new Date(a.endedAt).getTime()>=from); if(!recs.length) return "";
   const day=k=>new Date(k).toLocaleDateString("th-TH",{weekday:"short",day:"numeric",month:"short"}), pc=xs=>xs.length?`${xs.filter(x=>x.correct).length}/${xs.length} (${Math.round(xs.filter(x=>x.correct).length/xs.length*100)}%)`:"–";
   const its=a=>(a.items||[]).filter(x=>!x.skipped), days=[...new Set(recs.filter(isLesson).map(a=>dayKey(a.endedAt)))].sort((a,b)=>b-a);
-  const rows=days.slice(0,10).map(d=>{ const r=recs.filter(a=>dayKey(a.endedAt)===d), of=t=>r.filter(a=>a.type===t).flatMap(its);
+  const dm=dayModes(list);
+  const rows=days.slice(0,10).map(d=>{ const r=recs.filter(a=>dayKey(a.endedAt)===d), of=t=>r.filter(a=>a.type===t).flatMap(its), hw=(dm[isoDay(d)]||{}).level==="hw";
     const sw=r.filter(a=>a.type==="sweep"), swI=sw.flatMap(its), mins=Math.round(r.filter(a=>!a.test&&a.type!=="daymode").reduce((m,a)=>m+Math.min(2700,recSec(a)),0)/60);
-    return `<tr><td>${day(d)}</td><td>${mins} นาที${mins<25?" ⚠":""}</td><td>${pc(of("carry"))}</td><td>${pc(r.filter(plainReview).flatMap(its).filter(x=>x.loop))}</td>
+    return `<tr><td>${day(d)}</td><td>${mins} นาที${hw?" 📚 วันการบ้านเยอะ":mins<25?" ⚠":""}</td><td>${pc(of("carry"))}</td><td>${pc(r.filter(plainReview).flatMap(its).filter(x=>x.loop))}</td>
       <td>${sw.length?`${swI.length} ข้อ · กลางภาค ${pc(swI.filter(x=>x.mid))} · ด่านตรวจ ${pc(swI.filter(x=>x.chk))}`:"–"}</td></tr>` }).join("");
   const mid=recs.filter(a=>a.type==="sweep").flatMap(its).filter(x=>x.mid&&!x.notTaught), midOk=mid.filter(x=>chkOk(x));
   /* the explanation button: after each open, is the next answer on the same subtopic right? baseline = after a wrong answer without opening */
@@ -6155,6 +6176,7 @@ function understandSection(list){ const t=todayKey(), eps=miscEps(list), open=ep
   const its=list.filter(isLesson).flatMap(a=>a.items||[]).filter(x=>!x.skipped), pc=xs=>xs.length?`${xs.filter(Boolean).length}/${xs.length}`:"–";
   const pred=its.filter(x=>x.predict!=null), fr=its.filter(x=>x.friend), ckR=its.filter(x=>x.checkOk!=null&&!x.checkAfterWrong), ckW=its.filter(x=>x.checkAfterWrong), own=its.filter(x=>x.explain);
   const modes=dayModes(list), mins=Object.values(modes).filter(m=>m.level==="min").sort((a,b)=>a.day<b.day?1:-1), wk=isoDay(weekStart(t)), minWk=mins.filter(m=>m.day>=wk).length;
+  const hws=Object.values(modes).filter(m=>m.level==="hw").sort((a,b)=>a.day<b.day?1:-1), hwWk=hws.filter(m=>m.day>=wk).length;
   const cps=CAL.checkpoints||[], mocks=plog.filter(x=>x.kind==="mock").sort((a,b)=>a.date<b.date?-1:1);
   return `<section class="card" id="understand"><h2>🔧 ความเข้าใจผิดที่กลับมาซ้ำ</h2>
     <p class="small muted">เปิดเรื่องเมื่อน้องพลาดเรื่องย่อยเดียวกันใน 2 วันที่ต่างกัน (ไม่นับพลาดเพราะกดผิด อ่านโจทย์พลาด คิดเลขผิด หรือโจทย์กำกวม) · ขั้นตอน: คำอธิบายแบบใหม่ + ตัวอย่างทำทีละขั้น → คุยกับพ่อ (บรีฟในโน๊ตสถานะ) → น้องเขียนคู่มือผู้เล่น → <b>แก้ได้แล้ว</b> เมื่อตอบถูก 2 ครั้งในสถานการณ์ต่างกัน ห่างกันอย่างน้อย 7 วัน และเลือกเหตุผลถูกทั้งสองครั้ง</p>
@@ -6175,6 +6197,9 @@ function understandSection(list){ const t=todayKey(), eps=miscEps(list), open=ep
     <p class="note">ข้อพวกนี้ต้องมีโจทย์รองรับ (ข้อทายก่อนคิด ข้อสมุดเพื่อน ข้อแฝดเปลี่ยนสถานการณ์ ข้อที่มีตัวเลือกเหตุผล) ผมจะเขียนเพิ่มในแชท 2 ทุกชุดผ่านการตรวจเฉลยแบบอิสระ</p>
     <h3>⏱️ วันขั้นต่ำ 15 นาที</h3>
     <p class="small">${mins.length?`ใช้ไป ${mins.length} วัน (สัปดาห์นี้ ${minWk}) · ${mins.slice(0,8).map(m=>`${esc(m.day.slice(5))} ${esc(m.reason||"")}`).join(" · ")}`:"ยังไม่เคยใช้"}</p>
+    <h3>📚 วันการบ้านเยอะ (เริ่ม ${esc((CAL.hwDay||{}).from||"–")})</h3>
+    <p class="small">${hws.length?`ใช้ไป ${hws.length} วัน (สัปดาห์นี้ ${hwWk}) · ${hws.slice(0,10).map(m=>esc(m.day.slice(5))).join(" · ")}`:"ยังไม่เคยใช้"}</p>
+    <p class="small muted">วันนี้บังคับแค่บทเรียน (หรือชุดทบทวนก่อนสอบของวันนั้น) กับฝึกต่อจากบทก่อน คำศัพท์ ทบทวน ย้อนคาถาไม่บังคับ ไม่นับเป็นภารกิจที่หาย</p>
     <p class="note">ตามเกณฑ์ที่ตกลงกัน: ถ้าวันขั้นต่ำหรือเวลาน้อยเกิดบ่อยแต่ความจำข้ามวันยังดี แปลว่าเป็นเรื่องภาระงานหรือแรงจูงใจ ให้ปรับตารางก่อน ไม่ใช่เรื่องวิธีสอน</p>
     <h3>🏁 ด่านประเมิน</h3>
     <div class="rdtable"><table><thead><tr><th>วันที่</th><th>แบบ</th><th>ผล</th></tr></thead><tbody>${cps.map(c=>{ const r=c.kind==="short"?list.find(a=>a.type==="checkpoint"&&(a.cpDate===c.date||a.setId===c.setId)):null, set=c.kind==="short"?SETS.find(s=>s.id===c.setId):null, m=mocks.filter(x=>x.date===c.date);

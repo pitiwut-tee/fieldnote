@@ -764,6 +764,45 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     await reset() });
 
   /* 24 Nov 2026 (father's decisions ก, ง, จ; front-page queue 1): one job per mission, the December midterm sweep, the 📖 explanation button */
+  /* 5 Dec 2026 (father): heavy-homework day = lesson + carried items only; review, sweep, vocab optional; hidden on a paper day */
+  await T("heavy-homework day: lesson + carried only, flame lit, optional extras, hidden on a paper day (5 Dec)",async()=>{ await noToday(); await reset();
+    const pick=await pg.evaluate(()=>{ const cur=new Set(CAL.currentSpells||[]);
+      const a=SETS.find(s=>s.kind==="lesson"&&s.practice.filter(q=>(q.level||1)===1).length>=6&&s.practice.some(q=>q.level===3)&&cur.has(s.spell));
+      const b=SETS.find(s=>s.kind==="lesson"&&s!==a);
+      return {a:a&&a.id,b:b&&b.id,def:a?a.practice.filter(q=>(q.level||1)>=2).slice(0,6).map(q=>q.id):[],today:isoDay(todayKey()),from:(CAL.hwDay||{}).from} });
+    if(!pick.a||!pick.b) return "need two lessons";
+    if(!pick.from||pick.today<pick.from) return "the test clock is before CAL.hwDay.from";
+    const T0=await pg.evaluate(()=>Date.now()), ago=n=>new Date(T0-n*86400000).toISOString(), now=ago(0);   /* the page's own clock */
+    const recs=[{type:"set",setId:pick.a,topic:"x",startedAt:ago(1),endedAt:ago(1),durationSec:600,correct:6,total:6,gate:{on:true,done:true,passed:true,n1:6,ok1:6,why:"pass",deferred:pick.def},items:[]}];
+    await reset(recs);
+    /* normal day: more than lesson + carried */
+    const ms0=await pg.evaluate(()=>missionList(progressOf(mine())).map(x=>x.key));
+    if(!ms0.includes("vocab")||!ms0.includes("carry")) return "a normal day should ask for vocab and carried items: "+ms0.join(",");
+    if(!await pg.locator("#dm-hw").count()) return "no heavy-homework button on the home page";
+    await pg.click("#dm-hw"); if(!await pg.locator("#dm-hwsave").count()) return "no confirm step"; await pg.click("#dm-hwsave"); await pg.waitForTimeout(100);
+    const dm=await pg.evaluate(()=>mine().filter(a=>a.type==="daymode").pop());
+    if(!(dm&&dm.level==="hw")) return "no daymode record with level hw: "+JSON.stringify(dm);
+    const ms=await pg.evaluate(()=>missionList(progressOf(mine())).map(x=>x.key));
+    if(ms.join(",")!=="lesson,carry") return "a heavy-homework day must ask for lesson + carried only: "+ms.join(",");
+    if(!await pg.locator("#dm-unhw").count()) return "no way back to a normal day";
+    if(await pg.locator("#m-sweep, #m-review, #m-vocab").count()) return "review / sweep / vocab must not be required missions";
+    /* lesson only: not met yet; lesson + carried: met */
+    const lesson={type:"set",setId:pick.b,topic:"y",startedAt:now,endedAt:now,durationSec:600,correct:2,total:3,items:[]};
+    await reset([...recs,dm,lesson]);
+    if(await pg.evaluate(()=>progressOf(mine()).goalToday)) return "lesson alone must not light the flame while carried items wait";
+    await reset([...recs,dm,lesson,{type:"carry",setId:"carry",topic:"z",startedAt:now,endedAt:now,durationSec:300,correct:1,total:2,items:[]}]);
+    if(!await pg.evaluate(()=>progressOf(mine()).goalToday)) return "lesson + carried items must light the flame on a heavy-homework day: "+await pg.evaluate(()=>{ const p=progressOf(mine()); return JSON.stringify({need:{...p.need,info:undefined},u:p.unitsToday,carry:p.carryToday,ms:missionList(p),info:p.info}) });
+    if(!await pg.evaluate(()=>decCard(mine()).includes("📚"))) return "the parent December card does not mark the heavy-homework day";
+    /* back to normal: vocab is required again */
+    await reset([...recs,dm]); await pg.click("#dm-unhw"); await pg.waitForTimeout(100);
+    const ms2=await pg.evaluate(()=>missionList(progressOf(mine())).map(x=>x.key));
+    if(!ms2.includes("vocab")) return "back to a normal day did not restore the missions: "+ms2.join(",");
+    /* hidden on a paper day */
+    await reset(recs);
+    await pg.evaluate(()=>{ CAL.checkpoints=[...(CAL.checkpoints||[]),{date:isoDay(todayKey()),kind:"full",subject:"x"}]; render() });
+    const hid=!await pg.locator("#dm-hw").count(); await noToday(); await reset();
+    if(!hid) return "the heavy-homework button must be hidden on a paper day" });
+
   await T("December: carried items are their own mission, lesson warm-up is its own, fixed midterm sweep, 📖 explanation (24 Nov)",async()=>{ await noToday(); await reset();
     const pick=await pg.evaluate(()=>{ const cur=new Set(CAL.currentSpells||[]);
       const a=SETS.find(s=>s.kind==="lesson"&&s.practice.filter(q=>(q.level||1)===1).length>=6&&s.practice.some(q=>q.level===3)&&cur.has(s.spell));

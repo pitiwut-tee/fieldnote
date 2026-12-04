@@ -263,6 +263,14 @@ the lesson (or the day's exam-review set on review days) + the carried mission o
 vocab stay available but optional; record `daymode` with `level:"hw"` (keep the `mini` flow untouched; never pull lessons forward;
 on a paper/rest day the button is hidden). Parent page lists hw days like minimum days. Nightly run: an hw day is not a skipped
 mission and not a < 25-min alert day (report its minutes as fact). verify.js test both sides. Tell the father/her in one line.
+**BUILT 5 Dec 2026 (front-page queue 1):** `calendar.json` `hwDay.from` 2026-12-05; app `dayInfo` → `info.hw` (the day keeps its
+normal level), `need` → `{units:1,hw:true}` (after the checkpoint/paper check, before exam prep, so on an exam-review day the
+required set is the review), `isMet` hw = 1 unit + `carryOk`, `missionList` hw = lesson (+ carry when there are carried items);
+`hwDayOn` (button `#dm-hw` → confirm `#dm-hwsave`, back `#dm-unhw`; hidden on min / checkpoint / paper / exam / rest days);
+`hwOptionalHtml` offers vocab, the mistake review and the sweep (sweep still opens only after the required missions) as
+"ไม่บังคับ". Parent page: section "📚 วันการบ้านเยอะ" next to the minimum days; the December card marks the day "📚" instead of ⚠.
+Also fixed: the finish screen's "still to do" list had no names for `carry` / `review` (showed "undefined"). AUTOMATION.md rule
+added. verify.js test "heavy-homework day ..." (note: the verify page clock is tomorrow, take times from the page's `Date.now()`).
 
 ## Letters answer questions the student can still see (rule from 22 Nov 2026)
 She does not remember which question she typed about (sweeps are 10–15 items, the letter comes the next day), so a

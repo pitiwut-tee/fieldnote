@@ -158,6 +158,11 @@ The father does not want to watch the numbers himself: the run checks them and t
    or a mission was skipped 2 days in a row; (b) fast-wrong ≥ 4 in one day, or ≥ 25% of level 2–3 answers over the last
    3 days (rushing: a dad-talk topic); (c) lesson level 2–3 accuracy under 40% on 2 lessons in a row (too hard / teaching);
    (d) a stock below its floor that this run could not refill. Say the number and what he could do, never blame her.
+   **Heavy-homework days (from 5 Dec 2026, button "วันนี้การบ้านเยอะ", record `type:"daymode"` with `level:"hw"`):** that day only
+   the lesson (or the day's exam-review set) and the carried mission are required. Review, sweep and vocab NOT done that day are
+   not "skipped missions", and the day does not count toward the 25-min / 3-days rule: report its minutes as a fact with "📚
+   วันการบ้านเยอะ". A skipped lesson or carried mission on such a day still counts. Several hw days in one week = a load fact
+   for the father (say how many), never a fault.
 3. **Sundays:** add the week's average minutes per day, fast-wrong rate and level 2–3 accuracy to the ③ row, so the
    trend is visible before cp-1 (6 Dec, front-page queue) decides the second lesson a day.
 4. **Stock floors (check every run; write what your model may write, report the rest in ③ and in your message):**
