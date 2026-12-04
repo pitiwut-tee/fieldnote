@@ -252,6 +252,18 @@ One page he reads in ~2 minutes a day. Keep it short; history goes to the other 
   `bindBook(root,c,sink)`, `cardIdOf`): over a question (📖 peek / 📖 อ่านคำอธิบาย) the marks go to the item (`bookMarks:[{card,s,l,t}]`),
   in the library to the `lib` record (`marks`). Parent page alert "❓"; the nightly run rewrites those lines like talk.marks.
 
+## Heavy-homework day (father, 5 Dec 2026; APPROVED, front-page queue 1, Opus, no computer)
+On 2–4 Dec she had a lot of school homework; the father let her do only the lesson (plus vocab/review on 4 Dec) and skip the
+carried mission and the sweep, and did NOT pick the 15-min minimum day because a minimum day has no lesson (30 Nov: every lesson
+slid a day). That was right for G1. Standing priority on such days, cut from the end: **lesson > carried ("ฝึกต่อจากบทก่อน") >
+daily mistake review > sweep > vocab** (carried = her weakest point, L2–3 days later ~42%, and it unlocks the sweep; carried items
+drop after 14 days; sweep items wait, only criterion-4 data is lost; vocab is not on the midterm).
+**Build (queue 1):** a home button "วันนี้การบ้านเยอะ" next to the minimum-day choice. Pressed → that day's required missions are
+the lesson (or the day's exam-review set on review days) + the carried mission only; flame lit when both are done; review, sweep and
+vocab stay available but optional; record `daymode` with `level:"hw"` (keep the `mini` flow untouched; never pull lessons forward;
+on a paper/rest day the button is hidden). Parent page lists hw days like minimum days. Nightly run: an hw day is not a skipped
+mission and not a < 25-min alert day (report its minutes as fact). verify.js test both sides. Tell the father/her in one line.
+
 ## Letters answer questions the student can still see (rule from 22 Nov 2026)
 She does not remember which question she typed about (sweeps are 10–15 items, the letter comes the next day), so a
 letter that only explains the idea leaves her unable to follow it. Every answer in a letter must carry, in the letter

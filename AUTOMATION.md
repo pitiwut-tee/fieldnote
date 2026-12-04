@@ -365,3 +365,9 @@ that a person explaining aloud is clearer; CLAUDE.md "Student feedback 23 Nov"):
 - Language: when the father or she reports a phrase she could not read, fix it everywhere in content and list it in ③ so the next daytime chat adds it to `BAD` in tools/verify.js (the nightly run never edits tools/).
 - Since 2 Dec she can also tap confusing lines in the book view (re-reading): read item `bookMarks` and `lib` records' `marks`
   ({card, s = screen index, l = line index, t}) like `talk.marks`: rewrite those lines by the writing rules the same night, report in ③.
+
+## Added 5 Dec 2026 (father: heavy-homework days)
+- When she skips missions on school days with a lot of homework, the father allows it: lesson first. Do not mark skipped
+  carried/sweep missions as "พ่อควรทำ" when the father has said so (front page ③ or a `daymode` `level:"hw"` once queue 1
+  builds the button); report them as "แค่รู้ไว้". Priority on such days: lesson > carried > review > sweep > vocab
+  (CLAUDE.md "Heavy-homework day").
