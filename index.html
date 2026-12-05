@@ -718,7 +718,7 @@ async function importCode(raw, asTest){
 }
 
 /* ---------- updates: GitHub Pages lets the browser keep an old copy for a while, so check for a newer build ---------- */
-const BUILD="2026-12-05 23:06";
+const BUILD="2026-12-05 23:54";
 async function checkUpdate(){ if(!/^https?:/.test(location.protocol)||typeof db!=="undefined"&&db) return;
   try{ const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text(); const m=t.match(/const BUILD="(\d{4}-\d\d-\d\d \d\d:\d\d)"/);
     if(m&&m[1]!==BUILD&&!m[1].includes("@@")&&!document.getElementById("updbar")){ const d=document.createElement("button"); d.id="updbar"; d.className="btn";
@@ -1461,7 +1461,8 @@ function render(){
   if(view==="cpintro") return renderCpIntro();
   if(view==="vocab") return renderVocab();
   if(view==="done") return renderDone();
-  if(view==="parent") return renderParent();
+  if(view==="parent"){ try{ return renderParent() }catch(e){ console.error(e);   /* 5 Dec 2026: a throw here left the old screen up, so the tab looked dead; show the error instead */
+    $v.innerHTML=`<section class="card"><h2>หน้าผู้ปกครองแสดงไม่ได้</h2><p class="small">ข้อมูลของน้องยังอยู่ครบในฐานข้อมูล แต่โค้ดหน้านี้มีจุดผิด ส่งข้อความด้านล่างให้ Claude</p><pre class="small" style="white-space:pre-wrap">${esc(String(e&&e.stack||e)).slice(0,1500)}</pre></section>`; return } }
   if(view==="mission") return renderMission();
   if(view==="notes") return renderNotes();
   if(view==="words") return renderWords();
@@ -6395,7 +6396,7 @@ function renderParent(){
     ${unclear.slice(0,8).map(x=>`<div class="logi"><span class="small">${esc(x.prompt||x.qid)}</span><span class="small muted">${esc(x.qid)}</span></div>`).join("")}
     <p class="note">ส่งรายการนี้ให้ Claude ในแชตได้ ผมจะเขียนโจทย์ให้ชัดขึ้น</p></section>`:""}
   ${(()=>{const dm=pool.filter(a=>a.type==="daymode"); return dm.length?`<section class="card"><h3>เปลี่ยนประเภทวันหรือลดระดับ</h3>
-    ${dm.slice(0,10).map(k=>`<div class="logi"><span class="small muted">${esc(k.day)}</span><span>${k.kind==="school"?"แจ้งว่าไปโรงเรียน":k.level&&k.level!=="full"?`วันหยุด ลดเป็นระดับ${LEVELS[k.level].label}`:"แจ้งว่าวันหยุด/หยุดเรียน"}${k.reason?` · ${esc(k.reason)}`:""}</span></div>`).join("")}
+    ${dm.slice(0,10).map(k=>`<div class="logi"><span class="small muted">${esc(k.day)}</span><span>${k.level==="hw"?"📚 วันการบ้านเยอะ":k.kind==="school"?"แจ้งว่าไปโรงเรียน":k.level&&k.level!=="full"?`วันหยุด ลดเป็นระดับ${(LEVELS[k.level]||{label:" "+k.level}).label}`:!k.kind&&k.level==="full"?"กลับเป็นวันปกติ":"แจ้งว่าวันหยุด/หยุดเรียน"}${k.reason?` · ${esc(k.reason)}`:""}</span></div>`).join("")}
     <p class="note">วันหยุดปกติเป็นระดับเต็ม ราว 75–90 นาที (วันเรียน 45–60 นาที) ถ้าลดระดับบ่อย อาจถึงเวลาคุยกันเรื่องปริมาณ</p></section>`:""})()}
   <section class="card"><h3>วันที่ขอพัก</h3>
     ${skips.length?skips.slice(0,7).map(k=>`<div class="logi"><span class="small muted">${new Date(k.endedAt).toLocaleDateString("th-TH",{weekday:"short",day:"numeric",month:"short"})}</span><span>${esc(k.reason||"-")}${k.memo?` · “${esc(k.memo)}”`:""}</span></div>`).join(""):`<p class="muted small">ยังไม่มีวันที่ขอพัก</p>`}
