@@ -150,7 +150,15 @@ math-parallel-1 (Z / C / F with 62°/118° figures, zigzag); remaining six are n
 - Student page: GitHub Pages of the repo `pitiwut-tee/fieldnote`.
 
 ## Starting a new chat (for any session that is not the nightly run)
-1. Attach the repo (`add_repo pitiwut-tee/fieldnote`, access push), clone it, register it, read this file.
+1. Get the repo, in two steps (rule from 5 Dec 2026, below). **Read:** the repo is public, so for a plain question or
+   discussion just `git clone --depth 1 https://github.com/pitiwut-tee/fieldnote /home/claude/fieldnote` and read this
+   file; no `add_repo` needed. **Write:** when the father's message asks for work that commits (e.g. "ทำคิวที่ N"),
+   `add_repo pitiwut-tee/fieldnote` (access push), register it, and work in that clone.
+   Why: on 5 Dec the auto-mode safety check refused `add_repo` (push) when the only reason for it was the Project
+   instructions and the father's first message was just a question; it allowed it once he typed "เชื่อม repo ได้เลย".
+   The check wants push access to come from the father's own words in the chat, not from instructions in a file. So the
+   standard opener is now only "ทำคิวที่ N ในหน้าแรกของพ่อ" (a work request). If `add_repo` is still refused, do not
+   work around it: ask him in one line to type "เชื่อม repo ได้เลย", and keep reading meanwhile.
 2. Read the status doc above. Do the task the father names. Do not re-explain the project to him.
    "ทำคิวที่ N ในหน้าแรกของพ่อ" = the row N of ② in tab หน้าแรกของพ่อ; its details are in "Build plan" below.
 3. His folders on `D:\Krunee` and `D:\เตรียมม.ปลาย` are reachable only if the chat is linked to his computer.
@@ -691,7 +699,9 @@ ratio sharing). (d) **"which method?" items** with no computing (GCD vs LCM, %w/
 
 ## Claude Project (made 18 Nov 2026)
 The father's chats live in the Claude Project "สมุดคาถา" (https://claude.ai/project/01a1ee49-16dc-7164-99ce-2c3c844c6f72).
-Its instructions only say: reply in Thai, attach the repo, read this file and the status doc, do the queue item.
+Its instructions only say: reply in Thai, get the repo (read clone always; push via `add_repo` only for work that
+commits, see "Starting a new chat" step 1), read this file and the status doc, do the queue item. The father pastes
+those instructions himself in the Project settings (Claude cannot edit them); text agreed 5 Dec 2026.
 It is for grouping chats, not for memory: **this file and the status doc stay the only source of truth**. Do not
 upload copies of repo files into the project's knowledge (they go stale), and do not use the project's GitHub
 sync (it copies a snapshot); every chat attaches the repo itself with `add_repo`. The nightly scheduled task
