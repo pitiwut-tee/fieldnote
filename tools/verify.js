@@ -99,13 +99,21 @@ for(const f of files){ let s; try{ s=J("content/sets/"+f) }catch(e){ continue } 
   for(const q of qs) if(q.level===3&&!(q.parts&&Array.isArray(q.parts.given)&&q.parts.given.length&&q.parts.ask)) warn(`${f} ${q.id}: level-3 question needs parts {given:[...], ask, watch?}`);
   if(s.kind==="lesson"&&s.concept&&s.concept.hook){ const h=s.concept.hook; if(!h.text||!h.reveal) warn(`${f}: concept.hook needs text and reveal (q and opts optional)`) }
   if(s.kind==="lesson"&&s.concept&&s.concept.more&&s.concept.more.length!==s.concept.points.length) warn(`${f}: concept.more must have one entry per point`);
-  /* 30 Nov 2026: talk lines are strings or ONE role object (docs/writing-content.md "Role boxes") */
+  /* 5 Dec 2026 (father): bare one-line traps made no sense to her. A trap is {if, wrong, right, why} (or a list of them), each a
+   non-empty string; docs/writing-content.md "Traps". Used for talk trap boxes and library cards. */
+function trapErr(v){ const a=Array.isArray(v)?v:[v]; if(!a.length) return "trap is empty";
+  for(const x of a){ if(!x||typeof x!=="object"||Array.isArray(x)) return "trap must be {if, wrong, right, why} (or a list of them), not a bare sentence (docs/writing-content.md \"Traps\")";
+    for(const k of ["if","wrong","right","why"]) if(!(typeof x[k]==="string"&&x[k].trim())) return `trap needs a non-empty "${k}"`;
+    const extra=Object.keys(x).filter(k=>!["if","wrong","right","why"].includes(k)); if(extra.length) return `trap has unknown key(s) ${extra.join(", ")}` }
+  return "" }
+/* 30 Nov 2026: talk lines are strings or ONE role object (docs/writing-content.md "Role boxes") */
   if(s.kind==="lesson"&&s.concept&&Array.isArray(s.concept.talk)) s.concept.talk.forEach((sc,i)=>{ const W=`${f} talk screen ${i+1}`;
     if(!sc.h) warn(`${W}: needs a heading h`); if(!Array.isArray(sc.lines)||!sc.lines.length) { warn(`${W}: needs lines`); return }
     sc.lines.forEach((l,k)=>{ if(typeof l==="string"){ if(!l.trim()) warn(`${W} line ${k+1}: empty`); return }
       const roles=["ex","f","rule","trap","calc","table"].filter(r=>l&&l[r]!=null); if(roles.length!==1){ warn(`${W} line ${k+1}: an object line needs exactly one role of ex/f/rule/trap/calc/table`); return }
       const r=roles[0], val=l[r];
       if(r==="table"){ if(!(val&&Array.isArray(val.cols)&&Array.isArray(val.rows)&&val.rows.every(x=>Array.isArray(x)&&x.length===val.cols.length))) warn(`${W} line ${k+1}: table needs cols and rows of the same width`) }
+      else if(r==="trap"){ const e=trapErr(val); if(e) warn(`${W} line ${k+1}: ${e}`) }
       else if(!(typeof val==="string"&&val.trim()||Array.isArray(val)&&val.length&&val.every(x=>typeof x==="string"&&x.trim()))) warn(`${W} line ${k+1}: ${r} needs a string or a list of strings`);
       if(r==="calc"&&!Array.isArray(val)) warn(`${W} line ${k+1}: calc is a list of steps`) });
     if(sc.lines.some(l=>typeof l==="object")&&sc.lines.length>5) warn(`${W}: a box-format screen has at most 5 blocks (rule: ≤ 4)`) });
@@ -209,7 +217,7 @@ const tapOk=(t,w)=>{ if(t==null) return; if(!(t&&t.q&&Array.isArray(t.opts)&&t.o
   for(const [sub,c] of Object.entries((J("content/reteach.json").cards)||{})){ (c.text||[]).forEach((x,i)=>tap(`reteach.json ${sub} text ${i+1}`,x&&x.tap));
     tap(`reteach.json ${sub} contrast`,c.contrastTap); tap(`reteach.json ${sub} table`,c.tableTap);
     (c.worked||[]).forEach((x,i)=>(x.steps||[]).forEach((s,k)=>{ if(s&&s.opts) one("card",`reteach.json ${sub} worked ${i+1} step ${k+1}`,s.opts,0) })) }
-  { const LB=J("content/library.json"); for(const [sub,c] of Object.entries(LB.cards||{})){ tap(`library.json ${sub} what`,c.whatTap); tap(`library.json ${sub} trap`,c.trapTap);
+  { const LB=J("content/library.json"); for(const [sub,c] of Object.entries(LB.cards||{})){ tap(`library.json ${sub} what`,c.whatTap); tap(`library.json ${sub} trap`,c.trapTap); if(c.trap!=null){ const e=trapErr(c.trap); if(e) warn(`library.json ${sub}: ${e}`) }
     (c.steps||[]).forEach((x,i)=>tap(`library.json ${sub} step ${i+1}`,x&&x.tap)) } }
   for(const [kind,[n,lo,sh]] of Object.entries(kinds)) if(n>=10){
     if(lo>0.4*n) warn(`option length (${kind}): the right option is the longest in ${lo} of ${n} items (max 40%); rebalance so length gives nothing away`);

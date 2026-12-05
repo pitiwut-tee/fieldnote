@@ -374,7 +374,7 @@ Rules for every new or rewritten talk card (the nightly run follows them too):
 3. **A worked number example before the rule** (an `ex` or `calc` box first, then the `f`/`rule` box).
 4. **A formula never inside a sentence:** always its own `f` box.
 5. **Every "A vs B (vs C)" is a `table`** (two meanings, three units, what changes capacity vs speed, graph regions).
-6. **Every common mistake is a `trap` box** with the wrong working shown and why it is wrong in one line.
+6. **Every common mistake is a `trap` box** in the four-part form of "Traps" below (question, wrong working, right working, why).
 7. The three solution words are coloured automatically (ตัวละลาย orange · ตัวทำละลาย blue · สารละลาย purple; app `swWords`), so write
    them in full; never abbreviate them or swap in synonyms.
 8. Keep the spoken tone in the plain lines; the boxes carry the structure. Tap-to-mark still works (a box is one tap).
@@ -425,3 +425,16 @@ paragraph after paragraph with only line breaks. The app now structures text on 
 before ดังนั้น / จากนั้น / ระวัง / สรุป / เช่น … Worked solutions (`ex`) show every step at once as numbered boxes (no tapping step by
 step any more). So when writing: give every explanation a visible shape (a heading per part, one fact per bullet, steps that start
 with a short verb), never a wall of sentences.
+
+### Traps (5 Dec 2026; father: she said again and again "อ่านแล้วไม่เข้าใจเลย" about trap boxes)
+Why: many traps were one bare line ("ผิด: 69 − 60 = 9", "ขนานกันคู่เดียว ก็เป็นสี่เหลี่ยมด้านขนานแล้ว") or a library list
+"(1) หารกลับด้าน (2) …". She saw a mistake with no question, no right answer and no reason: a point "from nowhere".
+Every trap, in talk cards (`{"trap": …}`, optional `label`) and in library cards (`trap`), is an object or a list of objects:
+`{"if": "the question being asked, complete, with its numbers", "wrong": "the wrong working and its answer, as a student writes it",
+"right": "the right working and its answer", "why": "one or two short spoken sentences: the idea, not the rule restated"}`.
+The app draws 🧩 โจทย์ / ❌ คิดแบบนี้ผิด / ✅ ที่ถูก / 💡 เพราะ (several = "กับดักที่ 1, 2 …"). verify.js rejects any other shape.
+- `if` stands alone: all numbers she needs, no table or figure she cannot see; say "parallel" when it matters, etc.
+- `wrong` must be clearly wrong, never a true fact used as the "wrong" answer (a true statement marked ❌ confuses her).
+- `right` with numbers when there are numbers; in a talk card it may point to the next box ("ดูกล่องคิดทีละขั้นข้างล่าง").
+- Use the card's running example where there is one. One mistake per object. Library cards: 2–3 objects.
+- Independent check of every new or changed trap: the checker solves `if` before reading `right` and reports wording gaps.

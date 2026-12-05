@@ -280,6 +280,14 @@ required set is the review), `isMet` hw = 1 unit + `carryOk`, `missionList` hw =
 Also fixed: the finish screen's "still to do" list had no names for `carry` / `review` (showed "undefined"). AUTOMATION.md rule
 added. verify.js test "heavy-homework day ..." (note: the verify page clock is tomorrow, take times from the page's `Date.now()`).
 
+## Trap boxes rewritten (father, 5 Dec 2026; DONE same day)
+She told the father many times she did not understand the trap boxes at all ("อ่านแล้วไม่เข้าใจเลย"). He found them terse, as if a
+point appeared from nowhere. Cause: one bare line with a wrong working but no question, no right answer and no reason; library cards
+listed "(1) … (2) … (3) …" fragments. Fix: a trap is `{if, wrong, right, why}` (or a list), drawn as 🧩 โจทย์ / ❌ คิดแบบนี้ผิด /
+✅ ที่ถูก / 💡 เพราะ (app `trapHtml`, `trapText`, `isTrapObj`; library book view and deck; talk box; read-aloud text). verify.js
+`trapErr` rejects any other shape. All 29 talk traps (sets 009 015 016 017 024 042 052 056) and the 10 library cards with traps were
+rewritten and independently checked (all numbers right; 12 wording gaps fixed). Rule: docs/writing-content.md "Traps"; nightly: AUTOMATION.md.
+
 ## Letters answer questions the student can still see (rule from 22 Nov 2026)
 She does not remember which question she typed about (sweeps are 10–15 items, the letter comes the next day), so a
 letter that only explains the idea leaves her unable to follow it. Every answer in a letter must carry, in the letter

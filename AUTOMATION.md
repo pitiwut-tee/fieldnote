@@ -376,3 +376,8 @@ that a person explaining aloud is clearer; CLAUDE.md "Student feedback 23 Nov"):
   carried/sweep missions as "พ่อควรทำ" when the father has said so (front page ③ or a `daymode` `level:"hw"` once queue 1
   builds the button); report them as "แค่รู้ไว้". Priority on such days: lesson > carried > review > sweep > vocab
   (CLAUDE.md "Heavy-homework day").
+
+## Added 5 Dec 2026 (father: trap boxes made no sense to her)
+Every trap you write or touch (talk card `trap` boxes, library `trap`) uses the four-part form {if, wrong, right, why} in
+docs/writing-content.md "Traps"; verify.js fails a bare-sentence trap. All 29 talk traps and 10 library cards were rewritten on 5 Dec.
+When she rates a card ยังงง or taps ❓ on a trap box, rewrite that trap first (usually `if` lacks context or `why` restates the rule).
