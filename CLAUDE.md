@@ -465,6 +465,29 @@ Safari away or left a tab open. Now `ACT` clock in app.html: time counts only wh
 new records carry `actSec`. Old records are wall-clock: `recSec(a)` uses `actSec`, else trims records whose duration
 exceeds 2x the answered-items estimate (+180 s). Always read minutes through `recSec`, never raw `durationSec`.
 Test: verify.js "study time is active time".
+**Time audit, 6 Dec 2026 (father: the parent chart said 24 min, she said "about an hour").** Facts that day: active 30 min
+(the chart lost the 6-min carried mission: `carry`, `lib` and `comp` were in no `DAY_GROUPS` group), 63 min from first start
+to last end, a 26-min break between missions, and a 12-min stop on one explanation (she went to help carry things; 5 min of it
+counted). Fixed: (1) `DAY_GROUPS` has carry and lib/comp; `STUDY_TYPES` / `NOT_STUDY` must cover every record type the app saves
+(verify.js fails on a new type in neither list, so a new mission can never vanish from the chart again). (2) `daySummary(recs)`
+= active minutes, first start, last end, breaks between missions (> 3 min) and stops inside a mission (clock minus active > 3 min);
+the parent chart and the December table both use it and show one line per day. (3) Pause question: after a no-touch gap longer
+than `ACT.cap` (5 min) inside a mission, the first touch back asks once "🤔 คิดหรือเขียนโจทย์อยู่ / 🚶 ไปทำอย่างอื่นมา" (think =
+the gap counts up to 20 min, away = 0, no answer = old rule 5 min); saved on the record as `pauses:[{t,sec,why}]`.
+Always report time as "active X min (start–end Y min, breaks Z)" so it can be compared with what she remembers.
+**Same day, mission flow:** she goes mission to mission with the finish page's button and never opens home in between. The
+finish page offered only vocab or a plain 5-item review (`startReview()` without the daily options), so after the review there
+was no button and the sweep looked finished. Now one button "ต่อเลย: <next unfinished mission in missionList order>" presses the
+home page's own start button (`MISSION_BTN`, `missionClick`, `goMission`; the map's "ไปต่อ" uses the same). Home cards are
+numbered and ordered by `missionList` (`orderMissions`), like the map (before: 1, 3, 2, 4, 5 on carry days). Mood: the latest
+choice of the day wins (`moodOfDay`) and "เปลี่ยน" lets her fix a mis-tap; the parent "เหนื่อย" alert counts days, not taps.
+Tests: verify.js "every saved record type ...", "day summary ...", "finish page: 'ต่อเลย' ...", "mood: ...", "a long stop ...".
+**Read-aloud off outside vocabulary (6 Dec 2026, student via father):** she never used 🔊 on questions, explanations, cards,
+sheets or letters ("ฟังแล้วก็ไม่เข้าใจ"); the spoken-style cards helped instead. `READ_ALOUD=false` hides them all; vocabulary keeps
+its listen buttons. Never write "กด 🔊 ฟัง" into new cards, letters or hints. **Spelling:** new words are typed in one box
+(`SPELL_CHUNKS=false`); the written split (cas·tle) stays as the optional hint and in the feedback. New-word spelling was 45%
+with chunk boxes (13 Nov–6 Dec) vs 48% before; most misses are vowel sounds (malody, dencer), which chunks do not address.
+Test: verify.js "read-aloud only in vocabulary ...".
 
 ## Figures in questions (father approved 16 Nov 2026)
 - **(1) DONE 18 Nov:** `geo` and `svg` fig kinds in `src/app.html` (`geoFig`, `svgFig`), `concept.figs` (a figure

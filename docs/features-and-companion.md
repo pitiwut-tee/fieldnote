@@ -168,7 +168,7 @@ things a normal family has. **Her father must approve every mission before she s
 ## Vocabulary phonics (father approved 11 Nov 2026)
 - content/vocab.json words carry `syl` (spelling chunks joined by "·", must rebuild the word exactly) and optional `parts` [[part, Thai meaning]] — only for real, well-known prefixes/suffixes/roots; when unsure, leave `parts` out. Every new word needs `syl`.
 - content/phonics.json: `cards` (one shown per day at the start of the vocab session; `re` links a misspelling to a card; TIP_ORDER in app.html decides which card wins) and `probe` (20 held-out words for the monthly transfer check, halves A/B alternate by month, answers never shown). NEVER add a probe word (or a derivative like predict→prediction) to vocab.json.
-- New words: spelling is typed chunk by chunk; review words have a "แบ่งเป็นส่วนให้ดู" hint (recorded as hintLv). Wrong spellings show highlighted letters + the matching card tip.
+- New words: ~~typed chunk by chunk~~ since 6 Dec 2026 every word is typed in one box (`SPELL_CHUNKS=false`: the written split looked broken to her and did not raise accuracy); new and review words have the optional "แบ่งเป็นส่วนให้ดู" hint (recorded as hintLv). Wrong spellings show highlighted letters + the matching card tip.
 - Parent page (ผลละเอียด › คำศัพท์อังกฤษ) shows the monthly probe score. Compare A with A, B with B (every 2 months). Report it honestly in the February evaluation.
 - **17 Nov fixes**: (1) a plain review set (`type:"review"`, `setId:"review"`) no longer fills mission 1 (ชุดฝึก) from
   18 Nov (`REVIEW_RULE_FROM`); it gives XP only. Friday `repair` and `exam-review` still fill it. Reason: on 17 Nov the

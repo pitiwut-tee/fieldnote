@@ -150,8 +150,11 @@ s19 บรรยากาศ, s3 การแยกสาร, s22 ตัวแ�
 
 ### Daily time and supply check (father, 19 Nov 2026 — every run, any model)
 The father does not want to watch the numbers himself: the run checks them and tells him only when he must act.
-1. **Time line in ③ (every run):** today's minutes per mission (lesson · vocab · review · sweep · other) and the total vs
-   the target (school 45, full holiday 75); sweep planned/served size (`sweepSize`/`sweepServed` in the sweep record);
+1. **Time line in ③ (every run):** today's minutes per mission (lesson · carry · vocab · review · sweep · card reading/other)
+   and the total vs the target (school 45, full holiday 75), **plus, since 6 Dec 2026, "start–end" (first `startedAt` to last
+   `endedAt`), breaks between missions over 3 min, and stops inside a mission (clock minus `actSec` over 3 min, with her answer
+   from `pauses[].why`: think / away)** — the same numbers as `daySummary` on the parent page, so the father can compare with
+   what she remembers. Mood: use the latest `mood` record of the day only (she can change a mis-tap); sweep planned/served size (`sweepSize`/`sweepServed` in the sweep record);
    **fast-wrong** = wrong answers on level 2–3 with `timeSec` < 10 s that are not `dontknow`; and level 2–3 accuracy.
    One short line, last column "แค่รู้ไว้", unless a rule below fires.
 2. **Mark "พ่อควรทำ" (and add a dated item to ①) only when:** (a) the total is under 25 min on 3 school days in a row,

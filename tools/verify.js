@@ -1028,6 +1028,96 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     if(!r.a) return "test setup: an ordinary school Friday with 6 mistakes should be a repair day";
     if(r.b||!r.lb) return "a Friday in lessonDays must serve the lesson: "+JSON.stringify(r);
     await reset() });
+  /* 6 Dec 2026 (father): the parent chart showed 24 min for a 30-min day (carry in no group); she said "about an hour" (start to
+     end with a 25-min break and a 12-min stop); the finish page had no button after the review, so she never saw the sweep;
+     the home list numbered 1, 3, 2, 4, 5 against the map; a mis-tapped "เหนื่อย" could not be changed */
+  await T("every saved record type is study (in a chart group) or listed as not study (6 Dec)",async()=>{
+    const src=fs.readFileSync(path.join(ROOT,"src/app.html"),"utf8"), types=[...new Set([...src.matchAll(/type:"([a-z]+)"/g)].map(m=>m[1]))];
+    const r=await pg.evaluate(types=>({miss:types.filter(t=>!STUDY_TYPES.includes(t)&&!NOT_STUDY.includes(t)),both:STUDY_TYPES.filter(t=>NOT_STUDY.includes(t)),carry:STUDY_TYPES.includes("carry"),lib:STUDY_TYPES.includes("lib")}),types);
+    if(r.miss.length) return "record types in no chart group and not in NOT_STUDY: "+r.miss.join(", ")+" (add each to DAY_GROUPS or NOT_STUDY)";
+    if(r.both.length) return "types in both lists: "+r.both.join(", ");
+    if(!r.carry||!r.lib) return "carry (ฝึกต่อ) and lib (อ่านการ์ด) must count as study time"; });
+  await T("day summary: active minutes, start-end span, breaks and stops; carry counted (6 Dec)",async()=>{
+    const r=await pg.evaluate(()=>{ const z=(h,m,s)=>`2026-12-06T${String(h-7).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}.000Z`;
+      const R=[{type:"set",startedAt:z(10,18,53),endedAt:z(10,30,55),durationSec:713,actSec:713,topic:"บท",subject:"วิทยาศาสตร์"},
+        {type:"carry",startedAt:z(10,56,45),endedAt:z(11,2,56),durationSec:370,actSec:370,subject:"ฝึกต่อจากบทก่อน"},
+        {type:"mood",startedAt:z(11,2,28),endedAt:z(11,2,28),durationSec:0,actSec:0,mood:"tired"},
+        {type:"vocab",startedAt:z(11,2,57),endedAt:z(11,6,47),durationSec:231,actSec:231,subject:"อังกฤษ"},
+        {type:"review",startedAt:z(11,6,48),endedAt:z(11,21,59),durationSec:500,actSec:500,subject:"ทบทวน",pauses:[{t:0,sec:714,why:"away"}]}];
+      const sm=daySummary(R); return {...sm,line:daySummaryLine(sm)} });
+    if(r.act!==30) return "active minutes should be 30 (12+6+4+8), got "+r.act;
+    if(r.span!==63) return "start-to-end should be 63 min, got "+r.span;
+    if(r.breaks.length!==1||r.breaks[0].min!==26) return "one 26-min break between lesson and carry expected: "+JSON.stringify(r.breaks);
+    if(r.stops.length!==1||r.stops[0].min!==7||!r.stops[0].away) return "one 7-min stop inside the review, marked away, expected: "+JSON.stringify(r.stops);
+    if(!/ทำจริง 30 นาที/.test(r.line)||!/63 นาที/.test(r.line)) return "summary line: "+r.line; });
+  await T("finish page: 'ต่อเลย' is the next unfinished mission and starts it like the home page; home list follows the map (6 Dec)",async()=>{ await noToday();
+    const old=await pg.evaluate(()=>new Date(Date.now()-3*86400000).toISOString());
+    const L=await pg.evaluate(()=>SETS.find(s=>s.kind==="lesson"&&s.practice.length>=6).practice.slice(0,6).map(q=>q.id));
+    await reset([{type:"set",setId:"zz-old",startedAt:old,endedAt:old,durationSec:600,correct:0,total:6,xp:5,items:L.map(id=>({qid:id,correct:false,level:2,timeSec:20}))}]);
+    const r=await pg.evaluate(()=>{ mlKeep=missionList; missionList=()=>[{key:"lesson",done:true},{key:"carry",done:false},{key:"vocab",done:false},{key:"review",done:false},{key:"sweep",done:false}];   /* her 6 Dec day */
+      view="home"; render(); const p=progressOf(mine()), ms=missionList(p);
+      const dom=[...document.querySelectorAll(".mission")].map(e=>({k:e.id.slice(2),n:e.querySelector(".mcheck").textContent.trim()}));
+      return {ms:ms.map(m=>m.key),want:ms.map((m,i)=>m.done?"✅":String(i+1)),dom} });
+    const order=r.dom.map(d=>d.k).filter(k=>r.ms.includes(k));
+    if(order.join()!==r.ms.join()) return `home cards ${order.join()} do not follow missionList ${r.ms.join()}`;
+    const nums=r.dom.filter(d=>r.ms.includes(d.k)).map(d=>d.n);
+    if(nums.join()!==r.want.join()) return `home cards are numbered ${nums.join(",")}, the map says ${r.want.join(",")}`;
+    const f=await pg.evaluate(()=>{ const list=mine(), p=progressOf(list), nx=missionList(p).find(m=>!m.done);
+      S={rec:{type:"review",setId:"review",items:[],xp:0,correct:0,total:0,durationSec:60},before:p,after:p,list,cele:[],ci:0}; view="done"; renderDone();
+      const b=document.getElementById("d-next"); return {want:nx&&nx.key,got:b&&b.dataset.key,old:!!document.getElementById("d-review")} });
+    if(f.got!==f.want) return `finish page offers ${f.got} but the next unfinished mission is ${f.want}`;
+    if(f.old) return "the old plain review button is still on the finish page";
+    await pg.evaluate(()=>{ scKeep=startCarry; startCarry=()=>{ window.__carryStarted=1 } });   /* the home page's own start, pressed by the finish page */
+    await pg.click("#d-next"); await pg.waitForTimeout(400);
+    const v=await pg.evaluate(()=>({view,started:!!window.__carryStarted})); await pg.evaluate(()=>{ startCarry=scKeep });
+    await pg.evaluate(()=>{ missionList=mlKeep });
+    if(v.view==="done") return "pressing ต่อเลย did not leave the finish page";
+    if(!v.started) return "ต่อเลย must press the home page's 'เริ่มฝึกต่อ' button";
+    /* the last mission: with everything else done, the review's finish page must offer the sweep */
+    const sw=await pg.evaluate(()=>{ const p0=progressOf(mine()); const fake={...p0}; const ms=[{key:"lesson",done:true},{key:"review",done:true},{key:"sweep",done:false}];
+      const keep=missionList; missionList=()=>ms; try{ S={rec:{type:"review",setId:"review",items:[],xp:0,correct:0,total:0,durationSec:60},before:fake,after:fake,list:mine(),cele:[],ci:0}; view="done"; renderDone();
+        const b=document.getElementById("d-next"); return b&&b.dataset.key }finally{ missionList=keep } });
+    if(sw!=="sweep") return "after the review the finish page must offer the sweep, got "+sw;
+    await reset() });
+  await T("mood: the latest choice of the day wins and can be changed (6 Dec)",async()=>{ await reset();
+    const r=await pg.evaluate(()=>{ const a=new Date(Date.now()-60000).toISOString(), b=new Date().toISOString();
+      attempts=[{type:"mood",setId:"mood",mood:"tired",startedAt:a,endedAt:a,durationSec:0,correct:0,total:0,xp:0,items:[]},{type:"mood",setId:"mood",mood:"ok",startedAt:b,endedAt:b,durationSec:0,correct:0,total:0,xp:0,items:[]}].reverse(); lsWrite(attempts);
+      const m=moodToday(mine()).mood; view="home"; render(); return {m,edit:!!document.getElementById("mood-edit")} });
+    if(r.m!=="ok") return "the later mood must win, got "+r.m;
+    if(!r.edit){ if(await pg.evaluate(()=>!!getBuddy())) return "no 'เปลี่ยน' button after a mood was chosen"; await reset(); return }   /* the mood row lives in the companion strip */
+    await pg.click("#mood-edit"); await pg.waitForTimeout(200);
+    if(!await pg.locator("[data-mood]").count()) return "'เปลี่ยน' must show the mood choices again";
+    await reset() });
+  await T("a long stop inside a mission asks once: thinking counts, away counts 0, saved as pauses (6 Dec)",async()=>{ await noToday();
+    const old=await pg.evaluate(()=>new Date(Date.now()-3*86400000).toISOString());
+    const L=await pg.evaluate(()=>SETS.find(s=>s.kind==="lesson"&&s.practice.length>=6).practice.slice(0,6).map(q=>q.id));
+    await reset([{type:"set",setId:"zz-old",startedAt:old,endedAt:old,durationSec:600,correct:0,total:6,xp:5,items:L.map(id=>({qid:id,correct:false,level:1,timeSec:20}))}]);
+    await pg.evaluate(()=>startReview(5,"ทบทวนข้อที่เคยพลาด",{daily:true}));
+    await pg.waitForTimeout(200); await pg.mouse.move(5,5); await pg.mouse.down(); await pg.mouse.up();
+    const t0=await pg.evaluate(()=>sessSec());
+    await pg.clock.fastForward(12*60*1000);
+    await pg.mouse.down(); await pg.mouse.up(); await pg.clock.fastForward(1200); await pg.waitForTimeout(200);
+    const sh=await pg.evaluate(()=>{ const s=document.getElementById("sheet"); return s?s.textContent:"" });
+    if(!/หยุดไปราว 12 นาที/.test(sh)) return "no question after a 12-minute stop: "+sh.slice(0,80);
+    const t1=await pg.evaluate(()=>sessSec());
+    await pg.clock.fastForward(800); await pg.waitForTimeout(100);
+    await pg.click('#sheet [data-sh="1"]'); await pg.waitForTimeout(150);
+    const t2=await pg.evaluate(()=>sessSec()), pz=await pg.evaluate(()=>ACT.pauses[ACT.pauses.length-1]);
+    if(!(t1-t0>=290&&t1-t0<=320)) return `before answering, the old rule (5 min) should apply: +${t1-t0} s`;
+    if(!(t2-t0<=30)) return `"away" must not count the stop: still +${t2-t0} s`;
+    if(!pz||pz.why!=="away"||pz.sec<700) return "pause not recorded as away: "+JSON.stringify(pz);
+    const rec=await pg.evaluate(()=>{ const r={type:"zz",startedAt:new Date(Date.now()-3600000).toISOString(),endedAt:new Date().toISOString(),durationSec:1,items:[],test:true}; saveAttempt(r); return r.pauses });
+    if(!rec||!rec.length||rec[rec.length-1].why!=="away") return "saveAttempt must copy the pauses onto the record: "+JSON.stringify(rec);
+    await reset() });
+  await T("read-aloud only in vocabulary; new words are spelled in one box (6 Dec)",async()=>{ await reset();
+    const r=await pg.evaluate(()=>{ const s=SETS.find(x=>x.kind==="lesson"); startSet(s,false); render(); const lessonRead=document.querySelectorAll("[data-read]").length;
+      S=null; const W=VOCAB.find(w=>(w.syl||"").includes("·")); V={active:true,fresh:[W],quiz:[{w:W,kind:"spell",fresh:true}],phase:"quiz",qi:0,li:0,ri:0,ans:null,results:[],rres:[],heard:new Set(),pres:[],start:Date.now(),act0:actNow()}; view="vocab"; render();
+      const out={lessonRead,box:!!document.getElementById("spin"),chunks:document.querySelectorAll(".chunkin input").length,say:!!document.getElementById("say-w"),hint:!!document.getElementById("vhint")}; V=null; return out });
+    if(r.lessonRead) return `${r.lessonRead} read-aloud button(s) still in a lesson`;
+    if(!r.box||r.chunks) return "a new multi-chunk word must be typed in one box: "+JSON.stringify(r);
+    if(!r.say) return "vocabulary must keep its listen button";
+    if(!r.hint) return "the optional 'แบ่งเป็นส่วนให้ดู' hint must be offered for new words too";
+    await reset() });
   /* 30 Nov 2026 (father's option 1, 29 Nov): the midterm review is split by subject with a per-day plan */
   await T("midterm per-day plan: science-weighted review, science-only day, rest exam days, light math days (30 Nov)",async()=>{
     const r=await pg.evaluate(()=>{ const at=s=>examAt(new Date(s+"T12:00:00").getTime()), o={};

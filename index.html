@@ -627,6 +627,7 @@ setTimeout(()=>{ try{ migrateBuddy() }catch(e){} },0);
 async function saveAttempt(rec){
   if(TEST) rec.test=true;
   if(typeof rec.durationSec==="number"&&rec.actSec==null) rec.actSec=rec.durationSec;   /* 22 Nov: durations are active time from here on (see recSec) */
+  if(rec.startedAt&&rec.endedAt&&!rec.pauses){ const a=+new Date(rec.startedAt), b=+new Date(rec.endedAt)+1000, pz=ACT.pauses.filter(x=>x.t>=a&&x.t<=b); if(pz.length) rec.pauses=pz.map(x=>({...x})) }
   if(db){
     try{ await db.collection("attempts").add(rec); return "db" }catch(e){}
   }
@@ -718,7 +719,7 @@ async function importCode(raw, asTest){
 }
 
 /* ---------- updates: GitHub Pages lets the browser keep an old copy for a while, so check for a newer build ---------- */
-const BUILD="2026-12-06 19:50";
+const BUILD="2026-12-06 22:24";
 async function checkUpdate(){ if(!/^https?:/.test(location.protocol)||typeof db!=="undefined"&&db) return;
   try{ const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text(); const m=t.match(/const BUILD="(\d{4}-\d\d-\d\d \d\d:\d\d)"/);
     if(m&&m[1]!==BUILD&&!m[1].includes("@@")&&!document.getElementById("updbar")){ const d=document.createElement("button"); d.id="updbar"; d.className="btn";
@@ -877,8 +878,22 @@ const REPAIR_FRIDAY=14;
    recorded hours (21 Nov: 107 min open vs ~14 min of answers). Now time only runs while the page is visible and she
    touches it: each touch adds the gap since the previous touch, but never more than ACT.cap (5 min, enough for thinking
    or writing on paper); time while the page is hidden (app switched or swiped away) adds nothing. */
-const ACT={last:Date.now(),tot:0,cap:300000};
-function actTick(now){ if(ACT.last) ACT.tot+=Math.min(Math.max(0,now-ACT.last),ACT.cap); ACT.last=now }
+const ACT={last:Date.now(),tot:0,cap:300000,pauses:[]};
+/* 6 Dec 2026 (father): the 5-minute cap guessed. She stopped on an explanation for 12 minutes (went to help carry things for
+   about 10) and 5 minutes of it counted as study. Now, after a no-touch gap longer than the cap inside a mission, the first touch
+   back asks her one neutral question: thinking/writing (the gap counts, up to 20 min) or away (the gap counts 0). No answer =
+   the old rule (5 min). Each such gap is saved on the record as pauses [{t, sec, why}] for the parent page. */
+const PAUSE_VIEWS=["session","vocab","lib","loop","intro","cpintro"], PAUSE_MAX=1200000;
+function actTick(now){ if(ACT.last){ const gap=Math.max(0,now-ACT.last); ACT.tot+=Math.min(gap,ACT.cap);
+    if(gap>ACT.cap&&PAUSE_VIEWS.includes(view)){ const pz={t:now,sec:Math.round(gap/1000),why:null}; ACT.pauses.push(pz); setTimeout(()=>askPause(pz),450) } }
+  ACT.last=now }
+function askPause(pz){ if(document.getElementById("sheet")||document.hidden) return;
+  const mins=Math.round(pz.sec/60);
+  const d=sheet({icon:"⏸️",title:`เมื่อกี้หยุดไปราว ${mins} นาที`,html:`<p class="small">${nm("ช่วงนั้น{name}กำลังทำอะไร")} เลือกตามจริงได้เลย ไม่มีผลกับคะแนนหรือไฟ แค่ช่วยให้นับเวลาฝึกได้ถูก</p>`,
+    actions:[{label:"🤔 คิดหรือเขียนโจทย์อยู่",fn:()=>{ ACT.tot+=Math.min(pz.sec*1000,PAUSE_MAX)-ACT.cap; pz.why="think"; closeSheet() }},
+             {label:"🚶 ไปทำอย่างอื่นมา",ghost:true,fn:()=>{ ACT.tot-=ACT.cap; pz.why="away"; closeSheet() }}]});
+  /* the touch that brought her back must not answer this by accident */
+  try{ const bs=[...(d&&d.querySelectorAll?d.querySelectorAll("button"):document.querySelectorAll("#sheet button"))]; bs.forEach(b=>b.disabled=true); setTimeout(()=>bs.forEach(b=>b.disabled=false),700) }catch(e){} }
 function actNow(){ const n=Date.now(); return ACT.tot+(ACT.last&&!document.hidden?Math.min(Math.max(0,n-ACT.last),ACT.cap):0) }
 ["pointerdown","keydown","input","touchstart","touchmove","scroll","click"].forEach(ev=>addEventListener(ev,()=>{ if(!document.hidden) actTick(Date.now()) },{passive:true,capture:true}));
 document.addEventListener("visibilitychange",()=>{ if(document.hidden){ actTick(Date.now()); ACT.last=0 } else ACT.last=Date.now() });
@@ -1484,6 +1499,18 @@ function flameHtml(p){
     <div class="xpbar"><div class="stage"><span>ภารกิจวันนี้ ${doneCount.done}/${doneCount.total}</span><span>XP วันนี้ <b>${p.todayXp}</b> · <a href="#den" class="starlink">⭐ ${wallet(mine()).stars}</a></span></div>
       <div class="progress"><i style="width:${doneCount.total?doneCount.done/doneCount.total*100:0}%"></i></div></div>`;
 }
+const MISSION_NAME={lesson:"ชุดฝึก",vocab:"คำศัพท์วันนี้",probe:"ด่านสำรวจ",extra:"ชุดเพิ่มวันหยุด",sweep:"ย้อนคาถา",mini:"ชุดขั้นต่ำ",checkpoint:"ด่านประเมิน",paper:"ข้อสอบกระดาษ",carry:"ฝึกต่อจากบทก่อน",review:"ทบทวนข้อที่เคยพลาด"};
+/* one start button per mission on the home page; the map ("ไปต่อ") and the finish page both press it, so every route starts
+   a mission the same way (6 Dec: the finish page started a plain 5-item review instead of the day's review) */
+const MISSION_BTN={lesson:["go-rec"],vocab:["vocab-go"],probe:["go-probe","go-extra2","go-mixed","go-passage"],sweep:["sweep-go"],review:["dreview-go"],carry:["carry-go"],mini:["mini-go"],checkpoint:["cp-go"]};
+function missionClick(k){ const b=(MISSION_BTN[k]||[]).map(x=>document.getElementById(x)).find(Boolean); if(b){ b.click(); return true }
+  const t=document.getElementById("m-"+k); if(t) t.scrollIntoView({behavior:"smooth",block:"center"}); return false }
+function goMission(k){ if(location.hash!=="#home") history.replaceState(null,"","#home"); view="home"; render(); window.scrollTo({top:0}); missionClick(k) }
+/* the cards are written in a fixed order in renderHome; put them in missionList order, where the first of them stood */
+function orderMissions(ms){ const els=ms.map(m=>document.getElementById("m-"+m.key)).filter(Boolean); if(els.length<2) return;
+  const first=[...document.querySelectorAll(".mission")].find(e=>els.includes(e)); if(!first) return;
+  const mark=document.createElement("i"); mark.hidden=true; first.parentNode.insertBefore(mark,first);
+  els.forEach(e=>mark.parentNode.insertBefore(e,mark)); mark.remove() }
 function missionList(p){
   const lv=p.info.level, probeLeft=p.need.probe, u=p.unitsToday, nonProbe=u-p.probesToday;
   if(p.need.min) return [{key:"mini",done:p.miniToday||u>=1}];
@@ -1604,7 +1631,9 @@ function renderHome(){
         <span class="subj">${esc(s.topic)}</span>
         <span class="meta">${s.kind==="probe"?"ด่านสำรวจ ":s.kind==="mixed"?"ชุดผสมแบบข้อสอบ ":s.kind==="passage"?"อ่านจับใจความ ":""}ฝึก ${s.practice.length} ข้อ · ${s.mins}</span></button>`;
   const nextKey=(ms.find(x=>!x.done)||{}).key;
-  const mission=(n,key,label,title,btn,extraHtml)=>{ const st=md[key]?"done":key===nextKey?"next":"later";
+  /* 6 Dec 2026 (father): numbers come from missionList order, the same order as the map ("ออกสำรวจวันนี้"); before, lesson and vocab
+     had fixed numbers 1 and 3 while carry/review/sweep used their list position, so the list read 1, 3, 2, 4, 5 */
+  const mission=(n,key,label,title,btn,extraHtml)=>{ const st=md[key]?"done":key===nextKey?"next":"later"; { const ix=ms.findIndex(x=>x.key===key); if(ix>=0) n=ix+1 }
     return `<div class="mission ${st}" id="m-${key}"><span class="mcheck">${md[key]?"✅":n}</span>
       <div style="display:flex;flex-direction:column;gap:6px;flex:1"><span class="small muted">${label}</span>${title}${st==="done"?"":btn}${st==="done"&&/data-notes/.test(btn)?btn:""}${extraHtml||""}</div></div>` };
   const doneToday=list.filter(a=>isLesson(a)&&dayKey(a.endedAt)===today).sort((a,b)=>new Date(a.endedAt)-new Date(b.endedAt));
@@ -1690,6 +1719,7 @@ function renderHome(){
     <p style="margin:12px 0 6px">ส่งผลทุกครั้งที่เก็บในเครื่องให้พ่ออีกรอบ (พ่อนำเข้าซ้ำได้ ไม่นับซ้ำ)</p>
     <button class="btn ghost" id="send-all">ส่งผลทั้งหมดให้พ่ออีกครั้ง</button>
     <p style="margin:12px 0 0">แอปรุ่น ${esc(BUILD)}</p></details>`:""}`;
+  orderMissions(ms);
   bindDayPanel(p); bindBuddySetup(); bindBuddyHero(); bindLetter(); bindGoal(list); bindTeach(); buddyNote="";
   { const ce=document.getElementById("callme-edit"); if(ce) ce.onclick=()=>askName(true) }
   setTimeout(()=>{ if(!askName()&&!waveIntro()&&!guestPop(mine())&&STUDIO) studioTeaser() },700);
@@ -1699,15 +1729,15 @@ function renderHome(){
     const tp=document.getElementById("tpanel"); if(tp) tp.scrollIntoView({block:"nearest",behavior:"smooth"}) });
   $v.querySelectorAll("[data-mood]").forEach(m=>m.onclick=async()=>{ const now=new Date().toISOString();
     await saveAttempt({type:"mood",setId:"mood",mood:m.dataset.mood,topic:"ความพร้อมวันนี้: "+MOODS.find(x=>x[0]===m.dataset.mood)[2],startedAt:now,endedAt:now,durationSec:0,correct:0,total:0,xp:0,items:[]});
-    buddyNote=moodReply(m.dataset.mood); renderHome() });
+    moodEdit=false; buddyNote=moodReply(m.dataset.mood); renderHome() });
+  { const me=document.getElementById("mood-edit"); if(me) me.onclick=()=>{ moodEdit=true; renderHome() } }
   { const sg=document.getElementById("sweep-go"); if(sg) sg.onclick=()=>startSweep() }
   { const cg=document.getElementById("carry-go"); if(cg) cg.onclick=()=>startCarry() }
   { const dr=document.getElementById("dreview-go"); if(dr) dr.onclick=()=>startReview(reviewN(p),"ทบทวนข้อที่เคยพลาด",{daily:true}) }
   { const cg=document.getElementById("comp-go"); if(cg) cg.onclick=()=>startComp() }
   bindUnderstandHome(list,p);
   const on=(id,f)=>{const e=document.getElementById(id); if(e) e.onclick=f};
-  on("exp-go",()=>{ const k=document.getElementById("exp-go").dataset.key, ids={lesson:["go-rec"],vocab:["vocab-go"],probe:["go-probe","go-extra2"],sweep:["sweep-go"],review:["dreview-go"],carry:["carry-go"],mini:["mini-go"],checkpoint:["cp-go"]}[k]||[];
-    const b=ids.map(x=>document.getElementById(x)).find(Boolean); if(b) b.click(); else { const t=document.getElementById("m-"+k); if(t) t.scrollIntoView({behavior:"smooth",block:"center"}) } });
+  on("exp-go",()=>missionClick(document.getElementById("exp-go").dataset.key));
   on("exp-adv",()=>{ view="adv"; render(); window.scrollTo({top:0}) });
   $v.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{ const t=document.getElementById(b.dataset.goto); if(t) t.scrollIntoView({behavior:"smooth",block:"center"}) });
   on("go-rec",()=>{ if(plan.exam) return startExamReview(plan.exam,10); if(plan.repair) return startReview(REPAIR_FRIDAY,"ชุดซ่อมจุดอ่อน"); if(plan.lesson){introSet=plan.lesson;view="intro";render()} });
@@ -1899,7 +1929,11 @@ function readAloud(where, texts, after){
   setTimeout(()=>{ if(!started&&RD.where===where&&!speechSynthesis.speaking) alertRead(where,"ยังไม่ได้ยินเสียง? บน iPad ไปที่ การตั้งค่า › การช่วยการเข้าถึง › เนื้อหาที่ถูกพูด › เสียง › ไทย แล้วดาวน์โหลดเสียง ถ้าเปิดจาก LINE ให้เปิดใน Safari แทน") },3000);
 }
 function alertRead(where,msg){ const b=document.querySelector(`[data-read="${where}"]`); if(!b) return; let n=document.getElementById("rdmsg"); if(!n){ n=document.createElement("p"); n.id="rdmsg"; n.className="small"; n.style.color="var(--warn)"; b.insertAdjacentElement("afterend",n) } n.textContent=msg }
-const readBtn=(where,label,disabled)=>`<button class="btn ghost small" type="button" data-read="${where}" data-label="${label}" ${disabled?"disabled":""}>${label}</button>`;
+/* 6 Dec 2026 (student via father): she never used the read-aloud buttons on questions, explanations, cards and letters ("ฟังแล้ว
+   ก็ไม่เข้าใจ"); the spoken-style cards helped instead. They are off everywhere except vocabulary, where hearing the word is the
+   point (sayBtn, data-say, the phonics examples stay). Turn back on by setting READ_ALOUD=true. */
+const READ_ALOUD=false;
+const readBtn=(where,label,disabled)=>!READ_ALOUD?"":`<button class="btn ghost small" type="button" data-read="${where}" data-label="${label}" ${disabled?"disabled":""}>${label}</button>`;
 
 
 /* geometry figure (kind "geo", 18 Nov 2026): points by coordinates (y up), the app scales, places labels and draws marks.
@@ -2164,7 +2198,7 @@ function renderStep(){
   if(st.kind==="finish") return finishReview();
   const inl=wsOn(st);   /* lesson practice = one page with every item (24 Nov night); the item she is doing is answered in place */
   const q = st.q, ans = S.answered;
-  const canQ=!q.en&&S.set.kind!=="mixed"&&CAL.listenQuestions!==false, waitMs=Math.max(0,(CAL.listenDelaySec??20)*1000-(Date.now()-S.qStart));
+  const canQ=READ_ALOUD&&!q.en&&S.set.kind!=="mixed"&&CAL.listenQuestions!==false, waitMs=Math.max(0,(CAL.listenDelaySec??20)*1000-(Date.now()-S.qStart));
   /* trials: confidence buttons and/or a reason before the answer is shown, so choosing and sending are two taps */
   /* 17 Nov (father): every multiple-choice answer is two taps, choose then "ส่งคำตอบ", so a scroll can never answer */
   const tConf=(S.trial||[]).includes("confidence"), tWhy=!!st.explain, staged=tConf||tWhy||!q.num;
@@ -2828,7 +2862,10 @@ function renderDone(){
   const byL=lessonish?[1,2,3].map(l=>{const it=r.items.filter(x=>x.level===l&&!x.skipped);return it.length?`${LV[l].split(" · ")[0]}: ${it.filter(x=>x.correct).length}/${it.length}`:""}).filter(Boolean).join(" · "):"";
   const reached=!b.goalToday&&a.goalToday;
   const pool=reviewPool(S.list), vt=vocabToday();
-  const left=missionList(a).filter(m=>!m.done).map(m=>({lesson:"ชุดฝึก",vocab:"คำศัพท์วันนี้",probe:"ด่านสำรวจ",extra:"ชุดเพิ่มวันหยุด",sweep:"ย้อนคาถาเก่า",mini:"ชุดขั้นต่ำ",checkpoint:"ด่านประเมิน",paper:"ข้อสอบกระดาษ",carry:"ฝึกต่อจากบทก่อน",review:"ทบทวนข้อที่เคยพลาด"})[m.key]).filter(Boolean);
+  /* 6 Dec 2026: she goes mission to mission with this button and never opens the home page in between. It used to offer only
+     vocab or review, so after the review there was no button and the sweep (always the last mission) looked finished. Now the
+     button is the next unfinished mission in missionList order, started by the same button as on the home page. */
+  const undone=missionList(a).filter(m=>!m.done), left=undone.map(m=>MISSION_NAME[m.key]).filter(Boolean), nextM=undone[0];
   const sp=r.spell&&SPELLS.find(x=>x.id===r.spell), info=sp&&spellStats(S.list)[sp.id];
   const ce=S.cele&&S.ci<S.cele.length?celeHtml(S.cele[S.ci]):null;
   $v.innerHTML=`<section class="card"><span class="eyebrow">เสร็จแล้ว</span>
@@ -2843,8 +2880,7 @@ function renderDone(){
     ${sp&&!(S.cele||[]).some(e=>e.kind==="tier"&&e.sp.id===sp.id)?`<p class="small muted">${esc(sp.name)}: ${TIER[info?.tier||0]} · ${nextStep(sp,info)}</p>`:""}
     <p class="small muted">${S.where==="db"?"บันทึกแล้ว พ่อเห็นสรุปได้จากหน้าผู้ปกครอง":"บันทึกไว้ในเครื่องนี้แล้ว อย่าลืมส่งผลให้พ่อนะ"}</p>
     <div class="row">
-      ${r.type!=="vocab"&&!a.vocabToday&&(vt.fresh.length||vt.due.length)?`<button class="btn" id="d-vocab">ต่อเลย: คำศัพท์วันนี้</button>`:""}
-      ${r.type!=="review"&&pool.length?`<button class="btn ghost" id="d-review">ทบทวนข้อที่เคยพลาด ${Math.min(5,pool.length)} ข้อ</button>`:""}
+      ${nextM?`<button class="btn" id="d-next" data-key="${nextM.key}">ต่อเลย: ${MISSION_NAME[nextM.key]||"ภารกิจถัดไป"}</button>`:""}
       ${S.where==="local"?`<button class="btn ghost" id="send2">ส่งผลให้พ่อ</button>`:""}
       <button class="btn ghost" id="home">กลับหน้าแรก</button>
     </div></section>
@@ -2854,8 +2890,7 @@ function renderDone(){
       <div class="row" style="justify-content:center">${ce.btn?`<button class="btn ghost" id="ce-art">${ce.btn}</button>`:""}<button class="btn" id="ce-next">${S.ci+1<S.cele.length?"ต่อไป":"เยี่ยม!"}</button></div></div></div>`:""}`;
   const on=(id,f)=>{const e=document.getElementById(id); if(e) e.onclick=f};
   on("send2",()=>{view="send";render()});
-  on("d-review",()=>startReview());
-  on("d-vocab",startVocab);
+  on("d-next",()=>goMission(document.getElementById("d-next").dataset.key));
   on("home",()=>{location.hash="#home";view="home";render()});
   on("ce-next",()=>{S.ci++;renderDone()});
   on("ce-art",()=>{const id=S.cele[S.ci].sp.id; S.ci=S.cele.length; artTarget=id; location.hash="#map"});
@@ -2924,7 +2959,10 @@ function buddyAfter(rec){
 /* ---------- home v2: a small companion strip, one main "today" card, then tiles that open in place ---------- */
 let homeOpen=null;
 const MOODS=[["ready","😄","พร้อมลุย"],["ok","🙂","ปกติ"],["tired","😪","เหนื่อย"]];
-function moodToday(list){ return list.find(a=>a.type==="mood"&&dayKey(a.endedAt)===todayKey()) }
+/* 6 Dec 2026: a "เหนื่อย" she never meant (mis-tap). The latest choice of the day wins and she can change it (มูดวันนี้ · เปลี่ยน) */
+function moodOfDay(list,d){ return list.filter(a=>a.type==="mood"&&dayKey(a.endedAt)===d).sort((x,y)=>new Date(y.endedAt)-new Date(x.endedAt))[0] }
+function moodToday(list){ return moodOfDay(list,todayKey()) }
+let moodEdit=false;
 function moodReply(m){ return m==="tired"?"เหนื่อยก็พักก่อนได้นะ วันนี้ทำแค่ภารกิจข้อ 1 ก่อนก็พอ ที่เหลือค่อยดูอีกที เราบอกพ่อไว้แล้วว่าวันนี้เธอเพลีย"
   :m==="ready"?"เยี่ยม! ไฟแรงแบบนี้ ลองข้อระดับ 3 ให้เต็มที่เลย":"โอเค ค่อยๆ ไปทีละข้อนะ" }
 /* 11 Nov: the companion's greeting + mood check sit ABOVE the expedition map again (slim card); the wish quest stays below */
@@ -2936,7 +2974,8 @@ function buddyStrip(list,p,plan,part){ const b=getBuddy(); if(!b) return "";
   return `<section class="card buddyhero"><div class="strip">
     <button class="bbtn ${buddyTap?"hop":""}" id="btap" type="button" aria-label="คุยกับ ${esc(b.name)}">${buddyFace(b,52)}</button>
     <div class="say"><span class="line"><b>${esc(b.name)}:</b> ${esc(line)}</span>
-      ${mood?"":`<div class="moods"><span class="small muted">วันนี้พร้อมแค่ไหน</span>${MOODS.map(([k,e,n])=>`<button class="chipbtn" data-mood="${k}">${e} ${n}</button>`).join("")}</div>`}
+      ${mood&&!moodEdit?(()=>{ const m=MOODS.find(x=>x[0]===mood.mood)||MOODS[1]; return `<div class="moods"><span class="small muted">วันนี้: ${m[1]} ${m[2]}</span><button class="chipbtn" id="mood-edit">เปลี่ยน</button></div>` })()
+        :`<div class="moods"><span class="small muted">วันนี้พร้อมแค่ไหน</span>${MOODS.map(([k,e,n])=>`<button class="chipbtn" data-mood="${k}">${e} ${n}</button>`).join("")}</div>`}
       <div class="chips"><button class="chipbtn" data-tile="fire">🔥 ${p.streak} วัน</button><a class="chipbtn" href="#den">⭐ ${w.stars}</a>
         ${L?`<button class="chipbtn" data-tile="letter">💌 จดหมาย${unread?`<span class="dotnew"></span>`:""}</button>`:""}</div></div></div>
     </section>` }
@@ -3935,7 +3974,7 @@ function vOpts(word,dir){
 /* ---------- phonics support (father approved 11 Nov): sound→spelling patterns, syllable chunks, word parts,
    pinpointed spelling feedback, and a monthly spelling check on words she has never practised (transfer) ---------- */
 const PHON=CONTENT.phonics||{cards:[],probe:[]};
-const sylOf=w=>(w.syl||w.w).split("·");
+const sylOf=w=>(w.syl||w.w).split("·"), SPELL_CHUNKS=false;
 function sylHtml(w,hi){ return `<span class="sylrow" aria-label="${esc(w.w)}">${sylOf(w).map((c,i)=>`<span class="syl s${i%2} ${hi===i?"hi":""}">${esc(c)}</span>`).join(`<span class="syldot">·</span>`)}</span>` }
 function speakChunks(w,elId){ const ch=sylOf(w); speak(w.w,true); const box=document.getElementById(elId); if(!box) return;
   const per=ch.map(c=>220+170*c.length), tot=per.reduce((a,b)=>a+b,0); let t=150;
@@ -4036,11 +4075,15 @@ function renderVocab(){
   }
   if(V.phase==="quiz"){
     const it=V.quiz[V.qi], ans=V.ans;
-    const next=()=>{ V.results.push({w:it.w.w,kind:it.kind,correct:ans.correct,fresh:!!it.fresh,...(it.kind==="spell"?{raw:ans.raw,hintLv:it.hintLv||0,chunked:!!(it.fresh&&sylOf(it.w).length>1)}:{})}); V.ans=null;
+    const next=()=>{ V.results.push({w:it.w.w,kind:it.kind,correct:ans.correct,fresh:!!it.fresh,...(it.kind==="spell"?{raw:ans.raw,hintLv:it.hintLv||0,chunked:!!(SPELL_CHUNKS&&it.fresh&&sylOf(it.w).length>1)}:{})}); V.ans=null;
       if(V.qi+1<V.quiz.length) V.qi++; else if(V.probe) { V.phase="probe" } else if(V.read) V.phase="read"; else return finishVocab();
       renderVocab(); window.scrollTo({top:0}); };
     if(it.kind==="spell"){
-      const ch=sylOf(it.w), chunked=it.fresh&&ch.length>1, hl=it.hintLv||0;
+      /* 6 Dec 2026 (student via father): new words used to be typed in one box per written chunk (cas·tle, por·trait). The split
+         follows spelling, not sound, so the boxes looked oddly broken to her, and new-word spelling was no better with them
+         (34/75 = 45% from 13 Nov vs 19/40 = 48% before). One box for every word now; the split stays as the optional
+         "💡 แบ่งเป็นส่วนให้ดู" hint and in the answer feedback. */
+      const ch=sylOf(it.w), chunked=SPELL_CHUNKS&&it.fresh&&ch.length>1, hl=it.hintLv||0;
       const hint=hl?ch.map(c=>c[0]+" "+"_ ".repeat(c.length-1)).join(" · ").replace(/\s+/g," ").trim():it.w.w[0]+" "+"_ ".repeat(it.w.w.length-1).trim();
       const dif=ans&&!ans.correct?spellDiff(it.w.w,ans.raw):null, tip=dif?spellTip(it.w.w,dif.first,dif.extra):null;
       $v.innerHTML=`<section class="card">${top}
@@ -4637,7 +4680,29 @@ function readinessCard(list){ if(!list.length) return "";
     <details class="small"><summary>คิดคะแนนนี้อย่างไร</summary><p class="small">แต่ละย่านคิดจาก 3 ส่วน: ฝึกครบกี่เรื่อง (40% ถ่วงตามความสำคัญในข้อสอบ) ความแม่นข้อระดับ 3 ที่เป็นแนวข้อสอบใน 30 วันล่าสุด (40%) และความจำเรื่องเก่าจากย้อนคาถาเก่า (20%) 80 ขึ้นไปถือว่าใกล้ระดับข้อสอบรอบแรก ตัวเลขนี้เป็นค่าประมาณจากการฝึกในแอป ไม่ใช่คะแนนสอบ ผลสอบจำลองจากภายนอกจะช่วยยืนยันว่าตรงแค่ไหน ช่วงแรกตัวเลขจะต่ำเพราะยังฝึกไม่ครบทุกเรื่อง จุดสำคัญคือแนวโน้มรายเดือนที่ควรค่อยๆ ขึ้น</p></details></div>` }
 
 /* ---------- parent dashboard: what needs attention first, then this fortnight in charts ---------- */
-const DAY_GROUPS=[["lesson","บทเรียน/ด่าน","#2f6f8f",["set","probe","mixed","passage","checkpoint"]],["review","ทบทวน","#7fb6d6",["review","recall","mini","loop"]],["sweep","ย้อนคาถาเก่า","#f0a04b",["sweep"]],["vocab","คำศัพท์","#8fc98a",["vocab"]],["other","อื่นๆ","#c9a6ff",["lab","mission","teach"]]];
+/* 6 Dec 2026 (father: the chart said 24 min, the day was 30): "carry" (ฝึกต่อ, 24 Nov), "lib" (re-reading a card in สมุดคาถา)
+   and "comp" were in no group, so their minutes vanished from the chart. Every record type the app saves must now be either in a
+   group here or in NOT_STUDY (games, approvals, bookkeeping); verify.js fails when a new type is in neither. */
+const DAY_GROUPS=[["lesson","บทเรียน/ด่าน","#2f6f8f",["set","probe","mixed","passage","checkpoint"]],["carry","ฝึกต่อ","#3f8f84",["carry"]],["review","ทบทวน","#7fb6d6",["review","recall","mini","loop"]],["sweep","ย้อนคาถาเก่า","#f0a04b",["sweep"]],["vocab","คำศัพท์","#8fc98a",["vocab"]],["other","อ่านการ์ด/อื่นๆ","#c9a6ff",["lib","comp","lab","mission","teach"]]];
+const STUDY_TYPES=DAY_GROUPS.flatMap(g=>g[3]);
+const NOT_STUDY=["mood","daymode","skip","goal","goaldone","shop","wish","studio","adv","elem","chem","labquest","labverdict","card","paper","erase","clear","add"];
+/* one day's time, the same numbers everywhere on the parent page: active minutes (what the app counts), the first start and
+   the last end (what she remembers as "about an hour"), breaks between missions, and long stops inside a mission
+   (clock time the app did not count; since 6 Dec she also says on return whether she was thinking or away, see ACT) */
+function daySummary(recs){
+  const st=recs.filter(a=>!a.test&&STUDY_TYPES.includes(a.type)&&a.startedAt&&a.endedAt).map(a=>({a,s:+new Date(a.startedAt),e:+new Date(a.endedAt)})).sort((x,y)=>x.s-y.s);
+  const act=Math.round(st.reduce((m,x)=>m+Math.min(recSec(x.a),5400),0)/60);
+  if(!st.length) return {act:0,span:0,breaks:[],stops:[],first:null,last:null};
+  const first=st[0].s, last=Math.max(...st.map(x=>x.e)), breaks=[], stops=[];
+  let end=st[0].e; for(const x of st.slice(1)){ if(x.s-end>180000) breaks.push({from:end,min:Math.round((x.s-end)/60000)}); end=Math.max(end,x.e) }
+  for(const x of st){ const wall=(x.e-x.s)/1000, off=wall-recSec(x.a); if(off>180) stops.push({topic:x.a.subject||x.a.topic||x.a.type,min:Math.round(off/60),resumed:off>3*3600,away:(x.a.pauses||[]).filter(p=>p.why==="away").length,think:(x.a.pauses||[]).filter(p=>p.why==="think").length}) }
+  return {act,span:Math.round((last-first)/60000),breaks,stops,first,last} }
+function daySummaryLine(sm){ if(!sm.first) return "";
+  const hm=t=>new Date(t).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"});
+  const br=sm.breaks.reduce((m,b)=>m+b.min,0);
+  return `ทำจริง ${sm.act} นาที · เริ่ม ${hm(sm.first)} จบ ${hm(sm.last)} (${sm.span} นาที)`
+    +(br?` · พักระหว่างภารกิจ ${br} นาที`:"")
+    +sm.stops.map(s=>` · ${esc(s.topic)}: ${s.resumed?"ทำค้างไว้แล้วกลับมาทำต่อ":`หยุดกลางชุด ไม่นับ ${s.min} นาที`}${s.away?" (บอกว่าไปทำอย่างอื่น)":s.think?" (บอกว่ากำลังคิด)":""}`).join("") }
 /* ---------- ภารกิจกู้โลก: a separate adventure map (father + daughter, 8 Nov 2026)
    Team = companion pets + animals bred in the dragon valley. XP trains them and buys gear. Battles never use lesson
    questions, so they cannot distort what lessons measure. Enemies are pollution, never animals; nobody gets hurt —
@@ -5054,7 +5119,7 @@ function sheet({icon,title,html,read,actions,wide}){
   closeSheet(); const d=document.createElement("div"); d.id="sheet"; d.className="celebrate"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label",title||"");
   d.innerHTML=`<div class="celecard sheetcard ${wide?"wide":""}"><button class="sheetx" type="button" aria-label="ปิด">✕</button>
     ${icon?`<div class="celeicon">${icon}</div>`:""}${title?`<h2>${esc(title)}</h2>`:""}<div class="sheetbody">${html||""}</div>
-    <div class="row sheetact">${read?`<button class="btn ghost small" data-sh="read">🔊 อ่านให้ฟัง</button>`:""}${(actions||[]).map((a,i)=>`<button class="btn ${a.ghost?"ghost":""}" data-sh="${i}" ${a.disabled?"disabled":""}>${a.label}</button>`).join("")}</div></div>`;
+    <div class="row sheetact">${read&&READ_ALOUD?`<button class="btn ghost small" data-sh="read">🔊 อ่านให้ฟัง</button>`:""}${(actions||[]).map((a,i)=>`<button class="btn ${a.ghost?"ghost":""}" data-sh="${i}" ${a.disabled?"disabled":""}>${a.label}</button>`).join("")}</div></div>`;
   document.body.appendChild(d); document.addEventListener("keydown",sheetKey);
   const opened=Date.now(); d.addEventListener("click",e=>{ if(e.target===d&&Date.now()-opened<SHEET_GUARD_MS) return; if(e.target===d||e.target.closest(".sheetx")) return closeSheet(); const b=e.target.closest("[data-sh]"); if(!b) return;
     if(b.dataset.sh==="read") return sayTh(read); const a=(actions||[])[+b.dataset.sh]; if(a&&a.fn) a.fn(d) });
@@ -5458,7 +5523,7 @@ function parentDash(list){
   const A=[];
   const lastRec=list.filter(a=>a.type!=="mood").map(a=>dayKey(a.endedAt)).sort((a,b)=>b-a)[0]||0;
   if(t-lastRec>=2*DAY) A.push(["red","📥",`ยังไม่ได้รับผลฝึก ${Math.round((t-lastRec)/DAY)} วันแล้ว ถ้าลูกฝึกแล้ว ให้ลูกส่งไฟล์มา`]);
-  const tired=list.filter(a=>a.type==="mood"&&t-dayKey(a.endedAt)<3*DAY&&a.mood==="tired").length; if(tired>=2) A.push(["red","😪",`ลูกบอกว่าเหนื่อย ${tired} ครั้งใน 3 วัน ลองถามดูว่าเป็นอย่างไรบ้าง ระบบจะลดความหนักลง`]);
+  const tired=[0,1,2].filter(i=>(moodOfDay(list,t-i*DAY)||{}).mood==="tired").length; if(tired>=2) A.push(["red","😪",`ลูกบอกว่าเหนื่อย ${tired} ครั้งใน 3 วัน ลองถามดูว่าเป็นอย่างไรบ้าง ระบบจะลดความหนักลง`]);
   const pendG=GUESTS.filter(g=>g.status!=="approved"&&!fbList.some(f=>f.kind==="guest"&&f.guestId===g.id)).length, pendM=MISSIONS.filter(m=>m.status!=="approved"&&!fbList.some(f=>f.kind==="mission"&&f.missionId===m.id)).length;
   const pendGoal=list.filter(a=>a.type==="goal"&&a.reward&&!fbList.some(f=>f.kind==="goal"&&f.goalId===a.setId)).length;
   try{ const op=miscEps(list).filter(e=>!e.resolvedAt), old=op.filter(e=>t-e.openDay>21*DAY).length; if(op.length) A.push([old?"red":"amber","🔧",`ความเข้าใจผิดที่กลับมาซ้ำ เปิดอยู่ ${op.length} เรื่อง${old?` (เกิน 3 สัปดาห์ ${old} เรื่อง)`:""} ดูในแท็บ ความพร้อมสอบ`]) }catch(e){}
@@ -5507,7 +5572,9 @@ function parentDash(list){
       ${kpi(acc7==null?"–":acc7+"%","ตอบถูก 7 วัน",accp==null?"":`สัปดาห์ก่อน ${accp}% ${acc7>accp?"▲":acc7<accp?"▼":""}`)}
       ${kpi(l3==null?"–":l3+"%","ข้อระดับ 3","แนวข้อสอบ")}</div>
     <div><span class="eyebrow">นาทีที่ฝึกแต่ละวัน (14 วัน) · แถบจางคือช่วงเป้า · ✓ ภารกิจครบ</span>${chart}
-      <div class="legend">${DAY_GROUPS.map(([k,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")}</div></div>
+      <div class="legend">${DAY_GROUPS.map(([k,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")}</div>
+      ${(()=>{ const ld=byDay.slice().reverse().find(x=>x.tot>0); if(!ld) return ""; const sm=daySummary(list.filter(a=>dayKey(a.endedAt)===ld.d));
+        return `<p class="small"><b>${new Date(ld.d).toLocaleDateString("th-TH",{weekday:"short",day:"numeric",month:"short"})}:</b> ${daySummaryLine(sm)}</p><p class="small muted">"ทำจริง" นับเฉพาะตอนแอปเปิดอยู่และมีการแตะจอ จึงน้อยกว่าช่วงเริ่มถึงจบเสมอ ช่วงพักกับช่วงหยุดกลางชุดบอกว่าส่วนต่างไปอยู่ตรงไหน</p>` })()}</div>
   </div>` }
 /* moved out of the summary tab (father, 11 Nov: the parent page had become too long to read) */
 function parentExtras(list){ const ss=spellStats(list), sw={}; list.filter(a=>a.type==="sweep").forEach(a=>(a.items||[]).forEach(x=>{ const sp=QBANK[x.qid]?.q.spell; if(!sp||x.skipped) return; (sw[sp]??=[0,0]); sw[sp][0]++; if(x.correct) sw[sp][1]++ }));
@@ -5557,8 +5624,8 @@ function decCard(list){ const from=new Date(DEC.from+"T00:00:00").getTime(), rec
   const its=a=>(a.items||[]).filter(x=>!x.skipped), days=[...new Set(recs.filter(isLesson).map(a=>dayKey(a.endedAt)))].sort((a,b)=>b-a);
   const dm=dayModes(list);
   const rows=days.slice(0,10).map(d=>{ const r=recs.filter(a=>dayKey(a.endedAt)===d), of=t=>r.filter(a=>a.type===t).flatMap(its), hw=(dm[isoDay(d)]||{}).level==="hw";
-    const sw=r.filter(a=>a.type==="sweep"), swI=sw.flatMap(its), mins=Math.round(r.filter(a=>!a.test&&a.type!=="daymode").reduce((m,a)=>m+Math.min(2700,recSec(a)),0)/60);
-    return `<tr><td>${day(d)}</td><td>${mins} นาที${hw?" 📚 วันการบ้านเยอะ":mins<25?" ⚠":""}</td><td>${pc(of("carry"))}</td><td>${pc(r.filter(plainReview).flatMap(its).filter(x=>x.loop))}</td>
+    const sw=r.filter(a=>a.type==="sweep"), swI=sw.flatMap(its), sm=daySummary(r), mins=sm.act;
+    return `<tr><td>${day(d)}</td><td>${mins} นาที${hw?" 📚 วันการบ้านเยอะ":mins<25?" ⚠":""}${sm.first?`<br><span class="small muted">${daySummaryLine(sm)}</span>`:""}</td><td>${pc(of("carry"))}</td><td>${pc(r.filter(plainReview).flatMap(its).filter(x=>x.loop))}</td>
       <td>${sw.length?`${swI.length} ข้อ · กลางภาค ${pc(swI.filter(x=>x.mid))} · ด่านตรวจ ${pc(swI.filter(x=>x.chk))}`:"–"}</td></tr>` }).join("");
   const mid=recs.filter(a=>a.type==="sweep").flatMap(its).filter(x=>x.mid&&!x.notTaught), midOk=mid.filter(x=>chkOk(x));
   /* the explanation button: after each open, is the next answer on the same subtopic right? baseline = after a wrong answer without opening */
@@ -5807,7 +5874,7 @@ function renderLoop(){ if(!LP){ view="home"; return render() } const c=LP.card, 
     $v.innerHTML=`<section class="card"><span class="eyebrow">🔧 ${esc(nm)}</span><h2>${LP.fast?`ดูการ์ดจบแล้ว${xp?` · +${xp} XP`:""}`:`+${xp} XP ดูเรื่องนี้จากมุมใหม่แล้ว`}</h2>
       ${tr.length?`<div class="feedback"><b>ก่อนหน้านี้: เรื่องนี้พลาดมา ${LP.missDays} วัน · วันนี้ลองเอง: ถูก ${tok} จาก ${tr.length}</b>
         <span class="small">${tok===tr.length?"คำอธิบายแบบนี้น่าจะช่วยได้ แต่ถูกทันทีหลังอ่านยังเป็นความจำระยะสั้น ข้อเช็กอีกไม่กี่วันข้างหน้าจะบอกว่าคงทนไหม":"ยังพลาดอยู่ ไม่เป็นไร แปลว่าคำอธิบายนี้ยังไม่พอ พ่อกับ Claude จะเห็นผลนี้ และเรื่องนี้จะอยู่ในการคุยกับพ่อสัปดาห์นี้"}</span></div>`:""}
-      ${LP.fast?`<p class="small">การ์ดรอบนี้ผ่านไปเร็วกว่าที่อ่านทัน จึงยังไม่นับว่าได้ดูเรื่องนี้จากมุมใหม่ วันหลังการ์ดนี้จะกลับมาให้อ่านอีกรอบ ค่อยๆ อ่านทีละส่วน หรือกด 🔊 ฟังก็ได้</p>`:`<p class="small">พรุ่งนี้จะชวนเขียน <b>คู่มือผู้เล่น</b> เรื่องนี้ 2–3 ประโยค แล้วอีกไม่กี่วันจะมีข้อเช็กเรื่องนี้ในเรื่องราวใหม่ ถ้าถูกพร้อมเลือกเหตุผลถูก 2 ครั้ง ห่างกันอย่างน้อย 7 วัน เรื่องนี้ถือว่าแก้ได้แล้ว</p>`}
+      ${LP.fast?`<p class="small">การ์ดรอบนี้ผ่านไปเร็วกว่าที่อ่านทัน จึงยังไม่นับว่าได้ดูเรื่องนี้จากมุมใหม่ วันหลังการ์ดนี้จะกลับมาให้อ่านอีกรอบ ค่อยๆ อ่านทีละส่วนก็ได้</p>`:`<p class="small">พรุ่งนี้จะชวนเขียน <b>คู่มือผู้เล่น</b> เรื่องนี้ 2–3 ประโยค แล้วอีกไม่กี่วันจะมีข้อเช็กเรื่องนี้ในเรื่องราวใหม่ ถ้าถูกพร้อมเลือกเหตุผลถูก 2 ครั้ง ห่างกันอย่างน้อย 7 วัน เรื่องนี้ถือว่าแก้ได้แล้ว</p>`}
       <button class="btn" id="lp-home">กลับหน้าแรก</button></section>`;
   } else if(LP.stage==="guide"){
     $v.innerHTML=`<section class="card"><span class="eyebrow">🔧 คู่มือผู้เล่น · ${esc(nm)}</span><h2>ถ้าเพื่อนเจอโจทย์เรื่องนี้ จะบอกเพื่อนว่าอะไร</h2>
@@ -5888,7 +5955,7 @@ function deckHtml(K,eyebrow,intro,doneLabel){ const n=K.d.screens.length, s=K.d.
   const t=s.tap; if(t&&!K.order) K.order=t.opts.map((_,i)=>i).sort(()=>Math.random()-.5);
   const tapPart=t?(K.pick==null?`<p><b>เช็กนิดนึง:</b> ${esc(t.q)}</p><div class="opts">${K.order.map(k=>`<button class="opt ckopt" data-dkt="${k}">${esc(t.opts[k])}</button>`).join("")}</div>`
       :`<div class="feedback"><b class="${K.pick===0?"ok":"no"}">${K.pick===0?"✓ ใช่เลย":`ยังไม่ใช่ · ที่ถูกคือ “${esc(t.opts[0])}”`}</b>${t.ex?`<p class="small">${gloss(t.ex)}</p>`:""}</div><div class="row"><button class="btn" id="dk-next">ไปต่อ →</button></div>`)
-    :K.stuckNow?`<div class="feedback"><span class="small">บันทึกไว้แล้วว่าตรงนี้ยังงง พ่อกับ Claude จะเห็น ลองกด 🔊 ฟัง หรืออ่านช้าๆ อีกรอบ แล้วค่อยไปต่อ</span></div><div class="row"><button class="btn" id="dk-next">ไปต่อ →</button></div>`
+    :K.stuckNow?`<div class="feedback"><span class="small">บันทึกไว้แล้วว่าตรงนี้ยังงง พ่อกับ Claude จะเห็น ลองอ่านช้าๆ อีกรอบ แล้วค่อยไปต่อ</span></div><div class="row"><button class="btn" id="dk-next">ไปต่อ →</button></div>`
     :`<div class="row"><button class="btn" id="dk-next">เข้าใจแล้ว ไปต่อ →</button><button class="btn ghost" id="dk-stuck">ยังงงตรงนี้</button></div>`;
   return `<span class="eyebrow" style="text-transform:none">${eyebrow} · ส่วนที่ ${K.i+1} จาก ${n}</span>${dots}<h3 style="margin:0">${esc(K.d.title)}</h3>
     ${K.i===0&&intro?`<p class="small muted">${intro}</p>`:""}<div>${readBtn("deck","🔊 ฟังส่วนนี้")}</div>${s.b}<div class="feedback" id="gloss-box" hidden></div>${tapPart}
