@@ -3982,6 +3982,9 @@ function speakChunks(w,elId){ const ch=sylOf(w); speak(w.w,true); const box=docu
   setTimeout(()=>{ const b=document.getElementById(elId); if(b) b.innerHTML=sylHtml(w,-1) },t+200) }
 function cardMatches(card,word){ try{ return new RegExp(card.re,"i").test(word) }catch(e){ return false } }
 function phonSeen(){ try{ return JSON.parse(localStorage.getItem("fieldnote.phonSeen")||"{}") }catch(e){ return {} } }
+/* 6 Dec 2026: once every card had been seen (by 1 Dec), cardForToday kept returning the oldest-seen card but the session skipped
+   it as "already seen", so no card was shown and that card was never re-marked (silente 4–6 Dec). Now a card is shown unless it
+   was already shown today, so cards come back oldest first, preferring ones that match today's words. */
 function cardForToday(words){ const seen=phonSeen(), t=todayKey(); if(!PHON.cards.length) return null;
   const done=Object.entries(seen).find(([,d])=>d===t); if(done) return PHON.cards.find(c=>c.id===done[0])||null;
   const score=c=>(seen[c.id]?1000+(seen[c.id]-0)/DAY:0)-words.filter(w=>cardMatches(c,w.w)).length*(c.id==="schwa"?0.1:1)+PHON.cards.indexOf(c)*0.15;
@@ -3996,7 +3999,9 @@ function spellDiff(right,typed){ const a=right.toLowerCase(), b=(typed||"").toLo
   const ok=new Array(n).fill(false); let i=0,j=0; while(i<n&&j<m){ if(a[i]===b[j]){ ok[i]=true; i++; j++ } else if(L[i+1][j]>=L[i][j+1]) i++; else j++ }
   const first=ok.indexOf(false);
   return {html:[...right].map((ch,k)=>ok[k]?esc(ch):`<mark class="sperr">${esc(ch)}</mark>`).join(""), first, extra:m>L[0][0]+(n-L[0][0])} }
-const TIP_ORDER=["softc","softg","ture","tion","igh","double","eeea","suffix","finals","greek","prefix","clusters","silente","magice","scimorph"];
+/* 6 Dec 2026: + "erorar" (vapor → vaper) before "finals", + "shortae" (melody → malody, dancer → dencer: her most common miss)
+   after the specific cards and before the schwa fallback */
+const TIP_ORDER=["softc","softg","ture","tion","igh","double","eeea","suffix","erorar","finals","greek","prefix","clusters","silente","magice","scimorph","shortae"];
 function spellTip(word,idx,extra){ const w=word.toLowerCase(); if(idx<0&&extra) idx=w.length-1; if(idx<0) return null;
   const hit=c=>{ if(c.id==="schwa") return false; try{ const re=new RegExp(c.re,"gi"); let mm; while((mm=re.exec(w))){ if(idx>=mm.index&&idx<mm.index+Math.max(1,mm[0].length)) return true; if(!mm[0].length) re.lastIndex++ } }catch(e){} return false };
   const sw=PHON.cards.find(c=>c.id==="schwa");   // last resort: a vowel inside the word, not the final letter and not part of a vowel pair
@@ -4017,7 +4022,7 @@ function startVocab(){
   const base=isWeekend()?READINGS[Math.floor(todayKey()/DAY)%READINGS.length]:null;
   const read=base?{...base,qs:base.qs.map((q,qi)=>{const sq=shuffleQ(q); return {...sq,qth:base.th.qs[qi].q,optsTh:sq.perm.map(k=>base.th.qs[qi].opts[k])}})}:null;
   const card=cardForToday([...fresh,...due]), probe=probeDue(mine());
-  V={active:true,fresh,quiz,read,card,probe,pi:0,pres:[],phase:card&&!phonSeen()[card.id]?"card":fresh.length?"learn":"quiz",li:0,qi:0,ri:0,ans:null,results:[],rres:[],heard:new Set(),showTh:false,start:Date.now(),act0:actNow()};
+  V={active:true,fresh,quiz,read,card,probe,pi:0,pres:[],phase:card&&phonSeen()[card.id]!==todayKey()?"card":fresh.length?"learn":"quiz",li:0,qi:0,ri:0,ans:null,results:[],rres:[],heard:new Set(),showTh:false,start:Date.now(),act0:actNow()};
   view="vocab"; render(); window.scrollTo({top:0});
 }
 const sayBtn=(id,label)=>`<button class="btn ghost" id="${id}" type="button">🔊 ${label}</button>`;

@@ -488,6 +488,11 @@ its listen buttons. Never write "กด 🔊 ฟัง" into new cards, letters 
 (`SPELL_CHUNKS=false`); the written split (cas·tle) stays as the optional hint and in the feedback. New-word spelling was 45%
 with chunk boxes (13 Nov–6 Dec) vs 48% before; most misses are vowel sounds (malody, dencer), which chunks do not address.
 Test: verify.js "read-aloud only in vocabulary ...".
+**Phonics cards, same night:** (1) bug: once all 16 cards had been seen (1 Dec), `cardForToday` kept picking the oldest-seen card
+but the session skipped seen cards, so no card was shown from 2 Dec and "silente" was logged 4–6 Dec without being shown. Now a
+card is shown unless already shown today (cards cycle, oldest first). (2) two new cards for her real misses: `shortae` (a = แอ /
+e = เอะ in closed syllables: malody, dencer, prectice, pellet) and `erorar` (-er/-or/-ar all sound เออร์: vaper); placed in
+`TIP_ORDER` (shortae last, before the schwa fallback). Test: verify.js "phonics: cards come back ...".
 
 ## Figures in questions (father approved 16 Nov 2026)
 - **(1) DONE 18 Nov:** `geo` and `svg` fig kinds in `src/app.html` (`geoFig`, `svgFig`), `concept.figs` (a figure

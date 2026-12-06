@@ -1118,6 +1118,16 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     if(!r.say) return "vocabulary must keep its listen button";
     if(!r.hint) return "the optional 'แบ่งเป็นส่วนให้ดู' hint must be offered for new words too";
     await reset() });
+  await T("phonics: cards come back after all were seen; new a/e and -er/-or/-ar tips (6 Dec)",async()=>{ await reset();
+    const r=await pg.evaluate(()=>{ const keep=localStorage.getItem("fieldnote.phonSeen"); try{
+      const old=todayKey()-30*DAY, seen={}; PHON.cards.forEach((c,i)=>seen[c.id]=old+i*DAY); localStorage.setItem("fieldnote.phonSeen",JSON.stringify(seen));
+      const c=cardForToday([]); const show=!!c&&phonSeen()[c.id]!==todayKey();
+      const t1=spellTip("melody",1,false), t2=spellTip("dancer",1,false), t3=spellTip("vapor",3,false), t4=spellTip("practice",2,false);
+      return {card:c&&c.id,show,t1:t1&&t1.id,t2:t2&&t2.id,t3:t3&&t3.id,t4:t4&&t4.id} }finally{ if(keep==null) localStorage.removeItem("fieldnote.phonSeen"); else localStorage.setItem("fieldnote.phonSeen",keep) } });
+    if(!r.show) return "with every card seen long ago, today's card must still be shown: "+JSON.stringify(r);
+    if(r.t1!=="shortae"||r.t2!=="shortae"||r.t4!=="shortae") return "a/e misses must point to the shortae card: "+JSON.stringify(r);
+    if(r.t3!=="erorar") return "vapor → vaper must point to the -er/-or/-ar card: "+JSON.stringify(r);
+    await reset() });
   /* 30 Nov 2026 (father's option 1, 29 Nov): the midterm review is split by subject with a per-day plan */
   await T("midterm per-day plan: science-weighted review, science-only day, rest exam days, light math days (30 Nov)",async()=>{
     const r=await pg.evaluate(()=>{ const at=s=>examAt(new Date(s+"T12:00:00").getTime()), o={};
