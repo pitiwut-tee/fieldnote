@@ -1066,7 +1066,10 @@ function startExamReview(x,n){ const list=mine(), ss=new Set(x.spells||[]), seen
   const pool=Object.values(QBANK).map(o=>o.q).filter(q=>ss.has(q.spell)&&!q.of&&q.level>=2&&q.opts);
   const score=q=>{ const o=seen[q.id]; return (o?o.wrong*3-o.n:2)+Math.random() };
   const ranked=pool.sort((a,b)=>score(b)-score(a));
-  const qs=cfg?[...ranked.filter(q=>/^s/.test(q.spell)).slice(0,cfg.sci||0),...ranked.filter(q=>/^m/.test(q.spell)).slice(0,cfg.math||0)]:ranked.slice(0,n||10); if(!qs.length) return startReview(8,"ทบทวนก่อน"+x.name);
+  /* 6 Dec 2026 (father): items marked boost:true fill gaps found in the teacher's midterm summary. Unseen ones come first, up to
+     ~45% of a subject's slots a day, so they are all served across the review days without pushing out her repeated mistakes. */
+  const part=(re,k)=>{ const all=ranked.filter(q=>re.test(q.spell)), b=all.filter(q=>q.boost&&!seen[q.id]).slice(0,Math.ceil(k*0.45)); return [...b,...all.filter(q=>!b.includes(q))].slice(0,k) };
+  const qs=cfg?[...part(/^s/,cfg.sci||0),...part(/^m/,cfg.math||0)]:ranked.slice(0,n||10); if(!qs.length) return startReview(8,"ทบทวนก่อน"+x.name);
   for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
   const t="ทบทวนก่อน"+x.name, steps=[...qs.map(q=>({kind:"q",phase:t,q:shuffleQ(comeback(q,list))})),{kind:"finish",phase:"เสร็จ"}];
   const trial=trialsToday(); markExplain(steps, trial);

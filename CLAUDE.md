@@ -726,3 +726,22 @@ for is finished, reported and committed, and the next thing is a new request. Ru
 working session or per batch of requests, and always after the chat has been summarised once (the first lines of
 the chat say "continued from a previous conversation"). Because state lives in this file and the status doc, a
 fresh chat loses nothing. If a chat ever ends mid-task, the status doc's "งานถัดไปของผม" says where to resume.
+
+## Teacher's science midterm summary checked against the bank (father, 6 Dec 2026; DONE same chat)
+The father sent the teacher's 17-page science summary (pp. 32–48: separation of mixtures + solutions) and a "written part" guide
+(a table: 10 everyday mixtures → separation method, from a commercial workbook key). Files stay with the father (school material,
+never in the repo). All main headings were already covered. Gaps filled (own items, blind-checked 18/18, 10 checker fixes applied):
+- `057-sweep-mid-sci` (kind sweep, 13 items, `boost:true`): method ↔ property matching with reasons (steam distillation, solvent
+  extraction, chromatography, simple/fractional distillation, crystallisation, one "which pair is wrong" item), salt farm
+  นาตาก → นาเชื้อ (gypsum) → นาปลง (NaCl, bittern drained), rock salt from salty soil (dissolve → filter → evaporate),
+  chromatography stationary/mobile phase. Library cards `s3.6` (choose a method from the difference) and `s3.1` (salt farm, with an
+  svg figure); a phase step in `s3.3`; glossary เฟสอยู่กับที่ / เฟสเคลื่อนที่ / น้ำขม.
+- sci-solution-6 (Tue 8 Dec): + talk screens 7–8 (dissolving in 3 steps with an energy table; phase changes 80/540 cal/g and
+  "ice melting is not dissolving"), later leads/thread renumbered; + ss6p15–17 (level 2, `boost:true`); 2 points added.
+- App: `startExamReview` serves unseen `boost` items first, up to ~45% of a subject's slots a day (verify test extended), so
+  10–13 Dec science review (7/7/7/10) serves all ~16 of them without pushing out her repeated mistakes. Do not add `boost` to
+  other items without a reason; it only matters in exam-review days.
+- Father's decision (6 Dec): the guide's key says sesame oil → "การกลั่นด้วยไอน้ำ" (scientifically wrong: non-volatile oil is
+  pressed or solvent-extracted); for the school midterm she writes the teacher's answer, the father explains the real science at
+  home; the app keeps teaching the correct science and does NOT mention the teacher's key. Ginger aroma: both steam distillation
+  and solvent extraction are acceptable. Queue 1 (mock results) may reuse these items in the 10 Dec repair check.

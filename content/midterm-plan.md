@@ -298,3 +298,9 @@ never committed. Figure generator kept outside the repo (approach: compute point
   above the ม.2 core (ว-W2 sublimation, ค18 isosceles-trapezoid diagonals): the key says not to read a single miss there as weakness.
 - Day plan unchanged: Mon 7 Dec science ~09:00 (50 min), math after lunch (70 min), ≥ 1 h break, only vocabulary in the app that day.
   Return format and the analysis plan: section "26 Nov: checkpoint 1 = paper midterm mock" above (front-page queue 2 reads it).
+
+## 6 Dec: teacher's science summary compared with the plan
+Scope confirmed (separation + solutions, same headings). Gaps and fixes in CLAUDE.md "Teacher's science midterm summary checked";
+new items are `057-sweep-mid-sci` + ss6p15–17, served first in the science review 10–13 Dec (`boost`). The teacher's written-part
+style = name the separation method for an everyday mixture (and, in our items, say why): her weak point on 3 Dec (knew names,
+could not tie a method to the property it uses) and the carried separation-4 level-3 items (0/10).

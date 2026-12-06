@@ -1042,7 +1042,11 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     /* the review set takes the day's counts per subject */
     const n=await pg.evaluate(()=>{ const x=CAL.schoolExams[0], keep=examAt; examAt=()=>({x,phase:"prep",day:{kind:"prep",sci:7,math:3}});
       try{ startExamReview(x,10); const qs=S.steps.filter(s=>s.kind==="q").map(s=>s.q.spell); return {s:qs.filter(k=>/^s/.test(k)).length,m:qs.filter(k=>/^m/.test(k)).length} }finally{ examAt=keep; view="home"; S=null; render() } });
-    if(n.s!==7||n.m!==3) return "review set should be science 7 + math 3, got "+JSON.stringify(n) });
+    if(n.s!==7||n.m!==3) return "review set should be science 7 + math 3, got "+JSON.stringify(n);
+    /* 6 Dec 2026: unseen boost items (gaps from the teacher's summary) take the first ~45% of the science slots */
+    const b=await pg.evaluate(()=>{ const x=CAL.schoolExams[0], keep=examAt; examAt=()=>({x,phase:"prep",day:{kind:"prep",sci:7,math:3}});
+      try{ const pool=Object.values(QBANK).map(o=>o.q).filter(q=>q.boost&&/^s/.test(q.spell)&&!q.of&&q.level>=2&&q.opts).length; startExamReview(x,10); return {pool,got:S.steps.filter(s=>s.kind==="q"&&s.q.boost).length} }finally{ examAt=keep; view="home"; S=null; render() } });
+    if(b.pool<4||b.got<4) return "a science review day should serve 4 unseen boost items first, got "+JSON.stringify(b) });
   await T("tap guard after a box closes, and an early 'ยังคิดไม่ออก' asks once more (24 Nov)",async()=>{ await noToday(); await reset();
     await pg.evaluate(()=>{ window.__noTapGuard=false; window.__hit=0; $v.insertAdjacentHTML("beforeend",'<button id="tg-b" style="position:fixed;top:300px;left:20px;z-index:1">x</button>'); document.getElementById("tg-b").onclick=()=>{ window.__hit++ };
       sheet({title:"ทดสอบ",html:"<p>x</p>",actions:[{label:"ปิด",fn:closeSheet}]}) });
