@@ -808,7 +808,7 @@ write the school's name (it is printed on every page). (2) holidays 3–4 h; Sat
 (3) he reads the model page with her and marks by the key. (4) she writes on the PDF on her iPad and he attaches the saved PDF in
 chat (read it like the mock photos). **Built 7 Dec:** worksheets ว1 (solubility "จุ vs มี") and ค2 (parallel angles, school proof
 format) as write-on PDFs, own items, blind-checked (fixes applied: ว1 10, ค2 9 incl. two figures redrawn to match their numbers);
-builder `tools/worksheets/` (lib.py + one file per sheet; PDFs to the father only, never committed). App: `calendar.json`
+builder `tools/worksheets/` (lib.py + one file per sheet; PDFs to the father only, never committed; since 7 Dec every sheet PDF, its key and checks are also written via the device bridge into his folder `D:\เตรียมม.ปลาย\ชุดเขียนก่อนสอบกลางภาค ธันวาคม` (needs access to `D:\เตรียมม.ปลาย`; a Windows folder name may not end with a dot, so never "ธ.ค." at the end), and front page ① names that folder + the exact file name). App: `calendar.json`
 `examFocus` {from 2026-12-08, to 2026-12-16, days{iso:{id,name,subject,mins}}}: required = lesson or exam-review set + carried +
 that day's worksheet (mission key `ws`, card with minutes + feeling, record type `ws`, chart group "ชุดเขียน"); vocab, review,
 sweep optional (`focusOn`, `wsFor`, `hwOptionalHtml` reused). verify.js resets `CAL.examFocus` to null in `reset()` unless a test sets
