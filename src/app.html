@@ -944,7 +944,7 @@ function questStatus(list, wk, upto, met){
 function reviewDueToday(list,info){ try{ if(repairToday(list,info)) return false; return reviewPool(list).length>=REVIEW_MIN_POOL||(splitOn()&&loopChecks(list,1).length>0) }catch(e){ return false } }
 function progressOf(list){
   const modes=dayModes(list);
-  const byDay=new Map(), carryDays=new Set(), reviewDays=new Set(), miniDays=new Set(), cpDays=new Set(), paperDays=new Set(), sweepDays=new Set(), skipDays=new Set(), leaveDays=new Set(), vocabDays=new Set(), units=new Map(), probes=new Map(), met=new Set();
+  const byDay=new Map(), carryDays=new Set(), reviewDays=new Set(), miniDays=new Set(), cpDays=new Set(), paperDays=new Set(), wsDays=new Set(), sweepDays=new Set(), skipDays=new Set(), leaveDays=new Set(), vocabDays=new Set(), units=new Map(), probes=new Map(), met=new Set();
   list.forEach(a=>{ const k=dayKey(a.endedAt);
     if(a.type==="daymode") return;
     if(a.type==="mission"||a.type==="teach"){ byDay.set(k,(byDay.get(k)||0)+xpOf(a)); return }   /* mission / teaching dad: XP only, not a daily unit */
@@ -958,6 +958,7 @@ function progressOf(list){
     if(a.type==="carry"){ carryDays.add(k); byDay.set(k,(byDay.get(k)||0)+xpOf(a)); return }   /* December focus (ง): carried items, own mission, not the lesson unit */
     if(plainReview(a)&&k>=REVIEW_RULE_FROM){ reviewDays.add(k); byDay.set(k,(byDay.get(k)||0)+xpOf(a)); return }
     if(a.type==="mini"){ miniDays.add(k); byDay.set(k,(byDay.get(k)||0)+xpOf(a)); return }   /* minimum day (15 min): its own daily step */
+    if(a.type==="ws"){ wsDays.add(k); byDay.set(k,(byDay.get(k)||0)+xpOf(a)); return }   /* 7 Dec 2026: a written worksheet done on paper / iPad, its own step in the exam focus */
     if(a.type==="checkpoint") cpDays.add(k); if(a.type==="paper") paperDays.add(k);   /* 🧠 3-question recall tile: XP, not a lesson unit */   /* old-topic sweep: its own daily step, not a lesson unit */
     if(isSkip(a)){ if(a.leave&&a.from&&a.to){ for(let d=a.from; d<=a.to; d=nextDay(d)) leaveDays.add(d) } else skipDays.add(k); return }
     byDay.set(k,(byDay.get(k)||0)+xpOf(a));
@@ -1002,7 +1003,7 @@ function progressOf(list){
     if(d===today) return !carryNow;
     if(!carryCache.has(d)){ let need_=false; try{ const end=nextDay(d); need_=carryQuestions(list.filter(a=>new Date(a.endedAt).getTime()<end),1,null,d).length>0 }catch(e){} carryCache.set(d,!need_) }
     return carryCache.get(d) };
-  const isMet=d=>{ const n=need(d); if(n.rest) return true; if(n.min) return miniDays.has(d)||(units.get(d)||0)>=1; if(n.hw) return (units.get(d)||0)>=1&&carryOk(d); return (vocabDays.has(d)||(d===today&&noVocabToday))&&(units.get(d)||0)>=n.units&&(!n.probe||(probes.get(d)||0)>=1)&&sweepOk(d)&&reviewOk(d)&&carryOk(d) };
+  const isMet=d=>{ const n=need(d); if(n.rest) return true; if(n.min) return miniDays.has(d)||(units.get(d)||0)>=1; if(n.hw) return (units.get(d)||0)>=1&&carryOk(d); if(focusOn(d)&&!n.cp&&!n.paper) return (units.get(d)||0)>=1&&carryOk(d)&&(!wsFor(d)||wsDays.has(d)); return (vocabDays.has(d)||(d===today&&noVocabToday))&&(units.get(d)||0)>=n.units&&(!n.probe||(probes.get(d)||0)>=1)&&sweepOk(d)&&reviewOk(d)&&carryOk(d) };
   const keys=[...byDay.keys(),...skipDays,...[...leaveDays].filter(d=>d<=today)];
   let streak=0, best=0, freeze=0, goalDays=0; const frozen=new Set(), earned=[], questDone=new Set();
   if(keys.length){
@@ -1024,7 +1025,7 @@ function progressOf(list){
   return {streak,best,freeze,goalDays,frozen,skipDays,byDay,met,todayXp:byDay.get(today)||0,leaveDays,onLeave:leaveDays.has(today),
     unitsToday:u,probesToday:pr,sweepToday:sweepDays.has(today),sweepNeeded:today>=sweepFrom&&!noSweepToday,lessonToday:u-pr>=1||(u>=1&&!n.probe),vocabToday:vocabDays.has(today),noVocabToday,need:n,info:n.info,modes,
     miniToday:miniDays.has(today),cpToday:cpDays.has(today),reviewToday:reviewDays.has(today),
-    reviewNeeded:today>=DAY_RULES_FROM&&reviewDueToday(list,need(today).info),carryNeeded:carryNow&&!(n.min||n.cp||n.paper||n.exam||examAt(today)),carryToday:carryDays.has(today),paperToday:paperDays.has(today),
+    reviewNeeded:today>=DAY_RULES_FROM&&reviewDueToday(list,need(today).info),carryNeeded:carryNow&&!(n.min||n.cp||n.paper||n.exam||examAt(today)),carryToday:carryDays.has(today),paperToday:paperDays.has(today),wsToday:wsDays.has(today),
     goalToday:met.has(today),earnedToday:earned.filter(e=>e.d===today),quests:questStatus(list,weekStart(today),today,met),questDoneThisWeek:questDone.has(weekStart(today)),questWeeks:[...questDone].sort()};
 }
 
@@ -1499,7 +1500,12 @@ function flameHtml(p){
     <div class="xpbar"><div class="stage"><span>ภารกิจวันนี้ ${doneCount.done}/${doneCount.total}</span><span>XP วันนี้ <b>${p.todayXp}</b> · <a href="#den" class="starlink">⭐ ${wallet(mine()).stars}</a></span></div>
       <div class="progress"><i style="width:${doneCount.total?doneCount.done/doneCount.total*100:0}%"></i></div></div>`;
 }
-const MISSION_NAME={lesson:"ชุดฝึก",vocab:"คำศัพท์วันนี้",probe:"ด่านสำรวจ",extra:"ชุดเพิ่มวันหยุด",sweep:"ย้อนคาถา",mini:"ชุดขั้นต่ำ",checkpoint:"ด่านประเมิน",paper:"ข้อสอบกระดาษ",carry:"ฝึกต่อจากบทก่อน",review:"ทบทวนข้อที่เคยพลาด"};
+/* exam focus (father, 7 Dec 2026, after the paper mock): from CAL.examFocus.from to .to the day asks only for the lesson (or the
+   exam-review set), carried items, and the day's written worksheet (CAL.examFocus.days[iso]) done on paper / iPad; vocab, the
+   mistake review and the sweep stay optional. Read CAL each call so verify.js can switch it per test. */
+function focusOn(d){ const F=CAL.examFocus; if(!F||!F.from) return false; const s=isoDay(d); return s>=F.from&&s<=(F.to||F.from) }
+function wsFor(d){ return focusOn(d)?((CAL.examFocus.days||{})[isoDay(d)]||null):null }
+const MISSION_NAME={ws:"ชุดเขียน",lesson:"ชุดฝึก",vocab:"คำศัพท์วันนี้",probe:"ด่านสำรวจ",extra:"ชุดเพิ่มวันหยุด",sweep:"ย้อนคาถา",mini:"ชุดขั้นต่ำ",checkpoint:"ด่านประเมิน",paper:"ข้อสอบกระดาษ",carry:"ฝึกต่อจากบทก่อน",review:"ทบทวนข้อที่เคยพลาด"};
 /* one start button per mission on the home page; the map ("ไปต่อ") and the finish page both press it, so every route starts
    a mission the same way (6 Dec: the finish page started a plain 5-item review instead of the day's review) */
 const MISSION_BTN={lesson:["go-rec"],vocab:["vocab-go"],probe:["go-probe","go-extra2","go-mixed","go-passage"],sweep:["sweep-go"],review:["dreview-go"],carry:["carry-go"],mini:["mini-go"],checkpoint:["cp-go"]};
@@ -1518,7 +1524,10 @@ function missionList(p){
   if(p.need.paper) return [{key:"paper",done:p.paperToday||u>=1},{key:"vocab",done:p.vocabToday||p.noVocabToday}];
   if(p.need.hw){ const h=[{key:"lesson",done:u>=1}]; if(splitOn()&&(p.carryNeeded||p.carryToday)) h.push({key:"carry",done:p.carryToday}); return h }   /* heavy-homework day: review, sweep, vocab optional */
   const m=[{key:"lesson",done:nonProbe>=1||(!probeLeft&&u>=1)},{key:"vocab",done:p.vocabToday||p.noVocabToday}];
-  const ex=examAt(todayKey()); if(ex&&ex.phase==="during") return m.slice(1); if(ex) return m;
+  const ex=examAt(todayKey()); if(ex&&ex.phase==="during") return m.slice(1);
+  if(focusOn(todayKey())){ const f=[m[0]]; if(!ex&&splitOn()&&(p.carryNeeded||p.carryToday)) f.push({key:"carry",done:p.carryToday});
+    if(wsFor(todayKey())) f.push({key:"ws",done:p.wsToday}); return f }   /* exam focus 8–16 Dec: vocab, review, sweep optional */
+  if(ex) return m;
   if(splitOn()&&(p.carryNeeded||p.carryToday)) m.splice(1,0,{key:"carry",done:p.carryToday});
   if((lv==="full"||lv==="mid")&&p.need.units>=2) m.push({key:"probe",done:probeLeft?p.probesToday>=1:u>=2});   /* no second unit left to offer (29 Nov fix): no empty stop */
   if(p.reviewNeeded||(p.reviewToday&&todayKey()>=DAY_RULES_FROM)) m.push({key:"review",done:p.reviewToday});
@@ -1543,7 +1552,7 @@ function piecesBar(n){ const pc=n%7||(n?7:0); return `${"■".repeat(pc)}${"□"
 function piecesLine(list){ if(todayKey()<dayKey(PIECE_FROM+"T00:00:00+07:00")) return ""; const n=mapPieces(list);
   return `<p class="small" style="margin:4px 0">🧩 ชิ้นส่วนแผนที่ ${piecesBar(n)} <span class="muted">· ทำภารกิจวันนี้ครบทุกจุด ได้ 1 ชิ้น${n>=7?" · ครบแล้ว! เขตใหม่ของทีมกู้โลกกำลังมา":""}</span></p>` }
 /* the day's missions drawn as one expedition route (father, 10 Nov); the optional extra is a secret path that opens at the end */
-const EXP_STOP={lesson:["📘","บทเรียน"],carry:["🧩","ฝึกต่อ"],vocab:["🔤","คำศัพท์"],probe:["⛰️","ด่านสำรวจ"],review:["🔁","ทบทวนข้อพลาด"],sweep:["🧭","ย้อนของเก่า"],mini:["⏱️","ชุดขั้นต่ำ"],checkpoint:["🏁","ด่านประเมิน"],paper:["📝","ข้อสอบกระดาษ"]};
+const EXP_STOP={lesson:["📘","บทเรียน"],carry:["🧩","ฝึกต่อ"],vocab:["🔤","คำศัพท์"],probe:["⛰️","ด่านสำรวจ"],review:["🔁","ทบทวนข้อพลาด"],sweep:["🧭","ย้อนของเก่า"],ws:["📝","ชุดเขียน"],mini:["⏱️","ชุดขั้นต่ำ"],checkpoint:["🏁","ด่านประเมิน"],paper:["📝","ข้อสอบกระดาษ"]};
 function expRoute(ms,p){ const all=ms.every(x=>x.done), nx=ms.findIndex(x=>!x.done), n=ms.length, list=mine(), pw=expDayPower(list), bo=expBoost(list);
   const pts=ms.map((_,k)=>[10+(n>1?k*(66/(n-1)):33), k%2?42:72]); const sec=[90,16];
   const path=[...pts,sec].map((q,k,a)=>k?`Q ${(a[k-1][0]+q[0])/2} ${k%2?a[k-1][1]-14:a[k-1][1]+14} ${q[0]} ${q[1]}`:`M ${q[0]} ${q[1]}`).join(" ");
@@ -1566,12 +1575,12 @@ function missionsDone(p){ const m=missionList(p); return {done:m.filter(x=>x.don
 let dmOpen=null, dmLevel=null, dmReason=null;
 /* heavy-homework day (father, 5 Dec 2026): offered from CAL.hwDay.from, never on a checkpoint / paper day, an exam day or a minimum day */
 function hwDayOn(p){ const d=(CAL.hwDay||{}).from; if(!d||isoDay(todayKey())<d) return false; const n=p.need; return !(n.min||n.cp||n.paper||n.exam||n.rest) }
-function hwOptionalHtml(p,list,vt){ if(!p.need.hw) return "";
+function hwOptionalHtml(p,list,vt){ const fx=!p.need.hw&&focusOn(todayKey())&&!examAt(todayKey())?.phase?.startsWith("dur"); if(!p.need.hw&&!fx) return "";
   const b=[]; if(!p.vocabToday&&(vt.fresh.length||vt.due.length)) b.push(`<button class="btn ghost small" id="vocab-go">🔤 คำศัพท์</button>`);
   let rv=false; try{ rv=!p.reviewToday&&reviewDueToday(list,p.info) }catch(e){} if(rv) b.push(`<button class="btn ghost small" id="dreview-go">🔁 ทบทวนข้อที่เคยพลาด</button>`);
   const sw=!p.sweepToday&&sweepAny(list); if(sw&&!sweepLocked(p)) b.push(`<button class="btn ghost small" id="sweep-go">🧭 ย้อนคาถา</button>`);
   if(!b.length&&!sw) return "";
-  return `<div class="daypanel"><p class="small"><b>ทำเพิ่มได้ ไม่บังคับวันนี้</b>${sw&&sweepLocked(p)?" · ย้อนคาถาเปิดหลังทำบทเรียนและฝึกต่อเสร็จ":""}</p>${b.length?`<div class="row" style="gap:6px">${b.join("")}</div>`:""}</div>` }
+  return `<div class="daypanel"><p class="small"><b>ทำเพิ่มได้ ไม่บังคับ${fx?"ช่วงเตรียมสอบ":"วันนี้"}</b>${sw&&sweepLocked(p)?" · ย้อนคาถาเปิดหลังภารกิจบังคับเสร็จ":""}</p>${b.length?`<div class="row" style="gap:6px">${b.join("")}</div>`:""}</div>` }
 function dayPanel(p){
   const i=p.info, L=LEVELS[i.level];
   if(i.hw&&p.need.hw) return `<div class="daypanel"><p class="small"><b>วันนี้: วันการบ้านเยอะ</b> · ทำบทเรียนกับฝึกต่อจากบทก่อน ไฟก็ติด · คำศัพท์ ทบทวน ย้อนคาถา ทำเพิ่มได้ถ้ามีเวลา</p>${p.goalToday?"":`<div class="row"><button class="btn ghost small" id="dm-unhw">กลับเป็นวันปกติ</button></div>`}</div>`;
@@ -1699,6 +1708,13 @@ function renderHome(){
       :dec?`<h2>${sz} ข้อใหม่ จากเรื่องที่เรียนไปแล้วอย่างน้อย 1 สัปดาห์</h2><p class="small muted">ข้อที่ยังไม่เคยเห็น ส่วนใหญ่เป็นเรื่องที่จะสอบกลางภาค ตอบเองก่อน แล้วค่อยเปิดอ่านคำอธิบายได้ ผิดไม่เป็นไร เราจะได้รู้ว่าเรื่องไหนยังไม่ติด</p>`
       :`<h2>${sz} ข้อคละเรื่องที่เคยเรียน</h2><p class="small muted">เช็กว่ายังเข้าใจอยู่ไหม ไม่บอกล่วงหน้าว่าเรื่องอะไร ลืมไม่เป็นไร เราจะได้รู้ว่าต้องทวนตรงไหน</p>`,
       md.sweep||lock?"":`<button class="btn" id="sweep-go">เริ่มย้อน</button>`) })():""}
+    ${ms.some(x=>x.key==="ws")?(()=>{ const w=wsFor(todayKey()), r=mine().filter(a=>a.type==="ws"&&dayKey(a.endedAt)===todayKey()).pop();
+      return mission(ms.findIndex(x=>x.key==="ws")+1,"ws",`ชุดเขียนบนกระดาษหรือ iPad · ราว ${w.mins||40} นาที`,
+      r?`<h2>${esc(w.name)}</h2><p class="small muted">บันทึกแล้ว ✓ ${Math.round((r.durationSec||0)/60)} นาที · อย่าลืมส่งไฟล์ที่เขียนให้พ่อ</p>`
+      :`<h2>${esc(w.name)}</h2><p class="small muted">ไฟล์ PDF อยู่กับพ่อ เขียนลงบนไฟล์ได้เลย หน้าแรกอ่านกับพ่อ ทำเสร็จแล้วบันทึกเวลาที่ใช้ แล้วส่งไฟล์ให้พ่อ</p>
+        <div class="row" style="gap:6px;align-items:center"><label class="small">ใช้เวลา <input id="ws-min" type="number" min="5" max="180" value="${w.mins||40}" style="width:4.5em"> นาที</label></div>
+        <p class="small" style="margin:4px 0">ทำเสร็จแล้ว รู้สึกว่า…</p>`,
+      r?"":`<div class="row" style="gap:6px"><button class="btn" data-ws="เข้าใจ">😊 เข้าใจ</button><button class="btn ghost" data-ws="ไม่แน่ใจ">🤔 ไม่แน่ใจ</button><button class="btn ghost" data-ws="ไม่รู้จะเริ่มยังไง">😵 บางข้อไม่รู้จะเริ่มยังไง</button></div>`) })():""}
     ${hwOptionalHtml(p,list,vt)}
   </section>
   ${p.goalToday?`<section class="card usebox" id="m-secret"><span class="eyebrow">🗝️ เส้นทางลับเปิดแล้ว · ภารกิจวันนี้ครบ ทางนี้ไม่บังคับ</span>
@@ -4688,7 +4704,7 @@ function readinessCard(list){ if(!list.length) return "";
 /* 6 Dec 2026 (father: the chart said 24 min, the day was 30): "carry" (ฝึกต่อ, 24 Nov), "lib" (re-reading a card in สมุดคาถา)
    and "comp" were in no group, so their minutes vanished from the chart. Every record type the app saves must now be either in a
    group here or in NOT_STUDY (games, approvals, bookkeeping); verify.js fails when a new type is in neither. */
-const DAY_GROUPS=[["lesson","บทเรียน/ด่าน","#2f6f8f",["set","probe","mixed","passage","checkpoint"]],["carry","ฝึกต่อ","#3f8f84",["carry"]],["review","ทบทวน","#7fb6d6",["review","recall","mini","loop"]],["sweep","ย้อนคาถาเก่า","#f0a04b",["sweep"]],["vocab","คำศัพท์","#8fc98a",["vocab"]],["other","อ่านการ์ด/อื่นๆ","#c9a6ff",["lib","comp","lab","mission","teach"]]];
+const DAY_GROUPS=[["lesson","บทเรียน/ด่าน","#2f6f8f",["set","probe","mixed","passage","checkpoint"]],["carry","ฝึกต่อ","#3f8f84",["carry"]],["review","ทบทวน","#7fb6d6",["review","recall","mini","loop"]],["sweep","ย้อนคาถาเก่า","#f0a04b",["sweep"]],["vocab","คำศัพท์","#8fc98a",["vocab"]],["ws","ชุดเขียน (กระดาษ/iPad)","#b5651d",["ws"]],["other","อ่านการ์ด/อื่นๆ","#c9a6ff",["lib","comp","lab","mission","teach"]]];
 const STUDY_TYPES=DAY_GROUPS.flatMap(g=>g[3]);
 const NOT_STUDY=["mood","daymode","skip","goal","goaldone","shop","wish","studio","adv","elem","chem","labquest","labverdict","card","paper","erase","clear","add"];
 /* one day's time, the same numbers everywhere on the parent page: active minutes (what the app counts), the first start and
@@ -6203,6 +6219,9 @@ function bindUnderstandHome(list,p){ const on=(id,f)=>{const e=document.getEleme
   on("cp-go",()=>{ view="cpintro"; render(); window.scrollTo({top:0}) });
   on("paper-go",async e=>{ const b=e.target; if(b.dataset.armed!=="1"){ b.dataset.armed="1"; b.textContent="ทำครบ 90 นาทีแล้ว กดอีกครั้งเพื่อบันทึก"; return } b.disabled=true; const c=p.need.paper, now=new Date().toISOString();
     await saveAttempt({type:"paper",setId:"paper-"+(c&&c.date||isoDay(todayKey())),subject:c&&c.subject||"",topic:"ข้อสอบจำลองบนกระดาษ"+(c&&c.subject?" "+c.subject:""),startedAt:now,endedAt:now,durationSec:0,correct:0,total:0,xp:60,items:[]}); renderHome() });
+  document.querySelectorAll("[data-ws]").forEach(b=>b.onclick=async()=>{ const w=wsFor(todayKey()); if(!w) return; document.querySelectorAll("[data-ws]").forEach(x=>x.disabled=true);
+    const mins=Math.max(5,Math.min(180,Math.round(+(document.getElementById("ws-min")||{}).value||w.mins||40))), end=new Date();
+    await saveAttempt({type:"ws",setId:w.id,subject:w.subject||"",topic:w.name,feel:b.dataset.ws,startedAt:new Date(+end-mins*60000).toISOString(),endedAt:end.toISOString(),durationSec:mins*60,actSec:mins*60,correct:0,total:0,xp:40,items:[]}); renderHome() });
   on("loop-go",e=>{ const b=e.currentTarget, ep=miscEps(list).find(x=>x.sub===b.dataset.sub&&!x.resolvedAt); if(ep) startLoop(ep,b.dataset.act) }) }
 function waveIntro(){ if(view!=="home"||document.getElementById("sheet")) return false; const seen=ls("fieldnote.waveSeen",[]);
   const w=waveOn(2)&&!seen.includes(2)?2:waveOn(1)&&!seen.includes(1)?1:0; if(!w) return false;

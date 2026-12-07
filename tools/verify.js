@@ -294,7 +294,8 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
 
   /* ---- 3. the understanding-first features (17 Nov 2026), on made-up test items that never reach content ---- */
   const T=async(name,f)=>{ try{ const m=await f(); if(m) warn(`${name}: ${m}`); else console.log(`ok  feature: ${name}`) }catch(e){ warn(`${name}: ${e.message.split("\n")[0]}`) } };
-  const reset=async extra=>{ await pg.evaluate(extra=>{ attempts=extra||[]; lsWrite(attempts); localStorage.removeItem("fieldnote.inprogress"); localStorage.removeItem("fieldnote.cp"); S=null; LP=null; view="home"; render() },extra||[]);
+  const reset=async extra=>{ await pg.evaluate(extra=>{ if(window.__focus0===undefined) window.__focus0=CAL.examFocus||null; CAL.examFocus=window.__keepFocus?window.__focus0:null;   /* exam focus (7 Dec) is off unless a test asks for it */
+    attempts=extra||[]; lsWrite(attempts); localStorage.removeItem("fieldnote.inprogress"); localStorage.removeItem("fieldnote.cp"); S=null; LP=null; view="home"; render() },extra||[]);
     await pg.waitForTimeout(800); await pg.evaluate(()=>{ if(document.getElementById("sheet")) closeSheet() }) };
   const noToday=()=>pg.evaluate(()=>{ CAL.checkpoints=(CAL.checkpoints||[]).filter(c=>c.date!==isoDay(todayKey())) });
   const FX=await pg.evaluate(()=>{
@@ -810,6 +811,26 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     await pg.evaluate(()=>{ CAL.checkpoints=[...(CAL.checkpoints||[]),{date:isoDay(todayKey()),kind:"full",subject:"x"}]; render() });
     const hid=!await pg.locator("#dm-hw").count(); await noToday(); await reset();
     if(!hid) return "the heavy-homework button must be hidden on a paper day" });
+
+  /* 7 Dec 2026 (father, after the paper mock): exam focus = lesson / exam-review + carried + the day's written worksheet; vocab, review, sweep optional */
+  await T("exam focus: lesson + carried + written worksheet, vocab/review/sweep optional, worksheet logs minutes (7 Dec)",async()=>{ await noToday();
+    await pg.evaluate(()=>{ window.__keepFocus=true; window.__focus0={from:isoDay(todayKey()),to:isoDay(todayKey()),days:{[isoDay(todayKey())]:{id:"ws-test",name:"ชุดเขียนทดสอบ",subject:"วิทย์",mins:30}}} });
+    await reset();
+    const ms=await pg.evaluate(()=>missionList(progressOf(mine())).map(x=>x.key));
+    if(ms.includes("vocab")||ms.includes("sweep")||ms.includes("review")) return "vocab / sweep / review must be optional in the exam focus: "+ms.join(",");
+    if(!ms.includes("ws")) return "the day's worksheet must be a mission: "+ms.join(",");
+    if(!await pg.locator("#m-ws [data-ws]").count()) return "no worksheet card with feeling buttons";
+    const lesson=await pg.evaluate(()=>{ const s=SETS.find(s=>s.kind==="lesson"); const now=new Date().toISOString(); return {type:"set",setId:s.id,topic:"x",startedAt:now,endedAt:now,durationSec:600,correct:3,total:3,items:[]} });
+    await reset([lesson]);
+    const pre=await pg.evaluate(()=>{ const p=progressOf(mine()); return {g:p.goalToday,ms:missionList(p).map(x=>x.key+":"+x.done)} });
+    if(pre.g&&pre.ms.some(x=>x==="ws:false")) return "the flame must wait for the worksheet: "+pre.ms.join(",");
+    await pg.fill("#ws-min","35"); await pg.click('#m-ws [data-ws="ไม่แน่ใจ"]'); await pg.waitForTimeout(150);
+    const r=await pg.evaluate(()=>mine().filter(a=>a.type==="ws").pop());
+    if(!r||r.durationSec!==2100||r.feel!=="ไม่แน่ใจ"||r.setId!=="ws-test") return "worksheet record wrong: "+JSON.stringify(r);
+    const post=await pg.evaluate(()=>{ const p=progressOf(mine()); return {ms:missionList(p).map(x=>x.key+":"+x.done),sum:daySummary(mine().filter(a=>dayKey(a.endedAt)===todayKey()))} });
+    if(post.ms.includes("ws:false")) return "worksheet not marked done: "+post.ms.join(",");
+    if(!(post.sum&&JSON.stringify(post.sum).length)) return "no day summary";
+    await pg.evaluate(()=>{ window.__keepFocus=false }); await reset() });
 
   await T("December: carried items are their own mission, lesson warm-up is its own, fixed midterm sweep, 📖 explanation (24 Nov)",async()=>{ await noToday(); await reset();
     const pick=await pg.evaluate(()=>{ const cur=new Set(CAL.currentSpells||[]);
