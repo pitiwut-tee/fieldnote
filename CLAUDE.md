@@ -176,6 +176,10 @@ One page he reads in ~2 minutes a day. Keep it short; history goes to the other 
   สถานะ (dropdown chip of enum "สถานะงานพ่อ" id 7ae0a22c-262d: ยังไม่ทำ / ทำแล้ว / ข้ามได้; he changes it, rows never move).
   Every chat / nightly run: delete rows whose day has passed, add rows for the next days from the plan, one line under the table
   for recurring habits. Keep it to what HE does; my work stays in ②.
+  Name things so he can find them without decoding (father, 7 Dec evening: "ไฟล์ในแชทคิว 1 วันที่ 7 ธ.ค." confused him, because
+  queue numbers shift): give the exact file name in quotes ("ชุดเขียน ว1 สำหรับน้อง.pdf") and name a chat by what happened in it
+  and its date ("แชทที่พ่อส่งรูปด่าน 1 วันจันทร์ 7 ธ.ค.", "แชทที่เปิดเมื่อคืน อ 8"), never "แชทคิว N". A new chat is always opened
+  with "ทำคิวที่ 1 ในหน้าแรกของพ่อ" (finished rows are deleted, so the next job is always row 1).
 - ② คิวงานที่พ่อสั่งผม: one table, the ORDER he should open chats in (คิว · งาน · model · เปิดจากคอม · เมื่อไร) and ONE
   standard opener ending "ทำคิวที่ 1 ในหน้าแรกของพ่อ"; he changes only the number. When a chat finishes its queue item:
   delete that row and renumber; new work found in a chat is added as a row where it belongs and said in the reply.
