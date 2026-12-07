@@ -773,3 +773,21 @@ never in the repo). All main headings were already covered. Gaps filled (own ite
   pressed or solvent-extracted); for the school midterm she writes the teacher's answer, the father explains the real science at
   home; the app keeps teaching the correct science and does NOT mention the teacher's key. Ginger aroma: both steam distillation
   and solvent extraction are acceptable. Queue 1 (mock results) may reuse these items in the 10 Dec repair check.
+
+## Checkpoint 1 (paper midterm mock) read 7 Dec 2026 (front-page queue 1; plan WAITING for the father)
+Father's photos + notes (her answers, confidence circles, last-page words). Our own items: a trend, never readiness (rule 6).
+Facts: MC 22/31 (L1 10/10, L2 10/14, L3 3/7); MC on topics taught ≥ 7 days 17/21 → criterion 4 cumulative ~42/60 = 70%.
+Written ≈ 11/47 (science ≈ 3/19, math ≈ 8.5/28): proofs (math W3/W4), separation plan (sci W2), solubility boss (sci W3) blank
+or wrong; she used 28/50 and 36/70 min and left items blank ("ไม่รู้จะเริ่มยังไง"). Math was done Sun 22:07 (fatigue confound).
+Her words: "ไม่เคยพิสูจน์แบบนี้ ที่ รร. สอนอีกแบบ ในแอปก็ไม่ได้มีแบบนี้"; science: "อ่านโจทย์ไม่เข้าใจ"; did not understand the
+phrase "ถือว่าปริมาตรรวมกันได้พอดี"; thought a sublimed solid "floats away, cannot be collected" (no cold-surface idea).
+Reading (G2's most important evidence so far): the app builds recognition that lasts (L1 + ≥ 7-day MC fine) but NOT production
+(writing a solution/proof/plan) nor choosing the rule when the stem does not name it. App practice is ~all MC; proofs only as
+"pick the reason for this line". Confident-but-wrong = look-alike rules: co-interior set equal, bent-angle added, SSA as SAS,
+"equal means → same", solubility "max" vs "actually present" (also on 17 Nov misconception list), median class "in the middle"
+(her own 29 Nov guess). Red subtopics: s4.2 solubility/crystals, s3.6 separation planning, s4.9/s4.6 amount = % × volume,
+m16.3 proof writing, m15.2 parallel angles with reasons, m22.5 median class, m16.2 SSA. Full table + 7–17 Dec plan draft in the
+status doc tab "ผลด่าน 1 + แผนเฉพาะกิจ" (tab id f8f4871a-7c3a). Proposed: paper "ชุดเขียน" (worked model → faded → own, 4 starting
+moves, exam-style rubric) ว1–ว3 / ค1–ค4, "ใช้กฎไหน" mixed boost sets in the exam-review days, vocab + sweep optional 8–17 Dec,
+a paper-mission card in the app, recheck 10 (sci) / 15 (math), second mocks 13 / 16 Dec. After the midterm: every lesson ends
+with one written item on paper; reviews always mix look-alike rules; L3 hints give the first move.
