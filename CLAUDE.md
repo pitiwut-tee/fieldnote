@@ -791,3 +791,18 @@ status doc tab "ผลด่าน 1 + แผนเฉพาะกิจ" (tab i
 moves, exam-style rubric) ว1–ว3 / ค1–ค4, "ใช้กฎไหน" mixed boost sets in the exam-review days, vocab + sweep optional 8–17 Dec,
 a paper-mission card in the app, recheck 10 (sci) / 15 (math), second mocks 13 / 16 Dec. After the midterm: every lesson ends
 with one written item on paper; reviews always mix look-alike rules; L3 hints give the first move.
+**Father answered 7 Dec 14:41 (plan GO):** (1) school math booklet photos are on his computer
+`D:\เตรียมม.ปลาย\เนื้อหาที่เรียนที่โรงเรียน\ม.2 เทอม 2\คณิต` (35 photos, 5 Nov, blank pages; proofs on photos 25–34). School proof
+format: "วาดรูปจากสิ่งที่โจทย์กำหนด · วิเคราะห์โจทย์ · กำหนดให้ · ต้องการพิสูจน์ว่า · พิสูจน์", each line starts เนื่องจาก / และ / ดังนั้น,
+statement in the middle, reason on the right; early exercises give the statements and she fills only reasons; angles written with a
+hat on the middle letter. The mock's "write the whole proof in a table, reasons in brackets" differed = her "รร. สอนอีกแบบ". Never
+write the school's name (it is printed on every page). (2) holidays 3–4 h; Sat–Sun only Mon-14 subjects, Thu-17 subjects 15–16 Dec.
+(3) he reads the model page with her and marks by the key. (4) she writes on the PDF on her iPad and he attaches the saved PDF in
+chat (read it like the mock photos). **Built 7 Dec:** worksheets ว1 (solubility "จุ vs มี") and ค2 (parallel angles, school proof
+format) as write-on PDFs, own items, blind-checked (fixes applied: ว1 10, ค2 9 incl. two figures redrawn to match their numbers);
+builder `tools/worksheets/` (lib.py + one file per sheet; PDFs to the father only, never committed). App: `calendar.json`
+`examFocus` {from 2026-12-08, to 2026-12-16, days{iso:{id,name,subject,mins}}}: required = lesson or exam-review set + carried +
+that day's worksheet (mission key `ws`, card with minutes + feeling, record type `ws`, chart group "ชุดเขียน"); vocab, review,
+sweep optional (`focusOn`, `wsFor`, `hwOptionalHtml` reused). verify.js resets `CAL.examFocus` to null in `reset()` unless a test sets
+`window.__keepFocus` (test "exam focus ..."). Each later chat that writes a sheet adds its day to `examFocus.days`. Plan, schedule
+and remaining sheets: status tab "ผลด่าน 1 + แผนเฉพาะกิจ"; front-page queue 1–4.
