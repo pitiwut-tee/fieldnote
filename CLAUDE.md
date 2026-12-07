@@ -171,7 +171,11 @@ math-parallel-1 (Z / C / F with 62°/118° figures, zigzag); remaining six are n
 
 ## Father's front page (tab "หน้าแรกของพ่อ", made 17 Nov 2026 because he could no longer track work across chats)
 One page he reads in ~2 minutes a day. Keep it short; history goes to the other tab, never here.
-- ① สัปดาห์นี้พ่อทำ: checklist of what HE must do this week (≤ 5 items, each with a date and the tab to use).
+- ① พ่อทำอะไร เมื่อไร (since 7 Dec, father: the old checklist moved ticked items to the top and read as one block of text):
+  ONE table in time order, columns เมื่อไร (day + moment, e.g. "อ 8 ธ.ค. ก่อนน้องเริ่ม") · พ่อทำ · ใช้อะไร (file / tab / chat) ·
+  สถานะ (dropdown chip of enum "สถานะงานพ่อ" id 7ae0a22c-262d: ยังไม่ทำ / ทำแล้ว / ข้ามได้; he changes it, rows never move).
+  Every chat / nightly run: delete rows whose day has passed, add rows for the next days from the plan, one line under the table
+  for recurring habits. Keep it to what HE does; my work stays in ②.
 - ② คิวงานที่พ่อสั่งผม: one table, the ORDER he should open chats in (คิว · งาน · model · เปิดจากคอม · เมื่อไร) and ONE
   standard opener ending "ทำคิวที่ 1 ในหน้าแรกของพ่อ"; he changes only the number. When a chat finishes its queue item:
   delete that row and renumber; new work found in a chat is added as a row where it belongs and said in the reply.
