@@ -814,3 +814,31 @@ that day's worksheet (mission key `ws`, card with minutes + feeling, record type
 sweep optional (`focusOn`, `wsFor`, `hwOptionalHtml` reused). verify.js resets `CAL.examFocus` to null in `reset()` unless a test sets
 `window.__keepFocus` (test "exam focus ..."). Each later chat that writes a sheet adds its day to `examFocus.days`. Plan, schedule
 and remaining sheets: status tab "ผลด่าน 1 + แผนเฉพาะกิจ"; front-page queue 1–4.
+
+## Schedule 8–17 Dec revised (father, 7 Dec 2026 night; APPROVED "ลุยได้เลย" 22:42)
+Father's time: with her all day Thu 10 (out 17:00–20:30), Sat 12, Sun 13 (Sun night: rest early); only evenings Fri 11 and
+Mon 14 – Wed 16 (he works 15–16 though she is off). Principle: parts that need a person (reading a sheet's model page together,
+marking written work the same day) go where he is home; timed measures (science recheck, both round-2 mocks) she does ALONE.
+Sat–Sun stay science + Mon-14 subjects (his rule). **The separate math recheck (15 Dec) is DROPPED**: the math round-2 mock vs the
+7 Dec mock is the G2 comparison. Proofs are spread: ค1 part 1 Thu 10 → ค4 Thu 10 → ค1 part 2 Fri 11 night → page 3 Tue 15 → mock.
+- Thu 10: 9:00 science recheck 30 min alone, he marks at once → ว2 · 11:00 ค1 part 1 · 13:30 ว3 · 14:30 ค4 + app · done ~15:30.
+- Fri 11 night: ค1 part 2 (whole proof) model page with him + page 2 (~60 min). Sat 12: repair from the recheck, ว1 part 2, mixed
+  written 3 timed (he marks at once), other Mon-14 subjects. Sun 13: science round-2 mock alone (morning) → review with him → rest early.
+- Mon 14 night (≤ 45–60 min): ค3 model page + look at ค1 part 2 page 2. Tue 15 alone: ค1 part 2 page 3, ค3 pages 2–3, app; after
+  lunch math round-2 mock 70 min alone; night with him: mark, repair, math done. Wed 16: other subjects + 8 light math items in the
+  app + the items he circled + a one-page math reminder sheet; night: rest early.
+- Queues (front page ②): 1 Tue 8 night = science recheck + ว2 + ว3 (needed Thu 9:00) · 2 **Wed 9 night** = ค1 part 1 + ค4 + ค1 part 2
+  (needed Thu morning / Fri night) · 3 Thu 10 after 20:30 or Fri 11 = read the recheck + Thu sheets → Sat repair list, ว1 part 2, mixed
+  written, science "ใช้กฎไหน" app set, science round-2 mock · 4 Sat 12–Sun 13 = ค3, math round-2 mock, math "ใช้กฎไหน" set, one-page
+  math reminder (needed Mon 14 evening / Tue 15).
+- App: Thu 10 has several sheets but `examFocus.days[iso]` holds one sheet; queue 2 must make the day's card cover all of that day's
+  sheets (e.g. one combined entry "ชุดเขียนวันพฤหัส: ว2 · ค1 ตอนที่ 1 · ว3 · ค4", or allow a list) and add Fri 11 and Tue 15. 14 and 17
+  stay rest days; 16 keeps the light math review (8).
+- File names (so the father finds them without decoding): `<ชื่อชุด> สำหรับน้อง.pdf` and `เฉลย <ชื่อชุด> สำหรับพ่อ.pdf`, e.g.
+  "ชุดเขียน ว2 สำหรับน้อง.pdf", "ด่านเช็กซ่อมวิทย์ สำหรับน้อง.pdf", "กลางภาคจำลองวิทย์ รอบ 2 สำหรับน้อง.pdf", "ใบเตือนคณิต สำหรับน้อง.pdf",
+  all in `D:\เตรียมม.ปลาย\ชุดเขียนก่อนสอบกลางภาค ธันวาคม`.
+- **Display rule (father, same night: he worries about missing things spread over many places):** the ONE day-by-day schedule
+  lives in front page ① (columns วัน · เวลา | น้องทำ | พ่อทำ | ไฟล์ | สถานะ; a bold day line with who is home; every row says the file
+  by its short name, the folder named once above the table). The plan tab "ผลด่าน 1 + แผนเฉพาะกิจ" keeps the reasons and results
+  but no second schedule; it only points to ①. Any chat that changes the plan edits ① (never a copy elsewhere); past days are
+  deleted, rows never move.
