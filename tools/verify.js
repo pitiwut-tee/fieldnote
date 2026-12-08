@@ -295,6 +295,7 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
   /* ---- 3. the understanding-first features (17 Nov 2026), on made-up test items that never reach content ---- */
   const T=async(name,f)=>{ try{ const m=await f(); if(m) warn(`${name}: ${m}`); else console.log(`ok  feature: ${name}`) }catch(e){ warn(`${name}: ${e.message.split("\n")[0]}`) } };
   const reset=async extra=>{ await pg.evaluate(extra=>{ if(window.__focus0===undefined) window.__focus0=CAL.examFocus||null; CAL.examFocus=window.__keepFocus?window.__focus0:null;   /* exam focus (7 Dec) is off unless a test asks for it */
+    if(window.__loopOff0===undefined) window.__loopOff0=CAL.loopOff||null; CAL.loopOff=window.__keepLoopOff?window.__loopOff0:null;   /* loop pause (9 Dec) is off unless a test asks for it */
     attempts=extra||[]; lsWrite(attempts); localStorage.removeItem("fieldnote.inprogress"); localStorage.removeItem("fieldnote.cp"); S=null; LP=null; view="home"; render() },extra||[]);
     await pg.waitForTimeout(800); await pg.evaluate(()=>{ if(document.getElementById("sheet")) closeSheet() }) };
   const noToday=()=>pg.evaluate(()=>{ CAL.checkpoints=(CAL.checkpoints||[]).filter(c=>c.date!==isoDay(todayKey())) });
@@ -320,6 +321,20 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     if(!(it("zz3")&&it("zz3").checkAfterWrong&&it("zz3").checkOk===true)) return "reason pick after a wrong answer not recorded";
     if(rec.items.some(x=>x.correct)) return "answered wrong but marked right";
     if(!rec.items.some(x=>x.explain)) return "wave 2 one-line reason not offered on any lesson question" });
+
+  await T("loop paused: no 'สอนใหม่อีกแบบ' card while CAL.loopOff covers today",async()=>{
+    const sub="m22.8", qs=await pg.evaluate(sub=>Object.values(QBANK).map(o=>o.q).filter(q=>q.check&&subOf(q.id)===sub&&!q.of).map(q=>q.id),sub);
+    if(qs.length<2) return "need 2 check questions in "+sub;
+    const day=n=>new Date(Date.now()+86400000-n*86400000).toISOString();
+    const miss=(n,qid)=>({type:"set",setId:"x",topic:"x",startedAt:day(n),endedAt:day(n),durationSec:60,correct:0,total:1,items:[{qid,level:2,correct:false,errorType:"concept",errorTypes:["concept"]}]});
+    await pg.evaluate(sub=>{ if(!RETEACH[sub]) RETEACH[sub]={title:"การ์ดทดสอบ",form:"contrast",text:["ย่อหน้าทดสอบ"]} },sub);
+    await pg.evaluate(()=>{ window.__keepLoopOff=true; window.__loopOff0={from:isoDay(todayKey()),to:isoDay(todayKey())} });
+    await reset([miss(3,qs[0]),miss(5,qs[1])]);
+    const off=await pg.evaluate(()=>!!loopTodo(attempts)), card=await pg.locator("#loop-go").count();
+    await pg.evaluate(()=>{ window.__keepLoopOff=false }); await reset([miss(3,qs[0]),miss(5,qs[1])]);
+    const on=await pg.evaluate(()=>!!loopTodo(attempts)); await reset();
+    if(off||card) return "loop card offered while paused";
+    if(!on) return "test setup: loop should be offered when not paused" });
 
   await T("repeated-error loop opens, reteaches, takes a guide and resolves",async()=>{
     const sub="m22.8", qs=await pg.evaluate(sub=>Object.values(QBANK).map(o=>o.q).filter(q=>q.check&&subOf(q.id)===sub&&!q.of).map(q=>q.id),sub);

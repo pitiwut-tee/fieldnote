@@ -100,3 +100,33 @@ def svg(w, h, body, note=True):
     n = text(w - 6, h - 6, 'รูปไม่ได้วาดตามสเกล', 11, 'end') if note else ''
     return (f'<div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
             f'style="font-family:Sarabun,sans-serif">{body}{n}</svg></div>')
+
+
+# ---------- added 9 Dec 2026: card-style blocks (one example through, question before the new word) ----------
+CSS2 = """
+.say { border-left: 4px solid #2b5cb8; padding: 1mm 0 1mm 4mm; margin: 2.5mm 0; }
+.ask { border-left: 4px solid #b8860b; background: #fff8e6; padding: 1mm 3mm 1mm 4mm; margin: 2.5mm 0; }
+.if { border-left: 4px solid #c0392b; background: #fff0f0; padding: 1mm 3mm 1mm 4mm; margin: 2.5mm 0; font-size: 12.5pt; }
+.new { background: #eef9ee; border-color: #2e8b57; }
+.calc { border-collapse: collapse; margin: 1.5mm 0 1.5mm 4mm; } .calc td { padding: 0.6mm 3mm; border-bottom: 1px dotted #999; }
+.calc td.s { color: #555; font-size: 11pt; width: 26mm; white-space: nowrap; }
+.min { font-size: 10.5pt; color: #555; float: right; }
+.fig.w svg { width: 150mm; } .fig.m svg { width: 105mm; }
+table.plan { border-collapse: collapse; width: 100%; margin: 2mm 0; font-size: 12.5pt; }
+table.plan td, table.plan th { border: 1.2px solid #000; padding: 1.2mm 2mm; vertical-align: top; }
+table.plan th { background: #f3f3f3; }
+.mc { margin: 1.5mm 0 1.5mm 6mm; } .mc span { display: inline-block; min-width: 40mm; margin-right: 4mm; }
+"""
+_doc0 = doc
+
+
+def doc(title, pages):  # noqa: F811  (same page format, plus the card-style blocks)
+    return _doc0(title, pages).replace('</style>', CSS2 + '</style>', 1)
+
+
+def svgw(w, h, body, cls='w', note=False):
+    return svg(w, h, body, note).replace('class="fig"', f'class="fig {cls}"', 1)
+
+
+def calc(rows):
+    return '<table class="calc">' + ''.join(f'<tr><td class="s">{a}</td><td>{b}</td></tr>' for a, b in rows) + '</table>'

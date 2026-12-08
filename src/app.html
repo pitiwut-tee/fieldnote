@@ -5828,7 +5828,11 @@ function miscState0(list){ const ev=[];
   return M }
 function miscEps(list){ return Object.values(miscState(list)).flatMap(m=>m.eps) }
 function miscStage(ep){ if(ep.resolvedAt) return "resolved"; if(!ep.reteachAt) return RETEACH[ep.sub]?"reteach":"needcard"; if(!ep.guideAt) return "guide"; return "check" }
-function loopTodo(list){ const t=todayKey(), eps=miscEps(list).filter(e=>!e.resolvedAt);
+/* "สอนใหม่อีกแบบ" paused (father, 7 Dec 2026: the 9 first-generation reteach cards confused her; off until after the midterm,
+   then the whole system is reviewed). While CAL.loopOff covers today no reteach / guide card is offered; loop checks of
+   cards already read still run. */
+function loopOffOn(){ const o=CAL.loopOff||{}, d=isoDay(todayKey()); return !!(o.from&&d>=o.from&&(!o.to||d<=o.to)) }
+function loopTodo(list){ if(loopOffOn()) return null; const t=todayKey(), eps=miscEps(list).filter(e=>!e.resolvedAt);
   const reToday=list.some(a=>a.type==="loop"&&a.act==="reteach"&&dayKey(a.endedAt)===t);
   const re=reToday?null:eps.filter(e=>miscStage(e)==="reteach").sort((a,b)=>a.openAt-b.openAt)[0]; if(re) return {act:"reteach",ep:re};
   const gu=eps.filter(e=>miscStage(e)==="guide"&&e.reteachDay<t).sort((a,b)=>a.reteachAt-b.reteachAt)[0]; if(gu) return {act:"guide",ep:gu};

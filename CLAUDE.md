@@ -842,3 +842,32 @@ Sat–Sun stay science + Mon-14 subjects (his rule). **The separate math recheck
   by its short name, the folder named once above the table). The plan tab "ผลด่าน 1 + แผนเฉพาะกิจ" keeps the reasons and results
   but no second schedule; it only points to ①. Any chat that changes the plan edits ① (never a copy elsewhere); past days are
   deleted, rows never move.
+
+## Father's talks 7–8 Dec 2026 and front-page queue 1 of 9 Dec (DONE 9 Dec 00:10–02:00)
+Decisions (also in the status tab "บันทึกการตัดสินใจของพ่อ"):
+- **7 Dec 21:42:** the repeated-error loop card "สอนใหม่อีกแบบ" (9 first-generation reteach cards; she found them confusing) is paused
+  until after the midterm; the whole system is reviewed in the end-of-December decision (queue "หลังกลางภาค"), which decides what stays.
+  **Built 9 Dec:** `calendar.json` `loopOff` {from 2026-12-09, to 2026-12-31}; app `loopOffOn()`, `loopTodo` returns null while it covers
+  today (no reteach / player's-guide card; loop checks of cards already read still run). verify.js `reset()` nulls `CAL.loopOff` unless a
+  test sets `window.__keepLoopOff`; test "loop paused ...". If the December review keeps the loop, delete or move `loopOff`.
+- **8 Dec (chat about the new plan):** she had heavy school homework and did not do ว1 on Tue 8; she said the sci-solution-6 (ppm) card
+  was unreadable, even asking to stop science in the app. Measured: science cards are ~2× the length of math cards; the ppm card held 3
+  topics in 12 screens and new words came before she knew the point. The ❓งง tap missed because her finger hit a coloured word (fix in
+  queue "ค1/ค5"). Father decided: ว1 moves to Wed 9 night (with him), ค2 to Thu 10, ค4 goes into the app ("ใช้กฎไหน" math set), new ค5
+  (write reasons for a construction, figure given, no compass); **until the midterm she learns science through the father + PDFs**; the
+  science cards are rewritten after the exam (one topic per card; cut topics, not explanation steps). The school's proofs in the
+  congruence chapter use numbered statements "1. … (reason)" (her notebook), so ค1 follows that layout. Exam timetable + topics: status tab
+  "ตารางสอบกลางภาค ธ.ค.".
+- **Worksheet style from 8 Dec (science and math sheets, the ppm script):** like the math box cards: ONE worked example carried through
+  the model pages (ว3 = the same 20 g of salt in a bottle, a jug and a tank; ว2 = sand + salt + camphor), a figure, the question first
+  and every new word only after the question and the example, ≤ 4 short lines a box, traps as 🧩/❌/✅/💡. Helpers in
+  `tools/worksheets/lib.py` (`CSS2`, `calc`, `svgw`); sheets `ppm_talk.py`, `recheck_sci.py`, `v2.py`, `v3.py`.
+Queue 1 output (all own items, blind-checked: checker matched every answer; fixes applied: ว2 trap box was wrong about camphor
+staying in the brine (it stays on the filter with the sand), steam-distillation row + boiling-gap examples, ว3 "ทั้งหมด = whole solution,
+not the water" + the mg/L ≈ ppm line, a hint in ว3 item 2 that pointed away from the answer, recheck item 8 option no longer copies ว2's
+caption, recheck 11 key accepts decanting and "nearly pure ethanol", the start-moves defined on the recheck): "บทพูด ppm สำหรับพ่อ.pdf"
+(Wed night, ~10 min, ask-first script on her two 8 Dec misses: 0.2% → 2,000 ppm, vinegar 5% 100 → 250 cm³ = 2%), "ด่านเช็กซ่อมวิทย์"
+(Thu 9:00, 30 min alone: MC 9 + written 2, same format as the 7 Dec mock; key tags red/yellow subtopic and which items count for
+criterion 4), "ชุดเขียน ว2" (plan a multi-step separation), "ชุดเขียน ว3" (amount of solute, %, ppm, dilution, mixing). Student and
+father PDFs are in his folder `D:\เตรียมม.ปลาย\ชุดเขียนก่อนสอบกลางภาค ธันวาคม` (written via the device bridge), never in the repo.
+The recheck results (Thu 10) are read in the queue "อ่านผล พฤ 10".
