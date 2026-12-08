@@ -661,6 +661,13 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     const bm=pg.locator("#sheet [data-bm]").nth(2); if(!await bm.count()) return "book view lines are not tappable";
     await bm.click(); if(!await pg.evaluate(()=>S.bookMarks.length===1&&!!document.querySelector("#sheet .bml.bmark"))) return "tapping a book line does not mark it";
     await bm.click(); if(await pg.evaluate(()=>S.bookMarks.length)) return "a second tap must unmark the line";
+    /* 9 Dec: a tap on a glossary (dotted) word inside a line marks that line too, and shows the meaning; never un-marks */
+    { const tl=pg.locator("#sheet [data-bm]:has(.term)").first();
+      if(await tl.count()){ await tl.locator(".term").first().click();
+        const st=await pg.evaluate(()=>({n:S.bookMarks.length,def:!!document.querySelector("#sheet .bmdef")}));
+        if(st.n!==1||!st.def) return "tapping a glossary word must mark its line and show the meaning: "+JSON.stringify(st);
+        await tl.locator(".term").first().click(); if(await pg.evaluate(()=>S.bookMarks.length)!==1) return "a second tap on the word must not un-mark the line";
+        await tl.click({position:{x:2,y:2}}); if(await pg.evaluate(()=>S.bookMarks.length)) return "tapping the line itself must still un-mark"; } }
     await bm.click(); await pg.evaluate(()=>closeSheet()); await pg.waitForTimeout(700);
     const qid=await pg.evaluate(()=>S.steps[S.i].q.id);
     { const k=await pg.evaluate(()=>S.steps[S.i].q.a); await pg.locator(".opt:not(.ckopt)").nth(k).click() } for(const b of ["#send-sure","#send-plain"]) if(await pg.locator(b).count()){ await pg.click(b); break } await pg.waitForTimeout(150);
@@ -839,12 +846,26 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     await reset([lesson]);
     const pre=await pg.evaluate(()=>{ const p=progressOf(mine()); return {g:p.goalToday,ms:missionList(p).map(x=>x.key+":"+x.done)} });
     if(pre.g&&pre.ms.some(x=>x==="ws:false")) return "the flame must wait for the worksheet: "+pre.ms.join(",");
-    await pg.fill("#ws-min","35"); await pg.click('#m-ws [data-ws="ไม่แน่ใจ"]'); await pg.waitForTimeout(150);
+    await pg.fill("#ws-min-0","35"); await pg.click('#m-ws [data-ws="ไม่แน่ใจ"]'); await pg.waitForTimeout(150);
     const r=await pg.evaluate(()=>mine().filter(a=>a.type==="ws").pop());
     if(!r||r.durationSec!==2100||r.feel!=="ไม่แน่ใจ"||r.setId!=="ws-test") return "worksheet record wrong: "+JSON.stringify(r);
     const post=await pg.evaluate(()=>{ const p=progressOf(mine()); return {ms:missionList(p).map(x=>x.key+":"+x.done),sum:daySummary(mine().filter(a=>dayKey(a.endedAt)===todayKey()))} });
     if(post.ms.includes("ws:false")) return "worksheet not marked done: "+post.ms.join(",");
     if(!(post.sum&&JSON.stringify(post.sum).length)) return "no day summary";
+    /* 9 Dec: a day with several sheets (Thu 10 Dec has five): the mission is done only when every sheet is saved or moved */
+    await pg.evaluate(()=>{ window.__focus0={from:isoDay(todayKey()),to:isoDay(todayKey()),days:{[isoDay(todayKey())]:[{id:"ws-a",name:"ชุด ก",subject:"วิทย์",mins:30},{id:"ws-b",name:"ชุด ข",subject:"คณิต",mins:45}]}} });
+    await reset([lesson]);
+    if(await pg.locator("#m-ws [data-wi]").count()<6) return "a two-sheet day must show buttons for both sheets";
+    await pg.fill("#ws-min-1","50"); await pg.click('#m-ws [data-ws="เข้าใจ"][data-wi="1"]'); await pg.waitForTimeout(150);
+    if(await pg.locator("#sheet").count()){ await pg.evaluate(()=>closeSheet()) } await pg.waitForTimeout(700);
+    const mid=await pg.evaluate(()=>{ const p=progressOf(mine()); return {ms:missionList(p).map(x=>x.key+":"+x.done),r:mine().filter(a=>a.type==="ws").pop()} });
+    const bail=async m=>{ await pg.evaluate(()=>{ window.__keepFocus=false }); await reset(); return m };
+    if(!mid.r||mid.r.setId!=="ws-b"||mid.r.durationSec!==3000) return bail("second sheet record wrong: "+JSON.stringify(mid.r));
+    if(!mid.ms.includes("ws:false")) return bail("one of two sheets must not finish the mission: "+mid.ms.join(","));
+    await pg.click('#m-ws [data-ws="เลื่อน"][data-wi="0"]'); await pg.waitForTimeout(300);
+    const fin=await pg.evaluate(()=>{ const p=progressOf(mine()); return {ms:missionList(p).map(x=>x.key+":"+x.done),r:mine().filter(a=>a.type==="ws"&&a.setId==="ws-a").pop(),n:mine().filter(a=>a.type==="ws").length,btn:document.querySelectorAll('#m-ws [data-wi="0"]').length} });
+    if(!fin.r||!fin.r.moved||fin.r.durationSec!==0) return bail("a moved sheet must save moved:true with 0 minutes: "+JSON.stringify(fin));
+    if(fin.ms.includes("ws:false")) return bail("both sheets saved (one moved) must finish the mission: "+fin.ms.join(","));
     await pg.evaluate(()=>{ window.__keepFocus=false }); await reset() });
 
   await T("December: carried items are their own mission, lesson warm-up is its own, fixed midterm sweep, 📖 explanation (24 Nov)",async()=>{ await noToday(); await reset();

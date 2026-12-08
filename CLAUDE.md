@@ -871,3 +871,29 @@ caption, recheck 11 key accepts decanting and "nearly pure ethanol", the start-m
 criterion 4), "ชุดเขียน ว2" (plan a multi-step separation), "ชุดเขียน ว3" (amount of solute, %, ppm, dilution, mixing). Student and
 father PDFs are in his folder `D:\เตรียมม.ปลาย\ชุดเขียนก่อนสอบกลางภาค ธันวาคม` (written via the device bridge), never in the repo.
 The recheck results (Thu 10) are read in the queue "อ่านผล พฤ 10".
+## Front-page queue 2 DONE 9 Dec 2026 (ค1 ตอนที่ 1–2, ค5, several sheets a day, ❓ on coloured words)
+- **School proof format, read from the father's filled school notebook** (`D:\เตรียมม.ปลาย\เนื้อหาที่เรียนที่โรงเรียน\ม.2 เทอม 2\คณิต\
+  หนังสือเรียนคณิต ใหม่.pdf`, 18 scanned pages; the school's name is printed on it, never write it): congruence chapter =
+  "วิธีทำ จากรูป กำหนดให้ 1. … 2. … / ต้องการพิสูจน์ว่า … / พิสูจน์ 1. statement (reason) …", the ≅ line on its own number
+  ("(มีความสัมพันธ์แบบ ด.ม.ด.)"), then "(มุมคู่ที่สมนัยกัน)" / "(ด้านคู่ที่สมนัยกัน)"; handwritten pages also use "ดังนั้น … ∴ …".
+  Conditions taught: ด.ม.ด. · ม.ด.ม. · ด.ด.ด. · ฉ.ด.ด. (no ม.ม.ด.). Word problems add "วาดรูปจากสิ่งที่โจทย์กำหนด · วิเคราะห์โจทย์".
+  Constructions (แบบฝึกหัดที่ 2): six basic constructions in a table "การสร้างพื้นฐาน | การให้เหตุผล", reasons "จากการสร้าง",
+  often two congruence rounds. Where the teacher crossed her work: common side written as two different sides (HI = FG), last line
+  repeating △ = △ instead of the asked side/angle, vertex letters not matched. (The parallel-lines proof sheets of 7 Dec use the
+  other school format "เนื่องจาก / และ / ดังนั้น"; both appear in her books.)
+- **Sheets** (builder `tools/worksheets/k1.py` = ค1 ตอนที่ 1 + 2, `k5.py` = ค5, shared `geo.py`: hat-angle names `ang()`, ticks,
+  angle marks, construction arcs; own items and figures, blind-checked: checker matched all 13 items before seeing the keys, 6
+  wording/key fixes applied). PDFs in the father's folder: "ชุดเขียน ค1 ตอนที่ 1 สำหรับน้อง.pdf" (7 pp: model + reasons table,
+  ข้อ 1–6 fill reasons / statements, SSA trap with two visibly different triangles, a friend's proof with the two notebook mistakes),
+  "ชุดเขียน ค1 ตอนที่ 2 สำหรับน้อง.pdf" (pp 1–2 model + 4 thinking steps, Fri 11 night pp 3–4 = ข้อ 1–2 faded, Tue 15 alone pp 5–6
+  = ข้อ 3–4 whole proofs, one with no figure), "ชุดเขียน ค5 สำหรับน้อง.pdf" (model perpendicular bisector in two rounds, copy an
+  angle, bisect an angle, perpendicular at a point incl. "มุมบนเส้นตรงรวมกัน 180°"), each with "เฉลย … สำหรับพ่อ.pdf".
+- **App:** `CAL.examFocus.days[iso]` may now be a list of sheets (`wsList`); one card shows each sheet with its own minutes,
+  feeling and "⏭️ วันนี้ไม่ได้ทำ" (record `moved:true`, 0 min); the mission is done when every sheet is saved or moved (`wsMet`).
+  Days set: 9 Dec ว1 · 10 Dec ด่านเช็กซ่อมวิทย์, ว2, ค1 ตอนที่ 1, ว3, ค2 · 11 Dec ค1 ตอนที่ 2 (pp 1–4) · 15 Dec ค1 ตอนที่ 2 (pp 5–6),
+  ค5 (8 Dec entry dropped: the father moved ว1/ค2). Queues 5–6 add their own sheets (Sat 12, Sun 13, Mon 14, Tue 15: ค3 + mock) to
+  the same list. ❓ งง: a tap on a dotted glossary word (`.term`) used to swallow the tap (book view had no handler at all); now it
+  marks the line (never un-marks; mark carries `w:1`) and, in the book view, shows the word's meaning under the line.
+- verify.js: exam-focus test covers a two-sheet day; book-view test covers a tap on a glossary word. Still failing on main as well
+  (test clock = 10 Dec, an exam-review day; front-page queue 10): sweep lock, heavy-homework, December carried, holiday second unit,
+  lessonDays Friday.
