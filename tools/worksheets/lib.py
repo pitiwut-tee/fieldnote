@@ -32,6 +32,12 @@ table.pf td.w { width: 16mm; border-bottom: none; font-weight: 700; } table.pf t
 .blank { display: inline-block; min-width: 22mm; border-bottom: 1.4px solid #000; height: 1.1em; vertical-align: bottom; }
 .blank.l { min-width: 55mm; }
 .space { border: 1.2px dashed #888; border-radius: 2mm; margin: 2mm 0; }
+/* 9 Dec 2026 (father): she writes slanted in an empty box, so every write-in area gets ruled lines (9 mm);
+   space(mm, draw=True) keeps a box blank for drawing a figure. Empty table cells get the same lines. */
+.space, table.plan td:empty, table.t td:empty { background-image: repeating-linear-gradient(to bottom, transparent 0,
+  transparent calc(9mm - 0.9px), #a8a8a8 calc(9mm - 0.9px), #a8a8a8 9mm); background-origin: content-box;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.space.draw { background-image: none; }
 .feel { font-size: 12pt; margin-top: 1.5mm; } .small { font-size: 11pt; color: #333; }
 .fig { margin: 1mm 0; } .fig svg { width: 80mm; height: auto; }
 .timebox { display: inline-block; border: 1.4px solid #000; width: 30mm; height: 9mm; vertical-align: middle; margin: 0 3mm; }
@@ -55,8 +61,9 @@ def doc(title, pages):
             f'<style>{fontcss()}{CSS}</style></head><body>{"".join(pages)}</body></html>')
 
 
-def space(mm):
-    return f'<div class="space" style="height:{mm}mm"></div>'
+def space(mm, draw=False):
+    """write-in area with ruled lines (9 mm apart); draw=True = blank box for drawing a figure"""
+    return f'<div class="space{" draw" if draw else ""}" style="height:{mm}mm"></div>'
 
 
 def to_pdf(files):

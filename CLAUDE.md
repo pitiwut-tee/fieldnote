@@ -897,3 +897,13 @@ The recheck results (Thu 10) are read in the queue "อ่านผล พฤ 10
 - verify.js: exam-focus test covers a two-sheet day; book-view test covers a tap on a glossary word. Still failing on main as well
   (test clock = 10 Dec, an exam-review day; front-page queue 10): sweep lock, heavy-homework, December carried, holiday second unit,
   lessonDays Friday.
+
+## Ruled write-in boxes on every worksheet (father, 9 Dec 2026 10:55; DONE same chat)
+She said that in a blank write-in box she writes slanted, so she wants ruled lines. `tools/worksheets/lib.py`: `.space` and every
+empty cell of `table.plan` / `table.t` now draw grey lines 9 mm apart (`print-color-adjust: exact`, so they print without
+`printBackground`); `space(mm, draw=True)` keeps a box blank for drawing a figure (used for "วาดรูปจากสิ่งที่โจทย์กำหนด" in ค1).
+**Rule for every later sheet, mock and paper checkpoint (ค3, mocks round 2, ใบเตือนคณิต, tools/paper.py): every place she writes
+her own answer has lines; only figure-drawing boxes stay blank.** Rebuilt and replaced in his folder 9 Dec: "ชุดเขียน ว1/ว2/ว3/ค2
+สำหรับน้อง.pdf" and "ด่านเช็กซ่อมวิทย์ สำหรับน้อง.pdf" (keys unchanged). ค1 ตอนที่ 1–2 and ค5 were already lined (proof lines),
+so unchanged. Build note: Playwright must use the global install (`NODE_PATH=$(npm root -g)`) if the local one has no browser.
+

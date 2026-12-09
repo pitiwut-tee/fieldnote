@@ -319,7 +319,7 @@ b3 = page(H2, f"""
 
 b3b = page(H2, f"""
 <div class="q"><b class="n">4.</b> {tri('ABC')} มี AB = AC และ D เป็นจุดบน BC ที่ทำให้ {ang('BAD')} = {ang('CAD')} จงพิสูจน์ว่า BD = CD</div>
-<table class="prf"><tr><td class="lab">วาดรูปจากสิ่งที่โจทย์กำหนด</td><td>{space(38)}</td></tr>
+<table class="prf"><tr><td class="lab">วาดรูปจากสิ่งที่โจทย์กำหนด</td><td>{space(38, draw=True)}</td></tr>
 <tr><td class="lab">กำหนดให้</td><td>{BL}</td></tr><tr><td class="lab">ต้องการพิสูจน์ว่า</td><td>{BL}</td></tr><tr><td class="lab">พิสูจน์</td><td></td></tr></table>
 {prf([None, None, None, None, None])}
 {FEEL}
