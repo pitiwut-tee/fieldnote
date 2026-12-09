@@ -105,8 +105,13 @@ def student(paper, S, perm):
             proof = ('<div style="margin-top:2mm">กำหนดให้ .................................................... ต้องพิสูจน์ ..........................................</div>'
                      '<table class="grid" style="margin-top:2mm"><tr><th style="width:12mm">ขั้น</th><th>ข้อความ</th><th style="width:62mm">เหตุผล</th></tr>' +
                      ''.join(f'<tr><td>{k}</td><td style="height:9.5mm"></td><td></td></tr>' for k in range(1, 7)) + '</table>')
+        if it.get('proof') == 'school':  # 10 Dec 2026: the school's notebook format (numbered lines, reason in brackets)
+            proof = ('<div style="margin-top:2mm">กำหนดให้ <span style="display:inline-block;width:150mm;border-bottom:1px dotted #000"></span></div>'
+                     '<div style="margin-top:2mm">ต้องการพิสูจน์ว่า <span style="display:inline-block;width:130mm;border-bottom:1px dotted #000"></span></div>'
+                     '<div style="margin-top:2mm"><b>พิสูจน์</b> <span style="font-size:10.5pt">(เขียนแบบในสมุด: 1. ข้อความ (เหตุผล) 2. … บรรทัดละข้อ)</span></div>')
         h = 160 - 11 * len(it['parts']) - (50 if it.get('figSvg') else 0) - (28 if '<table' in it['q'] else 0) - len(it['q']) // 25
-        if it.get('proof'): h = 22
+        if it.get('proof') is True: h = 22
+        if it.get('proof') == 'school': h = 98
         p.append(f'''<div class="page"><div class="hdr"><span>{S["title"]} · ตอนที่ 2{tag}</span><span class="code">{code}-{it["n"]}</span></div>
 <div class="q">{it["q"]}</div>{figure(it)}{parts}{note}{proof}
 <div class="space" style="height:{h}mm;margin-top:3mm"></div>
