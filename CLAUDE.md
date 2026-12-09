@@ -909,3 +909,15 @@ one line high, e.g. the ว1 "มี / จุ / เทียบ / ผลึก" 
 สำหรับน้อง.pdf" and "ด่านเช็กซ่อมวิทย์ สำหรับน้อง.pdf" (keys unchanged). ค1 ตอนที่ 1–2 and ค5 were already lined (proof lines),
 so unchanged. Build note: Playwright must use the global install (`NODE_PATH=$(npm root -g)`) if the local one has no browser.
 
+
+## Other-subject midterm review sheets (front-page queue 1, 9 Dec 2026; Thai literature + the local-studies subject)
+Outside the December science/math focus but the father asked for them (G1 = she walks into the whole midterm calm). Built from the
+school files in `D:\เตรียมม.ปลาย\เนื้อหาที่เรียนที่โรงเรียน\ม.2 เทอม 2\` (Thai poem textbook pages = 13 scanned pages; local-studies
+handouts = text PDFs). Rules learned:
+- **Never commit these builders or their content.** The local-studies subject is about the school's own district, so its name or facts
+  would point to her school (hard rule 1). Builders live in `/home/claude/work/q1/` (common.py reuses `tools/worksheets/lib.py`);
+  in the repo call it only "the local-studies subject". PDFs go to `D:\เตรียมม.ปลาย\ชุดทบทวนวิชาอื่น กลางภาค\` (keys in its `เฉลย` subfolder),
+  next to the 5 Dec review sets, named `<วิชา รหัส เรื่อง> สำหรับน้อง.pdf` / `เฉลย <…> สำหรับพ่อ.pdf`.
+- Literature: do not copy the poem (its date is uncertain and the textbook prose is copyrighted). Refer to stanzas by the number printed
+  in her book and their 4-word opening; she reads the sheet next to her book. Summaries and questions are our own; blind check as usual.
+- The second Thai work of the exam (a กาพย์ห่อโคลง) has no pages yet: its own queue row once the father sends them.
