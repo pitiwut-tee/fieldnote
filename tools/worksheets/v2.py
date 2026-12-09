@@ -67,8 +67,8 @@ p3 = page(H, f"""
 <div class="q"><b class="n">1.</b> ในขวดมีน้ำมันพืชลอยเป็นชั้นอยู่บนน้ำเกลือ ต้องการแยกให้ได้ น้ำมันพืช และเกลือแกง</div>
 {FUN}
 <table class="plan"><tr><th style="width:8%">ขั้น</th><th style="width:30%">ทำอะไร (วิธี)</th><th style="width:28%">ได้อะไรออกมา</th><th>ใช้สมบัติอะไร</th></tr>
-<tr><td>1</td><td>เทลงกรวยแยก ตั้งทิ้งไว้ เปิดก๊อกปล่อย<span class="blank"></span>ออกก่อน</td><td style="height:22mm"></td><td>น้ำมันกับน้ำเกลือ<span class="blank"></span> และน้ำมัน<span class="blank"></span>กว่าน้ำ จึงอยู่ชั้นบน</td></tr>
-<tr><td>2</td><td style="height:22mm"></td><td>เกลือแกง</td><td></td></tr></table>
+<tr><td>1</td><td>เทลงกรวยแยก ตั้งทิ้งไว้ เปิดก๊อกปล่อย<span class="blank"></span>ออกก่อน</td><td class="wr" style="height:22mm"></td><td>น้ำมันกับน้ำเกลือ<span class="blank"></span> และน้ำมัน<span class="blank"></span>กว่าน้ำ จึงอยู่ชั้นบน</td></tr>
+<tr><td>2</td><td class="wr" style="height:22mm"></td><td>เกลือแกง</td><td></td></tr></table>
 {FEEL}
 <div class="q" style="margin-top:5mm"><b class="n">2.</b> ถ้าขั้น 2 อยากได้ <b>น้ำบริสุทธิ์</b> กลับมาด้วย ไม่ใช่แค่เกลือ ต้องเปลี่ยนวิธีในขั้น 2 เป็นวิธีใด เพราะอะไร</div>
 <div class="step">วิธี <span class="blank l"></span> &nbsp; เพราะ <span class="blank l"></span></div>

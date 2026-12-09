@@ -903,7 +903,9 @@ She said that in a blank write-in box she writes slanted, so she wants ruled lin
 empty cell of `table.plan` / `table.t` now draw grey lines 9 mm apart (`print-color-adjust: exact`, so they print without
 `printBackground`); `space(mm, draw=True)` keeps a box blank for drawing a figure (used for "วาดรูปจากสิ่งที่โจทย์กำหนด" in ค1).
 **Rule for every later sheet, mock and paper checkpoint (ค3, mocks round 2, ใบเตือนคณิต, tools/paper.py): every place she writes
-her own answer has lines; only figure-drawing boxes stay blank.** Rebuilt and replaced in his folder 9 Dec: "ชุดเขียน ว1/ว2/ว3/ค2
+her own answer has lines; only figure-drawing boxes stay blank.** **Exception (father, 9 Dec 11:28): small table cells (one short answer, about
+one line high, e.g. the ว1 "มี / จุ / เทียบ / ผลึก" table) get NO lines; only big write-in cells (2+ lines) get lines, via `<td class="wr">`
+(v2 plan table). Already-sent PDFs stay as they are.** Rebuilt and replaced in his folder 9 Dec: "ชุดเขียน ว1/ว2/ว3/ค2
 สำหรับน้อง.pdf" and "ด่านเช็กซ่อมวิทย์ สำหรับน้อง.pdf" (keys unchanged). ค1 ตอนที่ 1–2 and ค5 were already lined (proof lines),
 so unchanged. Build note: Playwright must use the global install (`NODE_PATH=$(npm root -g)`) if the local one has no browser.
 

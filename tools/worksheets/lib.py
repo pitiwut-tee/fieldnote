@@ -33,8 +33,9 @@ table.pf td.w { width: 16mm; border-bottom: none; font-weight: 700; } table.pf t
 .blank.l { min-width: 55mm; }
 .space { border: 1.2px dashed #888; border-radius: 2mm; margin: 2mm 0; }
 /* 9 Dec 2026 (father): she writes slanted in an empty box, so every write-in area gets ruled lines (9 mm);
-   space(mm, draw=True) keeps a box blank for drawing a figure. Empty table cells get the same lines. */
-.space, table.plan td:empty, table.t td:empty { background-image: repeating-linear-gradient(to bottom, transparent 0,
+   space(mm, draw=True) keeps a box blank for drawing a figure. Table cells: lines only on big write-in cells
+   (class "wr", 2+ lines of writing); small one-answer cells stay plain (father, 9 Dec 11:28). */
+.space, td.wr { background-image: repeating-linear-gradient(to bottom, transparent 0,
   transparent calc(9mm - 0.9px), #a8a8a8 calc(9mm - 0.9px), #a8a8a8 9mm); background-origin: content-box;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .space.draw { background-image: none; }
