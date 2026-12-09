@@ -1085,7 +1085,11 @@ function startExamReview(x,n){ const list=mine(), ss=new Set(x.spells||[]), seen
   const ranked=pool.sort((a,b)=>score(b)-score(a));
   /* 6 Dec 2026 (father): items marked boost:true fill gaps found in the teacher's midterm summary. Unseen ones come first, up to
      ~45% of a subject's slots a day, so they are all served across the review days without pushing out her repeated mistakes. */
-  const part=(re,k)=>{ const all=ranked.filter(q=>re.test(q.spell)), b=all.filter(q=>q.boost&&!seen[q.id]).slice(0,Math.ceil(k*0.45)); return [...b,...all.filter(q=>!b.includes(q))].slice(0,k) };
+  /* 10 Dec 2026 (plan after checkpoint 1): items marked mix:true are "which rule" items (look-alike rules side by side, the stem
+     never names the rule). Unseen ones come first, up to ~45% of a subject's slots; unseen boost items fill up to ~75% together;
+     the rest stays her repeated mistakes. */
+  const part=(re,k)=>{ const all=ranked.filter(q=>re.test(q.spell)), m=all.filter(q=>q.mix&&!seen[q.id]).slice(0,Math.ceil(k*0.45)),
+    b=all.filter(q=>q.boost&&!q.mix&&!seen[q.id]).slice(0,Math.max(0,Math.ceil(k*0.75)-m.length)), first=[...m,...b]; return [...first,...all.filter(q=>!first.includes(q))].slice(0,k) };
   const qs=cfg?[...part(/^s/,cfg.sci||0),...part(/^m/,cfg.math||0)]:ranked.slice(0,n||10); if(!qs.length) return startReview(8,"ทบทวนก่อน"+x.name);
   for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
   const t="ทบทวนก่อน"+x.name, steps=[...qs.map(q=>({kind:"q",phase:t,q:shuffleQ(comeback(q,list))})),{kind:"finish",phase:"เสร็จ"}];

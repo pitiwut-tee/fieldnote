@@ -4,7 +4,7 @@
   python3 tools/paper.py content/paper/cp1.json OUTDIR [--pdf]
 
 Writes OUTDIR/<set id>.html (the student's paper: cover, Part A multiple choice, answer grid, Part B one item per page,
-reflection page) and OUTDIR/<paper id>-key.html (teacher key: printed letter, level, subtopic, days since taught, why each
+reflection page; optional per-set 'extra' cover bullets, optional paper 'keynote' for the key's first line) and OUTDIR/<paper id>-key.html (teacher key: printed letter, level, subtopic, days since taught, why each
 wrong option is tempting, written answers and marking guide). With --pdf also prints both to A4 PDF with Playwright
 (node module `playwright`; fonts: Sarabun from the npm package @fontsource/sarabun if found next to OUTDIR or in
 /home/claude/work/paper, else the system Thai font). PDFs are never committed (repo rule): send them to the father.
@@ -80,7 +80,7 @@ def student(paper, S, perm):
 <li>เขียนวิธีคิดข้างโจทย์ปรนัยได้เลย (ช่วยให้รู้ว่าคิดถูกตรงไหน)</li>
 <li>ถ้าจะเปลี่ยนคำตอบ ขีดฆ่าเส้นเดียว ไม่ต้องลบ</li>
 <li>ข้อท้ายๆ ของแต่ละเรื่องยากกว่าข้อสอบโรงเรียน ข้อที่เขียนว่า <b>บอส</b> ยากที่สุด ทำไม่ได้ไม่เป็นไร ด่านนี้ใช้หาว่าเรื่องไหนพร้อมแล้ว เรื่องไหนต้องซ่อมก่อนสอบจริง</li>
-<li>ใช้เครื่องคิดเลขไม่ได้ (เหมือนสอบจริง)</li>
+<li>ใช้เครื่องคิดเลขไม่ได้ (เหมือนสอบจริง)</li>{''.join(f'<li>{x}</li>' for x in S.get('extra', []))}
 </ul></div>''')
     # part A
     body = [f'<div class="hdr"><span>{S["title"]}</span><span>ตอนที่ 1 ปรนัย</span></div>']
@@ -123,8 +123,8 @@ def student(paper, S, perm):
 def key(paper, perm):
     day = dt.date.fromisoformat(paper['date'])
     out = [f'<h1>เฉลยและคู่มือตรวจ · {paper["id"]} ({paper["date"]})</h1>',
-           '<p class="meta">สำหรับพ่อ ไม่ให้น้องเห็นก่อนทำ · ระดับไม่ได้พิมพ์บนกระดาษของน้อง · ข้อของเราเอง บอกแนวโน้ม ไม่ใช่ความพร้อมสอบจริง · '
-           'ส่งผลกลับในแชท: พิมพ์บรรทัดเดียวต่อวิชา เช่น <b>ว 1ก 2ข? 3ค! 4- …</b> (? = ไม่แน่ใจ, ! = เดา, - = ไม่ได้ทำ) + เวลาที่ทำตอนที่ 1 เสร็จ และถ่ายรูปทุกหน้าตอนที่ 2 กับหน้าปรนัยที่มีวิธีคิด หน้าละ 1 รูป ตั้งตรง</p>']
+           '<p class="meta">' + paper.get('keynote', 'สำหรับพ่อ ไม่ให้น้องเห็นก่อนทำ · ระดับไม่ได้พิมพ์บนกระดาษของน้อง · ข้อของเราเอง บอกแนวโน้ม ไม่ใช่ความพร้อมสอบจริง · '
+           'ส่งผลกลับในแชท: พิมพ์บรรทัดเดียวต่อวิชา เช่น <b>ว 1ก 2ข? 3ค! 4- …</b> (? = ไม่แน่ใจ, ! = เดา, - = ไม่ได้ทำ) + เวลาที่ทำตอนที่ 1 เสร็จ และถ่ายรูปทุกหน้าตอนที่ 2 กับหน้าปรนัยที่มีวิธีคิด หน้าละ 1 รูป ตั้งตรง') + '</p>']
     for S in paper['sets']:
         mcs = [i for i in S['items'] if not i.get('written')]
         line = ' '.join(f'{it["n"]}{L[perm[(S["id"], it["n"])].index(0)]}' for it in mcs)

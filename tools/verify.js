@@ -1200,10 +1200,12 @@ for(const d of Object.keys(cal.holidays||{})) if(!/^\d{4}-\d\d-\d\d$/.test(d)) w
     const n=await pg.evaluate(()=>{ const x=CAL.schoolExams[0], keep=examAt; examAt=()=>({x,phase:"prep",day:{kind:"prep",sci:7,math:3}});
       try{ startExamReview(x,10); const qs=S.steps.filter(s=>s.kind==="q").map(s=>s.q.spell); return {s:qs.filter(k=>/^s/.test(k)).length,m:qs.filter(k=>/^m/.test(k)).length} }finally{ examAt=keep; view="home"; S=null; render() } });
     if(n.s!==7||n.m!==3) return "review set should be science 7 + math 3, got "+JSON.stringify(n);
-    /* 6 Dec 2026: unseen boost items (gaps from the teacher's summary) take the first ~45% of the science slots */
+    /* 6 Dec 2026: unseen boost items (gaps from the teacher's summary) come first; 10 Dec: unseen "which rule" (mix) items before them:
+       a 7-slot science day = 4 mix + 2 boost + 1 of her repeated mistakes */
     const b=await pg.evaluate(()=>{ const x=CAL.schoolExams[0], keep=examAt; examAt=()=>({x,phase:"prep",day:{kind:"prep",sci:7,math:3}});
-      try{ const pool=Object.values(QBANK).map(o=>o.q).filter(q=>q.boost&&/^s/.test(q.spell)&&!q.of&&q.level>=2&&q.opts).length; startExamReview(x,10); return {pool,got:S.steps.filter(s=>s.kind==="q"&&s.q.boost).length} }finally{ examAt=keep; view="home"; S=null; render() } });
-    if(b.pool<4||b.got<4) return "a science review day should serve 4 unseen boost items first, got "+JSON.stringify(b) });
+      try{ const ok=q=>/^s/.test(q.spell)&&!q.of&&q.level>=2&&q.opts, all=Object.values(QBANK).map(o=>o.q).filter(ok); startExamReview(x,10); const st=S.steps.filter(s=>s.kind==="q"&&/^s/.test(s.q.spell));
+        return {mixPool:all.filter(q=>q.mix).length,boostPool:all.filter(q=>q.boost&&!q.mix).length,mix:st.filter(s=>s.q.mix).length,boost:st.filter(s=>s.q.boost&&!s.q.mix).length} }finally{ examAt=keep; view="home"; S=null; render() } });
+    if(b.mixPool<4||b.boostPool<2||b.mix!==4||b.boost!==2) return "a 7-slot science review day should serve 4 unseen mix + 2 unseen boost items, got "+JSON.stringify(b) });
   await T("tap guard after a box closes, and an early 'ยังคิดไม่ออก' asks once more (24 Nov)",async()=>{ await noToday(); await reset();
     await pg.evaluate(()=>{ window.__noTapGuard=false; window.__hit=0; $v.insertAdjacentHTML("beforeend",'<button id="tg-b" style="position:fixed;top:300px;left:20px;z-index:1">x</button>'); document.getElementById("tg-b").onclick=()=>{ window.__hit++ };
       sheet({title:"ทดสอบ",html:"<p>x</p>",actions:[{label:"ปิด",fn:closeSheet}]}) });

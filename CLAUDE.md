@@ -933,3 +933,23 @@ flashcards, missed words (localStorage `zhpractice.v1`). Time phrases are genera
 word first; 早上 or 上午 both accepted at 8, 晚上 or 下午 at 18). Content is our own (word list + own sentences); never write the
 school's name or the course code into it (the notebook scans carry the school's name). Blind check 9 Dec: all fill-in answers matched;
 fixes applied (C15 standard order 我给妈妈写圣诞卡, 七点五分 / 差十五分 accepted, 6–7 早上 only, 花环 meaning, lowercase pinyin).
+
+## Front-page queue 1 DONE 10 Dec 2026 (science written-ahead set for 12–13 Dec)
+All own items, blind-checked (a separate agent solved all 15 + 3 mock items, 16 app items, 4 + 3 sheet items before seeing keys:
+matched every answer; 2 wording fixes applied: mixed item 2 now says no other solvent is available (steam distillation is the one
+answer), mock 13 asks "สมเหตุสมผลที่สุด"). PDFs (student + "เฉลย … สำหรับพ่อ.pdf") in `D:\เตรียมม.ปลาย\ชุดเขียนก่อนสอบกลางภาค ธันวาคม`.
+- **"กลางภาคจำลองวิทย์ รอบ 2"** (Sun 13 morning, 50 min alone) = `content/paper/cp2s.json` via tools/paper.py: items 1–13 and W1–W3
+  mirror checkpoint 1 science item by item (same subtopic + level, new situation/numbers), so 7 Dec vs 13 Dec compares directly;
+  + 14 (ppm → %, s4.5) and 15 (endothermic dissolving, s4.7), both taught 8 Dec. W1 = v/v dilution (volume rule written as a plain
+  sentence, not "ปริมาตรรวมกันได้พอดี"), W2 = oil + brine + sand → 4 products, W3 boss = evaporate then cool, and "how much water to
+  evaporate for 30 g of crystals". paper.py gained optional set `extra` (cover bullets: start moves, check habits) and paper `keynote`.
+- **"ชุดเขียน ว1 ตอนที่ 2"** (Sat 12 morning with the father; `tools/worksheets/v1b.py`, figure helper `curve.py`): one bottle of S
+  carried through: saturated or not → cooling → crystals start on the curve → water evaporates (จุ falls, มี stays); fill-in with a
+  table, own items read the curve.
+- **"ข้อเขียนวิทย์ผสม"** (Sat 12 afternoon, 30 min timed; `mix_sci.py`): curve + จุ/มี, choose a separation (steam distillation +
+  separating funnel), mixing two unequal volumes (why averaging % is wrong). The sheet never names the rule.
+- **App "ใช้กฎไหน" (mix):** set `058-mix-sci` (16 items rx1–rx16, kind sweep, `mix:true`, look-alike rules side by side). App
+  `startExamReview`: unseen `mix` items first up to ~45% of a subject's slots, unseen `boost` items fill up to ~75% together, the rest
+  her repeated mistakes (7-slot science day = 4 mix + 2 boost + 1). verify test updated. **Math "ใช้กฎไหน" (queue 2) only needs
+  `mix:true` on its items.** `examFocus.days` now has 12 Dec (ว1 ตอนที่ 2, ข้อเขียนวิทย์ผสม) and 13 Dec (กลางภาคจำลองวิทย์ รอบ 2).
+- The queue that reads Thu 10 results may change these sheets; Sat's repair list is still that queue's job.
