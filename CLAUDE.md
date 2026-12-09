@@ -921,3 +921,15 @@ handouts = text PDFs). Rules learned:
 - Literature: do not copy the poem (its date is uncertain and the textbook prose is copyrighted). Refer to stanzas by the number printed
   in her book and their 4-word opening; she reads the sheet next to her book. Summaries and questions are our own; blind check as usual.
 - The second Thai work of the exam (a กาพย์ห่อโคลง) has no pages yet: its own queue row once the father sends them.
+
+## Chinese practice page (father, 9 Dec 2026 night; DONE same chat)
+The student asked for Chinese practice "like the English vocabulary in the app". Built as a SEPARATE page `chinese.html` (repo root,
+served by GitHub Pages next to the app; `src/app.html` untouched, not in build.py/verify.js, no parent-page records, no flame).
+Scope: the school's Chinese midterm Unit 10–11 (HSK 1 lessons 10 我能坐这儿吗 / 11 现在几点), the time worksheet words (刻 半 差,
+凌晨…晚上) and the Christmas word set. **No pinyin in questions** (student: the school exam gives none); pinyin shows after each
+answer and on flashcards; a home toggle can turn it on. Modes: mixed round (~16: meaning, Thai→characters, fill-in, tile sentences,
+time say/read/build, one listening item if the iPad has a Chinese voice, else one tone item), time only, write on paper + self-check,
+flashcards, missed words (localStorage `zhpractice.v1`). Time phrases are generated (`timeForms`: 两点, 零X分, 刻/半/差, period
+word first; 早上 or 上午 both accepted at 8, 晚上 or 下午 at 18). Content is our own (word list + own sentences); never write the
+school's name or the course code into it (the notebook scans carry the school's name). Blind check 9 Dec: all fill-in answers matched;
+fixes applied (C15 standard order 我给妈妈写圣诞卡, 七点五分 / 差十五分 accepted, 6–7 早上 only, 花环 meaning, lowercase pinyin).
