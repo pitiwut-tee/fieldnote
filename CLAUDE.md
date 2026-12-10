@@ -1027,3 +1027,14 @@ night with ค1 ตอนที่ 2 (his call: enough time).
   (same subfolders, "<n> เฉลย …"), so sharing her folder never shares keys. Copied from "ชุดทบทวนวิชาอื่น กลางภาค" (old folder left as is;
   he may delete it). The teacher's science summary sits in "สอบ 14 วิทยาศาสตร์". Front-page queue 2 (Fri 11 night): put the school
   books he brings home into the same subject folders (subfolder "หนังสือเรียน"); new other-subject sets go there too.
+
+## Google Drive folder for the student (father, 10 Dec 2026 night; DONE same chat)
+His PC folders cannot be shared with her, so her files also live in his Google Drive (connector "Google Drive", acts as his
+account). Root "สมุดคาถา กลางภาค ธันวาคม" (id 1AILYxtScPOYhvqI7cUFzWiQRTRHyWwL4), inside the parent folder he chose
+(1FBkka6PHyAsrcPAY7UjODltUn97Lv0Oy): "1 ชุดเขียนรายวัน" (13qqslPF17KolZSL5zA5cY0N1Iu4RCMRH; day folders like the PC, file names
+without "สำหรับน้อง"), "2 ฝึกวิชาอื่น" (170FqfEnIb6yq_yHAjZzd0GnwIDzneHoO; one subfolder per exam subject, same names as the PC),
+"3 ส่งงาน" (1CLTYuM6VIdl8HiFlvE-eaF2KpAkPCECV; she saves written work here, name starts with the date, e.g. "11 ว3.pdf").
+Rules: **keys never go to Drive** (they stay on the PC folders); he shares only the root with her; checking her work is NOT
+automatic: when he orders a checking queue row, read the files from "3 ส่งงาน" (no need for him to attach). Every new sheet for
+her goes to BOTH the PC day/subject folder and the Drive folder. The connector can only edit files it created; never touch his
+other Drive folders. Upload: `create_file` with `base64Content "sha256:<hex>:<abs path>"`, `disableConversionToGoogleType:true`.
