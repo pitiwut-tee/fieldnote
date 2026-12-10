@@ -975,3 +975,33 @@ header; ค3 item 1 data changed so the "average the midpoints" mistake gives 20
   connected copies them into `D:\เตรียมม.ปลาย\ชุดเขียนก่อนสอบกลางภาค ธันวาคม` if the father has not.
 - verify.js: the exam-focus test now also fails when the page clock is 11 Dec (passed at 10 Dec clock with the same content): date
   dependence like the other five, for front-page queue "แก้ชุดทดสอบแอป".
+
+## Front-page queue 1 DONE 10 Dec 2026 night (read Thu 10 sheets → Sat repair, proof start card)
+Father's notes with the files: recheck 3 and 10 wrong because she ignored the 50 g of water (fixed with him after re-reading);
+6, 7 (ppm) re-explained, then right; 11 not understood how to write, taught through ว2 the same day; ค1 ตอนที่ 1 and ค2: she
+understands the idea but cannot START writing a proof; most written lines came after he guided the start; ว3 moved to Fri 11
+night with ค1 ตอนที่ 2 (his call: enough time).
+- **Recheck (10:03–10:26, alone):** MC 6/9 (wrong 3 = 18, forgot to scale to 100 g, circled "มั่นใจ"; 6 = 50,000 ppm; 7 = 24 ppm,
+  multiplied instead of divided); 6–9 all circled "ไม่แน่ใจ" (8, 9 right). W10: E 60 − 30 = 30 (no water scaling) and "F dissolves
+  all" (it gives 3 g: second-substance check missing too); (ข) 100 g. W11: wrote given/asked, filter then fractional distillation,
+  no products/properties columns.
+- **Key reading (G2):** ว1 the night before was all right WITH the template (fill-ins said "น้ำ 50 g จุได้ครึ่ง"); her own item 3(ข)
+  even scaled 40 g. Next morning alone she skipped the scaling twice. So the step lives in the template, not yet in her habit;
+  the repair is an opening question ("น้ำกี่กรัม?") rehearsed cold, not more explanation.
+- ว2: fine (separating funnel, evaporate, distillation, chromatography, 4-step plan) except item 2: "ตกผลึก" to get pure water back
+  (answer: distil). ค1 ตอนที่ 1: right conditions and corresponding letters (△CAD ≅ △BAE matched); 5(ก) reason was "AC ≠ DF" from
+  the picture, not "angle not between = ด.ด.ม.". ค2: 1, 2 right; 3 x = 35, A = 65 but B = 105 (115; no sum check); 4 y = 62 right but
+  the Z step missing; 5 content right but written "เนื่องจาก <the thing to prove>"; her note: "ไม่งง แต่ไม่รู้จะเขียนพิสูจน์ยังไง".
+- **Built (tools/worksheets/fix10.py; own items, blind-checked: checker matched all answers; fixes: D2 figure ticks on the halves
+  of AB/AC read as midpoints → removed, key accepts decanting and simple distillation):** "ซ่อมวิทย์ เสาร์ 12" (Sat morning ~20 min
+  alone then checked: 2-substance crystals in 25 g water, solubility from leftover in 40 g, 2 × %→ppm, mg/L → ppm, recheck 11
+  redone in the method/product/property table) and "บัตรเริ่มพิสูจน์" (p1 a fixed opening: copy givens as lines → copy to-prove →
+  write the LAST line first → the ≅ line → hunt the missing pair with 4 questions; ค2 opener "เนื่องจาก <parallel lines> มี … เป็น
+  เส้นตัด"; pp2–4 four start-only drills, RHS / ASA / alternate / draw-it-yourself SAS, deliberately unlike ค1 ตอนที่ 2 items 3–4 so
+  Tue 15 still measures starting alone). Use: Fri 11 read p1 before ค1 ตอนที่ 2 pp 3–4 (father points to the card instead of
+  giving the first line); Mon 14 night drills ~10–15 min; Tue 15 card beside her.
+- App: `examFocus.days` 10 Dec drops ws-v3; 11 Dec = [ws-v3, ws-k1b-p2]; 12 Dec starts with ws-fix-sci12. verify: the same 5
+  date-dependent failures as before (queue 5), nothing new.
+- **Rule learned:** a filled-in template proves the step can be done, not that she starts it alone. For any skill the father
+  reports as "she understands but cannot start", give a fixed opening routine she can do without understanding the whole
+  problem, and measure it on items that differ from the next solo measure.
