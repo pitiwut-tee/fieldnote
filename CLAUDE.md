@@ -1011,3 +1011,13 @@ night with ค1 ตอนที่ 2 (his call: enough time).
   table (ขั้น · ทำอะไร · ในตัวอย่างเขียนว่า), steps called "ขั้น 1–5", the ค2 box shows her own ค2 item 5 with "บรรทัดแรก = ของที่โจทย์ให้ ·
   บรรทัดท้าย = ของที่ต้องพิสูจน์". Rebuilt and replaced in his folder: บัตรเริ่มพิสูจน์, ข้อเขียนวิทย์ผสม, ชุดเขียน ค3, both round-2 mocks
   (items unchanged, so no new blind check). Rule in docs/writing-content.md "Plain words".
+- **Day folders (father, 10 Dec 22:08: the flat folder of sheets + keys was too hard to follow):** inside
+  `D:\เตรียมม.ปลาย\ชุดเขียนก่อนสอบกลางภาค ธันวาคม` every sheet now sits in a folder per day of use, `<date> <weekday>` (e.g. "12 เสาร์";
+  never a dot at the end), files named `<order> <ชื่อชุด> สำหรับน้อง.pdf` and `<order> เฉลย <ชื่อชุด> สำหรับพ่อ.pdf` (same number = same
+  set), plus "0 อ่านก่อน วิธีใช้โฟลเดอร์นี้.txt" at the top. A sheet used over two days is split into page ranges when its parts are
+  separate ("ค1 ตอนที่ 2 หน้า 1-4" Fri, "หน้า 5-6" Tue); a sheet she continues writing in (ค3 Mon → Tue) lives only in its first day's
+  folder; a read-only card (บัตรเริ่มพิสูจน์) is copied into each day that uses it. Front page ① file column = "<day folder> / <number>
+  <name>". The bridge cannot move or delete, so loose old files stay until the father moves them into "ไฟล์เก่า ไม่ต้องใช้แล้ว".
+  **Every later chat that writes a sheet puts it in its day folder this way.** Same night: "บัตรเริ่มพิสูจน์" (2 pp: step table +
+  "เขียนเสร็จแล้วหน้าตาแบบนี้" = the full school-format proof with a column saying which step wrote each line, + the ค2 box) and
+  "ฝึกเริ่มพิสูจน์" (the 4 drills, Mon 14, with its own key) are separate files (fix10.py).

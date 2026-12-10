@@ -10,7 +10,7 @@ from geo import *
 from k1 import fig_x
 import lib
 
-lib.CSS += HAT_CSS + '.fig svg{width:66mm}'
+lib.CSS += HAT_CSS + '.fig svg{width:66mm} td.tag{width:30mm;font-size:10pt;color:#2b5cb8;font-weight:700}'
 B = '<span class="blank"></span>'
 
 # ---------------- science repair ----------------
@@ -126,19 +126,31 @@ CARD = f"""<div class="box idea"><b>ไม่ต้องคิดออกท�
 • มีเส้นขนานไหม (มุมแย้ง ตัว Z)<br>• มีมุมฉากไหม</div>"""
 
 m1 = page(HM, f"""<h1>บัตรเริ่มพิสูจน์</h1>
-<div class="small">ศุกร์ 11 ค่ำ: อ่านหน้านี้กับพ่อ แล้ววางไว้ข้างๆ ตอนทำ ค1 ตอนที่ 2 · จันทร์ 14 ค่ำ: ทำหน้า 2–4 ราว 10–15 นาที · อังคาร 15: วางไว้ข้างๆ อีกครั้ง</div>
+<div class="small">ไม่ต้องเขียนลงบัตรนี้ · อ่านกับพ่อ ศุกร์ 11 แล้ววางไว้ข้างๆ ทุกครั้งที่เขียนพิสูจน์ (ศุกร์ 11 · จันทร์ 14 · อังคาร 15)</div>
 {CARD}""")
 
 ROW = lambda n: ''.join(f'<tr style="height:10mm"><td class="n">{i}.</td><td class="s"></td><td class="r">( {"&nbsp;" * 40} )</td></tr>' for i in range(1, n + 1))
 OPEN = (f'<table class="prf"><tr><td class="lab">กำหนดให้</td><td>{space(18)}</td></tr><tr><td class="lab">ต้องการพิสูจน์ว่า</td><td>{B}{B}</td></tr></table>'
         f'<table class="prf">{ROW(5)}</table>')
 
-m2 = page(HM, f"""{C2}<h2>ฝึกเริ่ม (จันทร์ 14 ค่ำ)</h2>
-<div class="small">แต่ละข้อทำแค่ขั้น 1–4 ตามหน้า 1 (กำหนดให้ · ต้องการพิสูจน์ว่า · บรรทัด 5 · บรรทัด 4) เวลาเหลือค่อยทำขั้น 5 ให้ครบ</div>
+WRITTEN = f"""<div class="box idea"><b>เขียนเสร็จแล้ว ในกระดาษคำตอบจะหน้าตาแบบนี้</b> <span class="small">(ช่องขวาสุดบอกว่าบรรทัดนั้นเขียนตอนขั้นไหน ตอนสอบไม่ต้องเขียนช่องนี้)</span>
+<table class="prf"><tr><td class="lab">วิธีทำ จากรูป กำหนดให้</td><td>1. AC = EC<br>2. BC = DC</td><td class="tag">ขั้น 1</td></tr>
+<tr><td class="lab">ต้องการพิสูจน์ว่า</td><td>AB = ED</td><td class="tag">ขั้น 2</td></tr>
+<tr><td class="lab">พิสูจน์</td><td></td><td></td></tr></table>
+<table class="prf"><tr><td class="n">1.</td><td class="s">AC = EC</td><td class="r">( กำหนดให้ )</td><td class="tag">ขั้น 5</td></tr>
+<tr><td class="n">2.</td><td class="s">{ang('ACB')} = {ang('ECD')}</td><td class="r">( มุมตรงข้าม )</td><td class="tag">ขั้น 5</td></tr>
+<tr><td class="n">3.</td><td class="s">BC = DC</td><td class="r">( กำหนดให้ )</td><td class="tag">ขั้น 5</td></tr>
+<tr><td class="n">4.</td><td class="s">△ABC ≅ △EDC</td><td class="r">( มีความสัมพันธ์แบบ ด.ม.ด. )</td><td class="tag">ขั้น 4 (เติม ด.ม.ด. ตอนจบขั้น 5)</td></tr>
+<tr><td class="n">5.</td><td class="s">AB = ED</td><td class="r">( ด้านคู่ที่สมนัยกัน )</td><td class="tag">ขั้น 3 เขียนก่อน</td></tr></table>
+<span class="small">ลำดับที่เขียน: บรรทัดบน 2 บรรทัด (ขั้น 1–2) → บรรทัด 5 → บรรทัด 4 → บรรทัด 1–3 · พอเสร็จ อ่านจากบนลงล่างจะเป็นการพิสูจน์ที่ครบ</span></div>"""
+m1b = page(HM, f"""{WRITTEN}{C2}""")
+HD = ("ฝึกเริ่มพิสูจน์ · จันทร์ 14 ค่ำ", "คณิต · ความเท่ากันทุกประการ + เส้นขนาน")
+m2 = page(HD, f"""<h1>ฝึกเริ่มพิสูจน์</h1>
+<div class="small">วาง "บัตรเริ่มพิสูจน์" ไว้ข้างๆ · แต่ละข้อทำแค่ขั้น 1–4 ตามบัตร (กำหนดให้ · ต้องการพิสูจน์ว่า · บรรทัด 5 · บรรทัด 4) เวลาเหลือค่อยทำขั้น 5 ให้ครบ</div>
 <div class="q"><b class="n">1.</b> จากรูป ABCD มี {ang('ABC')} = {ang('ADC')} = 90° และ AB = AD มี AC เป็นเส้นทแยงมุม จงพิสูจน์ว่า BC = DC</div>
 {fig_rr()}{OPEN}
 """)
-m3 = page(HM, f"""
+m3 = page(HD, f"""
 <div class="q"><b class="n">2.</b> จากรูป D อยู่บน AB และ E อยู่บน AC กำหนดให้ AB = AC และ {ang('ABE')} = {ang('ACD')} จงพิสูจน์ว่า BE = CD</div>
 {fig_share()}{OPEN}
 <div class="q"><b class="n">3.</b> จากรูป AB ∥ CD มีเส้นตรง EF ตัด AB ที่จุด G และตัด CD ที่จุด H จงพิสูจน์ว่า {ang('AGH')} = {ang('GHD')}</div>
@@ -147,16 +159,16 @@ m3 = page(HM, f"""
 <tr><td class="w">เนื่องจาก</td><td></td><td></td></tr><tr><td class="w">ดังนั้น</td><td></td><td></td></tr></table>
 <div class="small">ช่วยคิด: มุมสองมุมนี้เป็นตัว Z ตัว F หรือตัว C (ระบายสีสองมุมในรูปก่อนก็ได้)</div>
 """)
-m4 = page(HM, f"""
+m4 = page(HD, f"""
 <div class="q"><b class="n">4.</b> (ไม่มีรูป วาดเอง) △ABC มี D เป็นจุดกึ่งกลางของ BC และ AD ⊥ BC จงพิสูจน์ว่า AB = AC</div>
 <table class="prf"><tr><td class="lab">วาดรูปจากสิ่งที่โจทย์กำหนด</td><td>{space(34, draw=True)}</td></tr></table>{OPEN}
 {FEEL}
 <div class="q">ขั้นไหนยังทำไม่ได้ (ทำได้หมด เขียนว่า "ทำได้หมด")</div><div class="lines"><div></div></div>
 """)
 
-KM = ('เฉลย บัตรเริ่มพิสูจน์ (สำหรับพ่อ)', 'คณิต · ความเท่ากันทุกประการ + เส้นขนาน')
+KM = ('เฉลย ฝึกเริ่มพิสูจน์ (สำหรับพ่อ)', 'คณิต · ความเท่ากันทุกประการ + เส้นขนาน')
 keym = page(KM, f"""<div class="k">
-<h1 style="font-size:16pt">เฉลย บัตรเริ่มพิสูจน์</h1>
+<h1 style="font-size:16pt">เฉลย ฝึกเริ่มพิสูจน์ (ใช้คู่กับบัตรเริ่มพิสูจน์)</h1>
 <p>ทำไมมีบัตรนี้: พ่อเล่าว่าน้องเข้าใจหลัก แต่เริ่มเขียนเองไม่ถูก งานใน ค1 ตอนที่ 1 กับ ค2 ส่วนใหญ่มาจากพ่อช่วยเริ่มให้ และน้องเขียนท้าย ค2 เองว่า "ไม่งง แต่ไม่รู้จะเขียนพิสูจน์ยังไง"
 บัตรนี้ให้ขั้นเริ่มที่ทำได้ทันทีโดยไม่ต้องเห็นทั้งข้อ: ลอกกำหนดให้ (ซึ่งเป็นบรรทัดในการพิสูจน์อยู่แล้ว) แล้วเขียน<b>จากล่างขึ้นบน</b> ช่องว่างที่เหลือจะเหลือแค่ 1 คู่ให้หา
 · <b>วิธีช่วยแบบใหม่:</b> ศุกร์ 11 ค่ำ เวลาน้องติดในหน้า 3–4 อย่าเพิ่งบอกบรรทัดแรก ให้ชี้บัตรแล้วถามว่า "ขั้นไหนทำได้แล้ว ขั้นต่อไปคืออะไร" · จันทร์ 14 ให้น้องทำเองก่อน 10 นาที พ่อดูว่าหยุดที่ขั้นไหน (บอกผมในแชทได้ ขั้นที่หยุดบอกว่าติดตรงไหนจริง)
@@ -177,7 +189,8 @@ keym = page(KM, f"""<div class="k">
 if __name__ == '__main__':
     open('fix-sci12.html', 'w', encoding='utf-8').write(doc('ซ่อมวิทย์ เสาร์ 12', [s1, s2]))
     open('fix-sci12-key.html', 'w', encoding='utf-8').write(doc('เฉลย ซ่อมวิทย์ เสาร์ 12', [keys]))
-    open('proof-start.html', 'w', encoding='utf-8').write(doc('บัตรเริ่มพิสูจน์', [m1, m2, m3, m4]))
-    open('proof-start-key.html', 'w', encoding='utf-8').write(doc('เฉลย บัตรเริ่มพิสูจน์', [keym]))
-    to_pdf(['fix-sci12.html', 'fix-sci12-key.html', 'proof-start.html', 'proof-start-key.html'])
+    open('proof-start.html', 'w', encoding='utf-8').write(doc('บัตรเริ่มพิสูจน์', [m1, m1b]))
+    open('proof-drill.html', 'w', encoding='utf-8').write(doc('ฝึกเริ่มพิสูจน์', [m2, m3, m4]))
+    open('proof-drill-key.html', 'w', encoding='utf-8').write(doc('เฉลย บัตรเริ่มพิสูจน์', [keym]))
+    to_pdf(['fix-sci12.html', 'fix-sci12-key.html', 'proof-start.html', 'proof-drill.html', 'proof-drill-key.html'])
     print('ok')
