@@ -1021,3 +1021,9 @@ night with ค1 ตอนที่ 2 (his call: enough time).
   **Every later chat that writes a sheet puts it in its day folder this way.** Same night: "บัตรเริ่มพิสูจน์" (2 pp: step table +
   "เขียนเสร็จแล้วหน้าตาแบบนี้" = the full school-format proof with a column saying which step wrote each line, + the ค2 box) and
   "ฝึกเริ่มพิสูจน์" (the 4 drills, Mon 14, with its own key) are separate files (fix10.py).
+- **Other-subject sets by subject, for her to open alone (father, 10 Dec 22:20; he will share the folder with her):** new folders
+  `D:\เตรียมม.ปลาย\ฝึกวิชาอื่น กลางภาค สำหรับน้อง` (student files only, one subfolder per subject named "สอบ <date> <วิชา> <code>",
+  e.g. "สอบ 14 ไทย ท22102", files "<n> <วิชา> <topic>.pdf", + "0 อ่านก่อน.txt") and `D:\เตรียมม.ปลาย\ฝึกวิชาอื่น กลางภาค เฉลยสำหรับพ่อ`
+  (same subfolders, "<n> เฉลย …"), so sharing her folder never shares keys. Copied from "ชุดทบทวนวิชาอื่น กลางภาค" (old folder left as is;
+  he may delete it). The teacher's science summary sits in "สอบ 14 วิทยาศาสตร์". Front-page queue 2 (Fri 11 night): put the school
+  books he brings home into the same subject folders (subfolder "หนังสือเรียน"); new other-subject sets go there too.
