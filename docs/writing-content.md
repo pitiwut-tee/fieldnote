@@ -438,3 +438,9 @@ The app draws 🧩 โจทย์ / ❌ คิดแบบนี้ผิด / 
 - `right` with numbers when there are numbers; in a talk card it may point to the next box ("ดูกล่องคิดทีละขั้นข้างล่าง").
 - Use the card's running example where there is one. One mistake per object. Library cards: 2–3 objects.
 - Independent check of every new or changed trap: the checker solves `if` before reading `right` and reports wording gaps.
+
+## Plain words (father, 10 Dec 2026)
+She asked what "ท่า" meant on the worksheets ("ท่าเริ่ม 4 ท่า"): a coined label that a 13-year-old does not read as "step". Never
+invent a label word for a routine; use the plain word (ขั้น, อย่าง, วิธี). Show a routine as one worked example laid out step by
+step (a table "ขั้น · ทำอะไร · ในตัวอย่างเขียนว่า"), not as a list of abstract instructions; the father must be able to read it once and
+explain it. Before sending a sheet, read every bold label aloud: if it needs explaining, replace it.

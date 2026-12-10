@@ -1005,3 +1005,9 @@ night with ค1 ตอนที่ 2 (his call: enough time).
 - **Rule learned:** a filled-in template proves the step can be done, not that she starts it alone. For any skill the father
   reports as "she understands but cannot start", give a fixed opening routine she can do without understanding the whole
   problem, and measure it on items that differ from the next solo measure.
+- **Plain words on sheets (father, 10 Dec 21:46):** she asked him what "ท่า" means ("ท่าเริ่ม 4 ท่า", "เริ่มพิสูจน์ 5 ท่า"), and he
+  found the first card hard to follow himself. Fixed the same night: "ท่า" removed from every sheet still to come (lib.START →
+  "เริ่มเขียนได้ทันที 4 อย่าง"; cp2s/cp2m cover lines; ค3 "วิธีอ่านตัวเลือก"); "บัตรเริ่มพิสูจน์" p1 rewritten as ONE worked example in a
+  table (ขั้น · ทำอะไร · ในตัวอย่างเขียนว่า), steps called "ขั้น 1–5", the ค2 box shows her own ค2 item 5 with "บรรทัดแรก = ของที่โจทย์ให้ ·
+  บรรทัดท้าย = ของที่ต้องพิสูจน์". Rebuilt and replaced in his folder: บัตรเริ่มพิสูจน์, ข้อเขียนวิทย์ผสม, ชุดเขียน ค3, both round-2 mocks
+  (items unchanged, so no new blind check). Rule in docs/writing-content.md "Plain words".
