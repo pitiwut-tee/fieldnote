@@ -1065,5 +1065,8 @@ other Drive folders. Upload: `create_file` with `base64Content "sha256:<hex>:<ab
   "show your solution" algebra incl. same-side → sum 180), อังกฤษอ่านเขียน paper (word tables + 2 retold passages + Unit 8 bank),
   ไทย กาพย์ห่อโคลงประพาสธารทองแดง (summary, techniques, animals, glossary, 16 MC, 3 short; poem not copied, stanzas by opening words;
   checker fixes: งูเขียว "ล้วงตับกิน" not "กลืนกิน", ลิงค่าง "ข่ม", เลียงผา reason). The local-studies and school-specific builders stay out of the repo.
-- Still to do: อังกฤษ 4 one-page summary for the father to explain (needed Mon 14 night) · ใบเตือนคณิต after the math mock · นอกเวลา (father decides) ·
+- **อังกฤษ 4 summary DONE 12 Dec 02:00** (5 pp: timeline of the 3 tenses, will vs going to, Present Perfect for/since/ever/never/just/yet
+  vs Past Simple trap, Past Perfect with when/before/after/by the time, correct V1–V3 table with her 4 slips shaded, 10 check items;
+  blind-checked, 7 fixes) in 14 จันทร์ / 4 (Drive uploaded; the PC copy was sent in chat because the bridge's commit tool was gone).
+- Still to do: ใบเตือนคณิต after the math mock · นอกเวลา (father decides) ·
   Unit 8 story pages if the father finds them.
