@@ -1038,3 +1038,32 @@ Rules: **keys never go to Drive** (they stay on the PC folders); he shares only 
 automatic: when he orders a checking queue row, read the files from "3 ส่งงาน" (no need for him to attach). Every new sheet for
 her goes to BOTH the PC day/subject folder and the Drive folder. The connector can only edit files it created; never touch his
 other Drive folders. Upload: `create_file` with `base64Content "sha256:<hex>:<abs path>"`, `disableConversionToGoogleType:true`.
+
+## Re-plan 12–17 Dec + English page (father, 12 Dec 2026 00:19–01:30; chat "แชทวางแผนใหม่ เสาร์ 12 ธ.ค. ตีหนึ่ง")
+- **New facts from the father:** science midterm has only ONE written item (separation of mixtures), the rest MC → solution sheets
+  are done answer-only (ว3 pp 1–3, ว1 ตอนที่ 2 pp 1–3 oral), ข้อเขียนวิทย์ผสม item 2 written in full, mock round 2 = MC + W2 first,
+  W1/W3 only if time is left. English 4 (exam Thu 17) scope changed by the teacher: Future (will / be going to), Present Perfect,
+  Past Perfect (the old "อังกฤษ Grammar Review" sheet is obsolete except its Future part). English reading-writing (exam Mon 14) =
+  vocab cloze with a word bank on the class stories (Units 6–8; class quiz = a retold paragraph with 10 blanks + bank). Fri 11 she
+  did only บัตรเริ่มพิสูจน์ + ค1 ตอนที่ 2; ว3 and the app were skipped (not made up).
+- **One folder per day (father: easier to track):** `D:\เตรียมม.ปลาย\แผนรายวัน 12-17 ธันวาคม\<dd weekday>\` holds EVERY subject of that day,
+  numbered in order of use, keys beside them (`<n> เฉลย …`), plus `0 <day> ทำอะไรบ้าง.pdf` (her checklist: what, how, minutes, with whom).
+  Drive mirror without keys: "สมุดคาถา กลางภาค ธันวาคม" > "1 แผนรายวัน 12-17 ธันวาคม" (id 1BauzkAV-JdRMV8HKH08bvjb61379VxYF; day folders
+  12 1Ek1qOVVnfdwHp5iVpvGUsH9BdISJY-4u · 13 1Oraqe1GzWroLKcvUW3gX6_MX3Oe2eGlm · 14 1GwJ0mt1JTtyk67ahYosTz_7pnyo4gVhk ·
+  15 1kZXcG6YaYWAPk-nK9ykRp2zvox2S1AJC · 16 1U0vvxpfab9xAQZD9vf2rqqRCzRcfKBcX); old Drive folder renamed "9 ไฟล์เก่า ไม่ต้องใช้แล้ว";
+  old PC folder "ชุดเขียนก่อนสอบกลางภาค ธันวาคม" retired. Builder (outside the repo): /home/claude/work/plan/plan.py + build.py
+  (the day table is data; rebuild, then commit changed files and replace the Drive copy). Every new set goes into its day folder this way.
+- **Results loop for the weekend:** she saves written work to Drive "3 ส่งงาน" as "<dd> <n> <set>.pdf"; the father types
+  "ส่งผล 12/1" (+ notes) in the chat; I read it from Drive, analyse, and put a repair set into the next day's folder.
+- **english.html (repo root, like chinese.html):** tabs อ่านเขียน (Units 6–8 words, own sentences, retold-story cloze with bank,
+  spelling, flashcards, missed words) and อังกฤษ 4 (will/going to, Present/Past Perfect, choose-the-tense, irregular verbs typed
+  V2/V3); "📋 คัดลอกผล" copies a text summary for the father to paste in chat. Data builder outside the repo
+  (/home/claude/work/eng/*.py). Blind-checked (all answers matched; 12 wording fixes). Her own irregular-verb table had 4 slips the
+  teacher did not mark (feel→flew, learn→leaned, make→make, become pp became): told the father.
+- **New sheets 12 Dec (own items, blind-checked, all answers matched):** คณิตสากล Angles and Transversals (book's exercise types:
+  vertex/arms, 4 names, types, complement/supplement with a sum check (her 180 − 81 = 59 slip), linear pair, vertical, pair table,
+  "show your solution" algebra incl. same-side → sum 180), อังกฤษอ่านเขียน paper (word tables + 2 retold passages + Unit 8 bank),
+  ไทย กาพย์ห่อโคลงประพาสธารทองแดง (summary, techniques, animals, glossary, 16 MC, 3 short; poem not copied, stanzas by opening words;
+  checker fixes: งูเขียว "ล้วงตับกิน" not "กลืนกิน", ลิงค่าง "ข่ม", เลียงผา reason). The local-studies and school-specific builders stay out of the repo.
+- Still to do: อังกฤษ 4 one-page summary for the father to explain (needed Mon 14 night) · ใบเตือนคณิต after the math mock · นอกเวลา (father decides) ·
+  Unit 8 story pages if the father finds them.
