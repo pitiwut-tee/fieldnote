@@ -1138,3 +1138,8 @@ key (they were blind-checked when the PDFs were made); items written in this cha
   voice was found at render time), also on flashcard fronts, meaning items and the writing screen; the listening item still needs
   a found Chinese voice. Pinyin stays hidden in questions (the exam has none) and shows after answering. This fits the 6 Dec rule:
   read-aloud is off in the app, vocabulary keeps its listen buttons.
+- **Thai exam is multiple choice (student via father, 12 Dec 21:43):** short-answer items are not her school's format, so Thai
+  practice is MC only. "9 ไทย ปรนัยเพิ่ม" (13 อาทิตย์, PC + Drive): 31 new MC (กาพย์ห่อโคลง 15 · ดอกสร้อย 8 · คำยืม 8), blind-checked
+  (all matched; 3 stems reworded). Builder outside the repo (/home/claude/work/th/th2.py). Also: "m∠3" = the size of ∠3 in degrees;
+  a vertex is a point (write K, never m∠K): she had copied the m from the worked example.
+
