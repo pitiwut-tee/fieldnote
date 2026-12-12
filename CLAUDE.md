@@ -1074,3 +1074,8 @@ other Drive folders. Upload: `create_file` with `base64Content "sha256:<hex>:<ab
   glossary only A–L, he was asked for the rest).** Her recalled format: a story word put in a NEW unrelated sentence, choose its
   meaning (Thai or English options, unsure). Plan agreed 12 Dec: vocab first (own new-context sentences, both option kinds,
   glossary + hard story words) + ~20% own Thai chapter summary; new tab in english.html for Tue–Wed. Never copy the book's text.
+  **DONE 12 Dec 11:10:** full glossary (49 words, father sent p.42), english.html tab "นอกเวลา" (meaning of the word in 2 own new
+  sentences each, Thai or own English-definition options with same-part-of-speech distractors; own 6-chapter Thai summary; 12 own
+  story questions; flashcards; missed words), paper "8 อังกฤษนอกเวลา The Canterville Ghost" in 16 พุธ (PC + Drive). Blind check:
+  100/100 items and 12/12 story answers matched; 4 definition fixes (duke vs Lord overlap). Builder /home/claude/work/eng/cg_*.py.
+  Scanned pages may be upside down or sideways: rotate them in code, the father need not fix them.
