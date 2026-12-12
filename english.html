@@ -64,9 +64,18 @@ function save(o){ try{ localStorage.setItem(STORE,JSON.stringify(o)); }catch(e){
 const DB=Object.assign({words:{},sessions:[],units:["u6","u7","u8"],tab:"rw",g4:Object.keys(D.G4GROUPS||{})},load());
 function wstat(k){ return DB.words[k]||(DB.words[k]={r:0,w:0}); }
 function weight(k){ const s=DB.words[k]; if(!s) return 2; return Math.max(0.5,1+2*s.w-0.6*s.r); }
-function wpick(arr,n,key){ const out=[], pool=arr.slice();
+/* 12 Dec night (father): every round takes words she has not met yet first (one item per word in a round), so a few rounds
+   cover the whole list; up to 2 slots stay for words she has missed. When nothing is new, the old weighting decides. */
+function seenK(k){ const s=DB.words[k]; return !!s&&(s.r+s.w)>0; }
+function wpick(arr,n,key,avoid){ const used=avoid||new Set(), out=[]; let pool=arr.filter(x=>!used.has(key(x)));
+ const take=x=>{ out.push(x); used.add(key(x)); pool=pool.filter(y=>!used.has(key(y))); };
+ const anyMiss=arr.some(x=>(DB.words[key(x)]||{}).w>0);
+ const freshMax=n-(anyMiss?Math.min(2,Math.floor(n/4)):0);
+ shuffle(pool.filter(x=>!seenK(key(x)))).forEach(x=>{ if(out.length<freshMax&&!used.has(key(x))) take(x); });
  while(out.length<n&&pool.length){ const tot=pool.reduce((t,x)=>t+weight(key(x)),0); let r=Math.random()*tot, i=0;
-  for(;i<pool.length;i++){ r-=weight(key(pool[i])); if(r<=0) break; } out.push(pool.splice(Math.min(i,pool.length-1),1)[0]); } return out; }
+  for(;i<pool.length;i++){ r-=weight(key(pool[i])); if(r<=0) break; } take(pool[Math.min(i,pool.length-1)]); } return out; }
+function seenCount(list,key){ const n=list.filter(x=>seenK(key(x))).length; return {n,all:list.length}; }
+function seenLine(list,key,what){ const c=seenCount(list,key); return `<div class="small" style="margin:2px 0 8px">${c.n>=c.all?`✅ เจอครบทุก${what}แล้ว (${c.all}) · ต่อจากนี้ฝึกรวมจะเน้นคำที่ยังพลาด`:`👀 เจอแล้ว <b>${c.n}/${c.all}</b> ${what} · ฝึกรวมจะหยิบ${what}ที่ยังไม่เจอมาก่อน`}</div>`; }
 const WALL=[]; for(const u in D.WORDS) D.WORDS[u].forEach(([w,t,p])=>WALL.push({w,t,p,u}));
 function words(){ return WALL.filter(x=>DB.units.includes(x.u)); }
 function sameUnit(x,n,f){ return shuffle(WALL.filter(y=>y.u===x.u&&y.w!==x.w&&y[f]!==x[f])).slice(0,n); }
@@ -93,8 +102,8 @@ function rwRound(mode){ const ws=words(); const S=D.SENT.filter(s=>DB.units.incl
  if(mode==="spell"){ wpick(ws,10,x=>"w:"+x.w).forEach(x=>it.push(mkSpell(x))); return it; }
  if(mode==="miss"){ const bad=WALL.filter(x=>(DB.words["w:"+x.w]||{}).w>0).sort((a,b)=>DB.words["w:"+b.w].w-DB.words["w:"+a.w].w).slice(0,12);
   bad.forEach((x,i)=>{ const ss=D.SENT.filter(s=>s[1]===x.w); it.push(i%3===0&&ss.length?mkSent(pick(ss)):i%3===1?mkSpell(x):mkMeaning(x)); }); return it; }
- wpick(S,7,s=>"w:"+s[1]).forEach(s=>it.push(mkSent(s)));
- const w2=wpick(ws,9,x=>"w:"+x.w); w2.slice(0,3).forEach(x=>it.push(mkMeaning(x))); w2.slice(3,6).forEach(x=>it.push(mkReverse(x))); w2.slice(6,9).forEach(x=>it.push(mkSpell(x)));
+ const av=new Set(); wpick(S,7,s=>"w:"+s[1],av).forEach(s=>it.push(mkSent(s)));
+ const w2=wpick(ws,9,x=>"w:"+x.w,av); w2.slice(0,3).forEach(x=>it.push(mkMeaning(x))); w2.slice(3,6).forEach(x=>it.push(mkReverse(x))); w2.slice(6,9).forEach(x=>it.push(mkSpell(x)));
  return shuffle(it); }
 
 /* ---------- item makers: English 4 ---------- */
@@ -161,6 +170,7 @@ function cgRound(mode){ const it=[]; const key=x=>"c:"+x.w;
  shuffle(D.CG_Q.map((q,i)=>i)).slice(0,3).forEach(i=>it.push(mkCgQ(i))); return shuffle(it); }
 function cgHome(){ const miss=Object.keys(DB.words).some(k=>(k[0]==="c"||k[0]==="q")&&k[1]===":"&&DB.words[k].w>0);
  return `<div class="card"><div class="small mute">The Canterville Ghost · ศัพท์ ${CGW.length} คำจาก glossary ท้ายเล่ม · ข้อสอบที่น้องจำได้: เอาคำไปอยู่ในประโยคใหม่ แล้วถามความหมาย</div>
+  ${seenLine(CGW,x=>"c:"+x.w,"คำ")}
   <button class="btn main" data-go="cgmix">ฝึกรวม (แนะนำ)<small>16 ข้อ · ความหมายในประโยคใหม่ (ตัวเลือกไทยและอังกฤษ) · เนื้อเรื่อง 3 ข้อ</small></button>
   <button class="btn" data-go="cgctx">🔎 ความหมายในประโยคใหม่ล้วน<small>12 ข้อ แบบเดียวกับข้อสอบที่น้องเล่า</small></button>
   <button class="btn" data-go="cgsum">📖 อ่านเรื่องย่อภาษาไทย<small>6 บท อ่านก่อนทำข้อเนื้อเรื่อง</small></button>
@@ -185,6 +195,7 @@ function home(){
  app.innerHTML=`<h1>ฝึกอังกฤษ กลางภาค</h1>
  <div class="tabs"><button class="tab ${rw?"on":""}" data-tab="rw">อ่านเขียน<br><span class="small">สอบ จ 14</span></button><button class="tab ${DB.tab==="g4"?"on":""}" data-tab="g4">อังกฤษ 4<br><span class="small">สอบ พฤ 17</span></button><button class="tab ${cg?"on":""}" data-tab="cg">นอกเวลา<br><span class="small">สอบ พฤ 17</span></button></div>
  ${cg?cgHome():rw?`<div class="card">
+  ${seenLine(words(),x=>"w:"+x.w,"คำ")}
   <button class="btn main" data-go="mix">ฝึกรวม (แนะนำ)<small>16 ข้อ · เติมคำในประโยค · ความหมาย · สะกด ราว 8–10 นาที</small></button>
   <button class="btn" data-go="pass">📖 เติมคำในเรื่อง (แบบเดียวกับแบบทดสอบในห้อง)<small>อ่านเรื่องที่เล่าใหม่ แตะช่องว่าง แล้วเลือกคำจากกล่องคำ</small></button>
   <button class="btn" data-go="spell">✍️ สะกดคำ<small>ดูความหมาย แล้วพิมพ์คำเอง 10 ข้อ</small></button>

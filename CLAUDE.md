@@ -1143,3 +1143,12 @@ key (they were blind-checked when the PDFs were made); items written in this cha
   (all matched; 3 stems reworded). Builder outside the repo (/home/claude/work/th/th2.py). Also: "m∠3" = the size of ∠3 in degrees;
   a vertex is a point (write K, never m∠K): she had copied the m from the worked example.
 
+- **New words first in english.html / chinese.html (father, 12 Dec 23:26; Mon 14 exam leaves only Sun 13 to practise):** the
+  old weighted pick (unseen 2, right-once 0.5, missed 1+2w) did not guarantee coverage: simulated ~11 mixed rounds to meet all
+  51 Unit 6–8 words, ~27 for the 64 Chinese words (8 words a round). Now `wpick` takes words never answered (`seenK` / `seenW`:
+  any r or w on the word's stats key, any mode counts) first, one item per word in a round (the English mixed round shares one
+  avoid set between the 7 sentence and 9 word items = 16 different words), keeping up to 2 slots for missed words; when nothing is
+  new the old weighting decides. Chinese mixed round now 11 words (5 meaning, 5 Thai→characters, 1 listen/tone; ~19 items). Home
+  shows "👀 เจอแล้ว X/Y คำ" (English อ่านเขียน for the ticked units, นอกเวลา, Chinese for the ticked groups). Measured in the browser:
+  English 4 rounds to all 51 (16/32/45/51), นอกเวลา 5, spelling-only 6, Chinese 7. Stats are per device + browser (localStorage);
+  "📋 คัดลอกผล" never feeds the pick. Pages are not in verify.js; test by playing rounds in Playwright.

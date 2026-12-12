@@ -182,11 +182,19 @@ function save(o){ try{ localStorage.setItem(STORE,JSON.stringify(o)); }catch(e){
 let DB=load(); DB.words=DB.words||{}; DB.sessions=DB.sessions||[]; DB.groups=DB.groups||["u10","u11","time","xmas"]; DB.showPy=!!DB.showPy;
 function wstat(h){ return DB.words[h]||(DB.words[h]={r:0,w:0}); }
 function weight(w){ const s=DB.words[w.h]; if(!s) return 2; return Math.max(0.5,1+2*s.w-0.6*s.r); }
+/* 12 Dec night (father): words she has not met yet come first in every round, so a few rounds cover the list;
+   up to 2 slots stay for missed words. When nothing is new, the old weighting decides. */
+function seenW(w){ const s=DB.words[w.h]; return !!s&&(s.r+s.w)>0; }
 function wpick(pool,n,avoid){
  const out=[], used=new Set(avoid||[]); let p=pool.filter(w=>!used.has(w.h));
+ const anyMiss=pool.some(w=>(DB.words[w.h]||{}).w>0), freshMax=n-(anyMiss?Math.min(2,Math.floor(n/4)):0);
+ shuffle(p.filter(w=>!seenW(w))).forEach(w=>{ if(out.length<freshMax&&!used.has(w.h)){ out.push(w); used.add(w.h); } });
+ p=p.filter(w=>!used.has(w.h));
  while(out.length<n&&p.length){ const tot=p.reduce((a,w)=>a+weight(w),0); let r=Math.random()*tot; let k=0; for(;k<p.length;k++){ r-=weight(p[k]); if(r<=0) break; } k=Math.min(k,p.length-1); out.push(p[k]); p.splice(k,1); }
  return out;
 }
+function seenLine(){ const gs=DB.groups.length?DB.groups:["u10","u11","time","xmas"], list=poolOf(gs), n=list.filter(seenW).length;
+ return `<div class="small" style="margin:2px 0 8px">${n>=list.length?`✅ เจอครบทุกคำแล้ว (${list.length}) · ต่อจากนี้ฝึกรวมจะเน้นคำที่ยังพลาด`:`👀 เจอแล้ว <b>${n}/${list.length}</b> คำ · ฝึกรวมจะหยิบคำที่ยังไม่เจอมาก่อน`}</div>`; }
 
 /* tone variants for the sound question */
 const TONES={a:"āáǎà",e:"ēéěè",i:"īíǐì",o:"ōóǒò",u:"ūúǔù",ü:"ǖǘǚǜ"};
@@ -260,10 +268,10 @@ function buildRound(mode){
  if(mode==="miss"){ const ws=W.filter(w=>(DB.words[w.h]||{}).w>0).sort((a,b)=>DB.words[b.h].w-DB.words[a.h].w).slice(0,12);
   ws.forEach((w,i)=>items.push(i%2?mkReverse(w):mkMeaning(w))); return items; }
  // mixed round, ~16 items
- const words=wpick(wp,8);
- words.slice(0,4).forEach(w=>items.push(mkMeaning(w)));
- words.slice(4,7).forEach(w=>items.push(mkReverse(w)));
- if(words[7]) items.push(ZHV&&Math.random()<0.6?mkListen(words[7]):mkTone(words[7]));
+ const words=wpick(wp,11);
+ words.slice(0,5).forEach(w=>items.push(mkMeaning(w)));
+ words.slice(5,10).forEach(w=>items.push(mkReverse(w)));
+ if(words[10]) items.push(ZHV&&Math.random()<0.6?mkListen(words[10]):mkTone(words[10]));
  shuffle(gram).slice(0,3).forEach(x=>items.push(mkGrammar(x)));
  shuffle(sent).slice(0,2).forEach(x=>items.push(mkSentence(x)));
  if(gs.includes("time")||gs.includes("u11")){ items.push(mkTimeSay(),mkTimeRead(),mkTimeBuild()); }
@@ -417,7 +425,8 @@ function home(){
  <h1>ฝึกภาษาจีน</h1>
  <div class="mute">Unit 10–11 · คำบอกเวลา · คำศัพท์คริสต์มาส</div>
  <div class="card">
-  <button class="btn main" data-go="mix">ฝึกรวม (แนะนำ)<small>ราว 16 ข้อ ประมาณ 8–10 นาที</small></button>
+  ${seenLine()}
+  <button class="btn main" data-go="mix">ฝึกรวม (แนะนำ)<small>ราว 19 ข้อ คำศัพท์ 11 คำ ประมาณ 10–12 นาที</small></button>
   <button class="btn" data-go="time">🕒 ฝึกบอกเวลาอย่างเดียว<small>อ่านเวลา · บอกเวลา · ต่อบัตรเวลา 12 ข้อ</small></button>
   <button class="btn" data-go="write">✍️ เขียนบนกระดาษ<small>เตรียมกระดาษกับดินสอ เขียนเองแล้วกดดูเฉลย 10 ข้อ</small></button>
   <button class="btn" data-go="flash">🃏 บัตรคำ<small>ดูตัวจีน นึกในใจ แล้วแตะพลิกดูความหมาย</small></button>
