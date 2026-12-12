@@ -1095,6 +1095,19 @@ other Drive folders. Upload: `create_file` with `base64Content "sha256:<hex>:<ab
   holding Latin letters wherever a Thai meaning is part of a question; the full note still shows after answering and on flashcards.
   Rule: never put the English answer (or its base form) inside a Thai gloss that a question displays. Note: another chat extended
   english.html the same day (commit 3e7f5b8); the old builder in /home/claude/work/eng is stale, so edit the committed file directly.
+- **Sat 12 Dec results read (father "ส่งผล 12", 17:43; files from Drive "3 ส่งงาน", 6 sheets). Our own items: a trend, not readiness.**
+  Science: the 10 Dec habit is fixed: she scaled "จุ" to the water in every item (ซ่อมวิทย์ 1ก both substances, ข้อเขียนผสม 1 ก–ค all
+  right incl. crystals start ~50 °C, ว1 ตอนที่ 2 p3 all right), %→ppm right, separation plan right (filter → fractional distillation),
+  ข้อเขียนผสม 2 right (steam distillation, separating funnel, why not boil dry). Still wrong: mg in N litres → ppm (twice: 10 mg/5 L → "10";
+  1.2 mg/2 L → "100000"), "add how much water" answered with the total (75 not 50), solubility from leftover scaled ×2 not ×2.5 (24 not 30),
+  mixing: 30 g + 8 g written as "8 g" → 1.6% (process right, slip), mixing (ค) left blank. ข้อเขียนผสม took 11:57–14:38 with a 70-min lunch.
+  → "8 ซ่อมวิทย์ อาทิตย์ 13" (tools/worksheets/fix12.py, 5 items, one trap box per miss; blind-checked, all answers matched; numbers
+  changed so no item repeats a box's answer; 13 อาทิตย์ folder + Drive). คณิตสากล: all items right except vertex written "m∠K" (should be K)
+  and B1 ∠3/∠6 named alternate interior but marked supplementary (should be congruent); B2.1–2.4 all right in 5 steps. Thai กาพย์ห่อโคลง
+  MC 14/16 (5: picked the generic นิราศ reason; 7: กระจง ↔ แพะ, mixed with เลียงผา), short answers 17–19 left blank. English spelling
+  in the page: 12 rounds 5/10 → 10/10 in 25 min; never right: natural (nature / national); also inspiration, instructor, appetite,
+  government, celebrities, tradition; many answers stopped after 1–2 letters. The Mon exam is a word-bank cloze, so spelling is
+  secondary to choosing the word in context.
 
 ## Paper sets inside the practice pages + Chinese stroke writing (father, 12 Dec 2026 16:25; chat "ย้ายแบบฝึกจีน อังกฤษ เข้าแอป")
 The student prefers practising in the app to PDFs. For Chinese and English every paper item now also runs in the pages
