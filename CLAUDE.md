@@ -1068,5 +1068,9 @@ other Drive folders. Upload: `create_file` with `base64Content "sha256:<hex>:<ab
 - **อังกฤษ 4 summary DONE 12 Dec 02:00** (5 pp: timeline of the 3 tenses, will vs going to, Present Perfect for/since/ever/never/just/yet
   vs Past Simple trap, Past Perfect with when/before/after/by the time, correct V1–V3 table with her 4 slips shaded, 10 check items;
   blind-checked, 7 fixes) in 14 จันทร์ / 4 (Drive uploaded; the PC copy was sent in chat because the bridge's commit tool was gone).
-- Still to do: ใบเตือนคณิต after the math mock · นอกเวลา (father decides) ·
-  Unit 8 story pages if the father finds them.
+- Still to do: ใบเตือนคณิต after the math mock · Unit 8 retold-story cloze DONE 12 Dec 10:40 (english.html passage 3 + sheet
+  13 อาทิตย์/7, blind-checked).
+- **อังกฤษนอกเวลา (exam Thu 17) = The Canterville Ghost, a graded-reader adaptation (40 pp + GLOSSARY; father's scan has the
+  glossary only A–L, he was asked for the rest).** Her recalled format: a story word put in a NEW unrelated sentence, choose its
+  meaning (Thai or English options, unsure). Plan agreed 12 Dec: vocab first (own new-context sentences, both option kinds,
+  glossary + hard story words) + ~20% own Thai chapter summary; new tab in english.html for Tue–Wed. Never copy the book's text.
