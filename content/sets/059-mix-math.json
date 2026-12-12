@@ -86,6 +86,7 @@
   },
   {
    "id": "mx2",
+   "noCover": true,
    "spell": "m16",
    "sub": "m16.2",
    "level": 2,
