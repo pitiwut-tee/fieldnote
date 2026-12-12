@@ -59,6 +59,7 @@ a{color:var(--acc2)}
 </head>
 <body>
 <main id="app"></main>
+<script src="zh/hanzi-writer.min.js"></script>
 <script>
 "use strict";
 /* ---------- data: words (own list from the unit's new words; no copied exercises) ---------- */
@@ -205,7 +206,7 @@ let ZHV=null;
 function findVoice(){ try{ const v=speechSynthesis.getVoices().filter(v=>/^zh(-|_)?(CN|Hans)?/i.test(v.lang)); ZHV=v.find(x=>/CN/i.test(x.lang))||v[0]||null; }catch(e){ ZHV=null; } }
 try{ findVoice(); speechSynthesis.onvoiceschanged=findVoice; }catch(e){}
 function say(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="zh-CN"; if(ZHV) u.voice=ZHV; u.rate=0.8; speechSynthesis.speak(u); }catch(e){} }
-function sndBtn(t){ return ZHV?`<button class="snd" data-say="${esc(t)}">🔊 ฟัง</button>`:""; }
+function sndBtn(t){ return t&&typeof speechSynthesis!=="undefined"?`<button class="snd" data-say="${esc(t)}">🔊 ฟัง</button>`:""; }
 
 /* ---------- item builders ---------- */
 function poolOf(gs){ return W.filter(w=>gs.includes(w.g)); }
@@ -214,7 +215,7 @@ function others(w,n,field){ // distractor words, different meaning/characters
  const rest=W.filter(x=>x.g!==w.g&&x.h!==w.h&&x.t!==w.t);
  const a=shuffle(same).slice(0,n); if(a.length<n) a.push(...shuffle(rest).slice(0,n-a.length)); return a;
 }
-function mkMeaning(w){ return {type:"mc",kind:"ความหมาย",word:w.h,stem:`${zh(w.h,"big")}`,q:"คำนี้แปลว่าอะไร",opts:[w.t,...others(w,3,"t").map(x=>x.t)],zhOpt:false,ansZh:w.h,ansPy:w.p,ansTh:w.t}; }
+function mkMeaning(w){ return {type:"mc",kind:"ความหมาย",word:w.h,stem:`${zh(w.h,"big")}<div style="text-align:center">${sndBtn(w.h)}</div>`,q:"คำนี้แปลว่าอะไร",opts:[w.t,...others(w,3,"t").map(x=>x.t)],zhOpt:false,ansZh:w.h,ansPy:w.p,ansTh:w.t}; }
 function mkReverse(w){ return {type:"mc",kind:"คำจีน",word:w.h,stem:`<div class="mid" style="text-align:center">${esc(w.t)}</div>`,q:"ข้อไหนคือคำนี้ในภาษาจีน",opts:[w.h,...others(w,3,"h").map(x=>x.h)],zhOpt:true,ansZh:w.h,ansPy:w.p,ansTh:w.t}; }
 function mkTone(w){ const v=toneVariants(w.p); if(v.length<2) return mkMeaning(w); return {type:"mc",kind:"เสียงอ่าน",word:w.h,stem:`${zh(w.h,"big")}`,q:"อ่านว่าอย่างไร (ดูวรรณยุกต์ให้ดี)",opts:[w.p,...v.slice(0,3)],zhOpt:false,ansZh:w.h,ansPy:w.p,ansTh:w.t}; }
 function mkListen(w){ return {type:"mc",kind:"ฟังแล้วเลือก",word:w.h,listen:w.h,stem:`<div style="text-align:center"><button class="snd" style="font-size:22px;padding:10px 20px" data-say="${esc(w.h)}">🔊 ฟังอีกครั้ง</button></div>`,q:"ได้ยินคำไหน",opts:[w.h,...others(w,3,"h").map(x=>x.h)],zhOpt:true,ansZh:w.h,ansPy:w.p,ansTh:w.t}; }
@@ -269,6 +270,144 @@ function buildRound(mode){
  return shuffle(items);
 }
 
+/* ---------- the paper sets in the app (same items as the PDFs, blind-checked 9 Dec) + dialogues + stroke writing ---------- */
+// [no, kind, stem (zh or th), q, options (answer first), zhOpt, ansZh, ansPy, ansTh, why]
+const PZ = [
+ [1,"ความหมาย","电脑","แปลว่า",["คอมพิวเตอร์","ร้านค้า","โทรศัพท์","ภาพยนตร์"],0,"电脑","diànnǎo","คอมพิวเตอร์"],
+ [2,"ความหมาย","后面","แปลว่า",["ข้างหลัง","ข้างใน","ข้างหน้า","ข้างบน"],0,"后面","hòumiàn","ข้างหลัง","前面 = ข้างหน้า"],
+ [3,"ความหมาย","电影","แปลว่า",["ภาพยนตร์","คอมพิวเตอร์","โรงพยาบาล","เวลา"],0,"电影","diànyǐng","ภาพยนตร์"],
+ [4,"ความหมาย","住","แปลว่า",["พัก อาศัยอยู่","นั่ง","ทำงาน","กลับ"],0,"住","zhù","พัก อาศัยอยู่","坐 zuò = นั่ง"],
+ [5,"ความหมาย","时候","แปลว่า",["เวลา ตอน","ตอนนี้","นาที","เที่ยง"],0,"时候","shíhou","เวลา ตอน","现在 = ตอนนี้"],
+ [6,"ความหมาย","坐","แปลว่า",["นั่ง","พัก","ยืน","มี"],0,"坐","zuò","นั่ง","住 zhù = พัก อาศัยอยู่"],
+ [7,"พินอิน","现在","อ่านว่า",["xiànzài","xiǎnzài","shàngwǔ","xiànzǎi"],0,"现在","xiànzài","ตอนนี้"],
+ [8,"พินอิน","中午","อ่านว่า",["zhōngwǔ","zhōngwù","zhòngwǔ","shàngwǔ"],0,"中午","zhōngwǔ","เที่ยง"],
+ [9,"พินอิน","吃饭","อ่านว่า",["chī fàn","chī fǎn","chí fàn","shí fàn"],0,"吃饭","chī fàn","กินข้าว"],
+ [10,"พินอิน","后面","อ่านว่า",["hòumiàn","hòumián","hǒumiàn","qiánmiàn"],0,"后面","hòumiàn","ข้างหลัง"],
+ [11,"บอกเวลา","3:30","พูดว่า",["三点半","半三点","三十点三","三点三分"],1,"三点半","sān diǎn bàn","3:30","点 ก่อน แล้วค่อย 半"],
+ [12,"บอกเวลา","2:00","พูดว่า",["两点","两分","十二点","二点"],1,"两点","liǎng diǎn","2:00","บอกเวลา 2 โมงใช้ 两 ไม่ใช้ 二"],
+ [13,"บอกเวลา","7:05","พูดว่า",["七点零五分","五点七分","七分零五点","七点五"],1,"七点零五分","qī diǎn líng wǔ fēn","7:05","นาทีหลักเดียวนิยมใส่ 零"],
+ [14,"อ่านเวลา","差十分八点","คือเวลาใด",["7:50","8:50","10:08","8:10"],0,"差十分八点","chà shí fēn bā diǎn","อีก 10 นาที 8 โมง = 7:50","差 = ขาดอีก… จะถึง"],
+ [15,"อ่านเวลา","下午四点","คือเวลาใด",["16:00","14:00","10:00","4:00 ตอนเช้า"],0,"下午四点","xiàwǔ sì diǎn","16:00","下午 = ตอนบ่าย"],
+ [16,"บอกเวลา","10:45","พูดว่า",["十点三刻","十一点三刻","十点一刻","三刻十点"],1,"十点三刻","shí diǎn sān kè","10:45","三刻 = 45 นาที · 一刻 = 15"],
+ [17,"บอกเวลา","ตอนค่ำ 2 ทุ่ม (20:00)","พูดว่า",["晚上八点","八点晚上","早上八点","中午八点"],1,"晚上八点","wǎnshang bā diǎn","20:00","ช่วงของวันอยู่หน้าเวลา"],
+ [18,"บอกเวลา","11 โมงก่อนเที่ยง","พูดว่า",["上午十一点","下午十一点","十一点上午","凌晨十一点"],1,"上午十一点","shàngwǔ shíyī diǎn","11:00","上午 = ก่อนเที่ยง และอยู่หน้าเวลา"],
+ [19,"หลักภาษา","บนโต๊ะมีคอมพิวเตอร์","ข้อใดถูก",["桌子上有电脑。","有桌子上电脑。","桌子有上电脑。","电脑有桌子上。"],1,"桌子上有电脑。","Zhuōzi shang yǒu diànnǎo.","บนโต๊ะมีคอมพิวเตอร์","สถานที่ + 有 + สิ่งของ"],
+ [20,"หลักภาษา","แก้วอยู่บนโต๊ะ","ข้อใดถูก",["杯子在桌子上。","桌子上在杯子。","在杯子桌子上。","杯子有桌子上。"],1,"杯子在桌子上。","Bēizi zài zhuōzi shang.","แก้วอยู่บนโต๊ะ","สิ่งของ + 在 + สถานที่"],
+ [21,"หลักภาษา","ประโยคปฏิเสธข้อใดถูกตามหลักในบทเรียน","",["桌子上没有书。","桌子上没有书有。","桌子上有没书。","桌子上不有书。"],1,"桌子上没有书。","Zhuōzi shang méiyǒu shū.","บนโต๊ะไม่มีหนังสือ","ปฏิเสธ 有 ใช้ 没有 ไม่มี 不有"],
+ [22,"หลักภาษา","ฉันขอนั่งตรงนี้ได้ไหม","ข้อใดถูก",["我能坐这儿吗？","我坐能这儿吗？","我能吗坐这儿？","能我坐这儿吗？"],1,"我能坐这儿吗？","Wǒ néng zuò zhèr ma?","ฉันขอนั่งตรงนี้ได้ไหม","能 อยู่หน้ากริยา 吗 อยู่ท้ายประโยค"],
+ [23,"ลักษณนาม","我家有四___人。","เติมคำในช่อง",["口","块","点","本"],1,"我家有四口人。","Wǒ jiā yǒu sì kǒu rén.","บ้านฉันมี 4 คน","口 ใช้นับคนในครอบครัว"],
+ [24,"ลักษณนาม","我买三___书。","เติมคำในช่อง",["本","分","口","块"],1,"我买三本书。","Wǒ mǎi sān běn shū.","ฉันซื้อหนังสือ 3 เล่ม","本 ใช้กับหนังสือ"],
+ [25,"หลักภาษา","ฉันกินข้าว 7 โมง","ข้อใดถูก",["我七点吃饭。","吃饭我七点。","七点吃饭我。","我吃饭七点。"],1,"我七点吃饭。","Wǒ qī diǎn chī fàn.","ฉันกินข้าว 7 โมง","คำเวลาอยู่หน้ากริยาเสมอ"],
+ [26,"หลักภาษา","ก่อนวันศุกร์","พูดว่า",["星期五前","五星期前","星期前五","前星期五"],1,"星期五前","xīngqīwǔ qián","ก่อนวันศุกร์","เวลา + 前"],
+ [27,"บทสนทนา","A: 你什么时候回家？ B: ___","เลือกคำตอบที่เหมาะ",["我下午五点回家。","什么时候回家。","我回家。","我是五点。"],1,"我下午五点回家。","Wǒ xiàwǔ wǔ diǎn huí jiā.","ฉันกลับบ้าน 5 โมงเย็น","ถามเมื่อไร ตอบโดยเอาเวลาไปแทนที่ 什么时候"],
+ [28,"หลักภาษา","เชิญนั่ง: 请___。","เติมคำในช่อง",["坐","回","住","有"],1,"请坐。","Qǐng zuò.","เชิญนั่ง","请 + กริยา = เชิญ…"]];
+const DLG = [
+ {id:"d1",src:"pdf",lines:["小林：安娜，现在几点？","安娜：现在下午三点半。","小林：我们什么时候去看电影？","安娜：六点。五点前我们去商店吧。","小林：好。我爸爸在商店工作。","安娜：你爸爸什么时候回家？","小林：晚上八点。"],
+  qs:[["ตอนนี้กี่โมง",["15:30","16:30","13:30","3:30 ตอนเช้า"],"现在下午三点半 = บ่าย 3 โมงครึ่ง"],["ทั้งสองจะดูหนังกี่โมง",["18:00","17:00","20:00","15:30"],"六点 (ตอนเย็น ต่อจากบ่ายสามโมงครึ่ง)"],["จะไปร้านค้าเมื่อไร",["ก่อน 17:00","หลัง 17:00","ตอน 20:00","ก่อน 15:30"],"五点前 = ก่อน 5 โมง"],["พ่อของ 小林 ทำงานที่ไหน",["ร้านค้า","โรงพยาบาล","โรงเรียน","โรงหนัง"],"我爸爸在商店工作"],["พ่อของ 小林 กลับบ้านกี่โมง",["20:00","18:00","8:00","17:00"],"晚上八点 = 2 ทุ่ม"]]},
+ {id:"d2",src:"new",lines:["大卫：你好！我能坐这儿吗？","玛丽：请坐。","大卫：你在哪儿工作？","玛丽：我在医院工作。你呢？","大卫：我在商店工作。现在几点？","玛丽：十二点。我们去吃饭吧。","大卫：好。我两点前回商店。"],
+  qs:[["大卫 ขออะไร",["ขอนั่งตรงนี้","ขอยืมหนังสือ","ถามทางไปโรงพยาบาล","ชวนไปดูหนัง"],"我能坐这儿吗？ = ฉันขอนั่งตรงนี้ได้ไหม"],["ใครทำงานที่โรงพยาบาล",["玛丽","大卫","ทั้งสองคน","ไม่มีใคร"],"玛丽：我在医院工作"],["ตอนนี้กี่โมง",["12:00","14:00","10:00","2:00"],"十二点"],["ทั้งสองจะไปทำอะไร",["กินข้าว","ดูหนัง","ไปร้านค้า","กลับบ้าน"],"我们去吃饭吧 = ไปกินข้าวกันเถอะ"],["大卫 ต้องกลับร้านค้าเมื่อไร",["ก่อน 14:00","หลัง 14:00","ตอน 12:00","ตอนค่ำ"],"两点前 = ก่อน 2 โมง"]]},
+ {id:"d3",src:"new",lines:["妈妈：小明，桌子上有什么？","小明：桌子上有一个电脑和三本书。","妈妈：杯子在哪儿？","小明：杯子在电脑后面。","妈妈：你什么时候去北京？","小明：星期五上午九点半。"],
+  qs:[["บนโต๊ะมีหนังสือกี่เล่ม",["3 เล่ม","1 เล่ม","2 เล่ม","ไม่มีหนังสือ"],"三本书 = หนังสือ 3 เล่ม"],["บนโต๊ะมีอะไรบ้าง (ตามที่ 小明 ตอบ)",["คอมพิวเตอร์ 1 เครื่องและหนังสือ 3 เล่ม","คอมพิวเตอร์ 3 เครื่อง","หนังสือ 1 เล่มและแก้ว 3 ใบ","แก้ว 1 ใบอย่างเดียว"],"一个电脑和三本书 · 和 = และ"],["แก้วอยู่ที่ไหน",["ข้างหลังคอมพิวเตอร์","ข้างหน้าคอมพิวเตอร์","ในโต๊ะ","บนหนังสือ"],"杯子在电脑后面 · 后面 = ข้างหลัง"],["小明 ไปปักกิ่งเมื่อไร",["วันศุกร์ 9:30","วันจันทร์ 9:30","วันศุกร์ 21:30","วันศุกร์ 9:15"],"星期五 วันศุกร์ · 上午 ก่อนเที่ยง · 九点半 9:30"]]}];
+// time to write with tiles (paper items 34–39) and sentences to write (40–41, Christmas 16–17)
+const PZT = [
+ [34,"6:30 ตอนเช้า",["早上","六","点","半"],["下午","刻"],["早上六点半"]],
+ [35,"12:00 เที่ยง",["中午","十","二","点"],["两","分"],["中午十二点"]],
+ [36,"2:15",["两","点","一","刻"],["二","三"],["两点一刻"]],
+ [37,"4:45 ตอนบ่าย",["下午","四","点","三","刻"],["一","上午"],["下午四点三刻"]],
+ [38,"8:55 (ใช้คำว่า 差)",["差","五","分","九","点"],["八","十"],["差五分九点"]],
+ [39,"22:20",["晚上","十","点","二","十","分"],["下午","两"],["晚上十点二十分"]]];
+const PZW = [
+ [40,"ใช้ 桌子上有 บอกว่าบนโต๊ะมีอะไร","桌子上有一本书。","Zhuōzi shang yǒu yì běn shū.","บนโต๊ะมีหนังสือ 1 เล่ม (ใช้ของอื่นก็ได้ เช่น 电脑 杯子)"],
+ [41,"ถามเพื่อนว่า \"เธอกลับบ้านเมื่อไร\" แล้วเขียนคำตอบ","你什么时候回家？ —— 我下午五点回家。","Nǐ shénme shíhou huí jiā? —— Wǒ xiàwǔ wǔ diǎn huí jiā.","เวลาในคำตอบเปลี่ยนได้ ขอให้อยู่หน้า 回家"]];
+const PX = [
+ [1,"ความหมาย","礼物","แปลว่า",["ของขวัญ","ตุ๊กตาหิมะ","ต้นคริสต์มาส","ลูกอม"],0,"礼物","lǐwù","ของขวัญ"],
+ [2,"ความหมาย","雪人","แปลว่า",["ตุ๊กตาหิมะ","พวงหรีด","ซานตาคลอส","ของขวัญ"],0,"雪人","xuěrén","ตุ๊กตาหิมะ","雪 หิมะ + 人 คน"],
+ [3,"ความหมาย","圣诞树","แปลว่า",["ต้นคริสต์มาส","ลูกอม","ตุ๊กตาหิมะ","พวงหรีด"],0,"圣诞树","shèngdànshù","ต้นคริสต์มาส","树 = ต้นไม้"],
+ [4,"ความหมาย","糖果","แปลว่า",["ลูกอม","ของขวัญ","ซานตาคลอส","ต้นคริสต์มาส"],0,"糖果","tángguǒ","ลูกอม ขนมหวาน","糖 = น้ำตาล"],
+ [5,"ความหมาย","花环","แปลว่า",["พวงหรีด","ลูกอม","ตุ๊กตาหิมะ","ของขวัญ"],0,"花环","huāhuán","พวงหรีด","花 ดอกไม้ + 环 วง"],
+ [6,"ความหมาย","圣诞老人","แปลว่า",["ซานตาคลอส","ต้นคริสต์มาส","พวงหรีด","ลูกอม"],0,"圣诞老人","shèngdàn lǎorén","ซานตาคลอส","老人 = คนแก่"],
+ [7,"พินอิน","圣诞卡","อ่านว่า",["shèngdàn kǎ","shèngdàn gē","shèngdàn shù","shèngdàn jié"],0,"圣诞卡","shèngdàn kǎ","การ์ดคริสต์มาส"],
+ [8,"พินอิน","礼物","อ่านว่า",["lǐwù","tángguǒ","huāhuán","xuěrén"],0,"礼物","lǐwù","ของขวัญ"],
+ [9,"พินอิน","雪人","อ่านว่า",["xuěrén","xiě rén","lǎorén","shèngrén"],0,"雪人","xuěrén","ตุ๊กตาหิมะ","写 xiě = เขียน (คนละคำ)"],
+ [10,"เติมคำ","我们一起唱___吧！ (มาร้องเพลงคริสต์มาสด้วยกันเถอะ)","เติมคำในช่อง",["圣诞歌","圣诞树","圣诞卡","糖果"],1,"我们一起唱圣诞歌吧！","Wǒmen yìqǐ chàng shèngdàn gē ba!","มาร้องเพลงคริสต์มาสด้วยกันเถอะ","歌 = เพลง"],
+ [11,"ลักษณนาม","我给老师写了一___圣诞卡。","เลือกคำที่ถูกต้องที่สุด",["张","棵","个","首"],1,"我给老师写了一张圣诞卡。","Wǒ gěi lǎoshī xiě le yì zhāng shèngdàn kǎ.","ฉันเขียนการ์ดคริสต์มาสให้ครู 1 ใบ","张 ใช้กับของแบนๆ เช่น การ์ด"],
+ [12,"ลักษณนาม","学校有一___很大的圣诞树。","เลือกคำที่ถูกต้องที่สุด",["棵","张","个","首"],1,"学校有一棵很大的圣诞树。","Xuéxiào yǒu yì kē hěn dà de shèngdànshù.","โรงเรียนมีต้นคริสต์มาสใหญ่ 1 ต้น","棵 ใช้กับต้นไม้"],
+ [13,"เติมคำ","圣诞老人给小朋友___礼物。 (ซานตาคลอสมอบของขวัญให้เด็กๆ)","เติมคำในช่อง",["送","唱","写","是"],1,"圣诞老人给小朋友送礼物。","Shèngdàn lǎorén gěi xiǎopéngyou sòng lǐwù.","ซานตาคลอสมอบของขวัญให้เด็กๆ","送 = มอบ ให้ (ของ)"],
+ [14,"เติมคำ","十二月二十五号___圣诞节。","เติมคำในช่อง",["是","有","送","唱"],1,"十二月二十五号是圣诞节。","Shí'èr yuè èrshíwǔ hào shì Shèngdàn jié.","วันที่ 25 ธันวาคมคือวันคริสต์มาส","是 = เป็น / คือ"],
+ [15,"คำอวยพร","\"สุขสันต์วันคริสต์มาส\" พูดว่าอย่างไร","",["圣诞节快乐！","新年快乐！","生日快乐！","圣诞老人！"],1,"圣诞节快乐！","Shèngdàn jié kuàilè!","สุขสันต์วันคริสต์มาส","新年快乐 = สวัสดีปีใหม่ · 生日快乐 = สุขสันต์วันเกิด"]];
+const PXW = [
+ [16,"ใช้คำว่า 礼物 แต่งประโยค 1 ประโยค","我喜欢礼物。","Wǒ xǐhuan lǐwù.","ฉันชอบของขวัญ (ประโยคอื่นก็ได้ เช่น 圣诞老人送礼物。)"],
+ [17,"ใช้คำว่า 雪人 แต่งประโยค 1 ประโยค","我有一个雪人。","Wǒ yǒu yí ge xuěrén.","ฉันมีตุ๊กตาหิมะ 1 ตัว (ลักษณนามของ 雪人 ใช้ 个)"]];
+function mkP(r){ const [n,kind,stem,q,o,zo,az,ap,at,why]=r; const zhStem=/[一-鿿]/.test(stem)&&!/[฀-๿]/.test(stem.replace(/\(.*\)/,""));
+ return {type:"mc",kind:kind,stem:zhStem?`<div class="mid" style="text-align:center">${zh(stem)}</div>`:`<div class="mid" style="text-align:center;font-size:24px">${esc(stem)}</div>`,q:esc(q),opts:o,zhOpt:!!zo,ansZh:az,ansPy:ap,ansTh:at,why}; }
+function mkPT(r){ const [n,th,t,d,ok]=r; return {type:"tiles",kind:"เขียนเวลา",q:"ต่อบัตรเป็นเวลา: <b>"+esc(th)+"</b>",tiles:shuffle(t.concat(d)),ok,ansZh:ok[0],ansPy:tokPy(ok[0]),ansTh:th}; }
+function mkPW(r){ const [n,th,az,ap,at]=r; return {type:"write",kind:"แต่งประโยค",q:"เขียนบนกระดาษ แล้วกดดูตัวอย่าง",stem:`<div class="mid" style="text-align:center;font-size:22px">${esc(th)}</div>`,ansZh:az,ansPy:ap,ansTh:at}; }
+function dlgHtml(d){ return `<div class="card" style="background:var(--tile);margin:0 0 10px">${d.lines.map(l=>`<div class="zh" style="font-size:22px;line-height:1.7">${zh(l)}</div>`).join("")}${sndBtn(d.lines.map(l=>l.split("：")[1]).join("。"))}</div>`; }
+function mkDq(d,j){ const [q,o,why]=d.qs[j]; return {type:"mc",kind:"อ่านบทสนทนา",stem:dlgHtml(d),q:esc(q),opts:o,zhOpt:false,ansZh:"",ansPy:"",ansTh:o[0],why}; }
+function paperRound(mode){
+ if(mode==="pz"){ const it=PZ.map(mkP); DLG[0].qs.forEach((q,j)=>it.push(mkDq(DLG[0],j))); PZT.forEach(r=>it.push(mkPT(r))); PZW.forEach(r=>it.push(mkPW(r))); return it; }
+ if(mode==="px"){ return PX.map(mkP).concat(PXW.map(mkPW)); }
+ if(mode==="dlg"){ const it=[]; DLG.forEach(d=>d.qs.forEach((q,j)=>it.push(mkDq(d,j)))); return it; }
+ return []; }
+
+/* ---------- writing characters stroke by stroke (Hanzi Writer, stroke data in zh/) ---------- */
+let STROKES=null, strokesP=null;
+function loadStrokes(){ if(!strokesP) strokesP=fetch("zh/strokes.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>STROKES=j); return strokesP; }
+function hwStat(h){ DB.hw=DB.hw||{}; return DB.hw[h]||(DB.hw[h]={r:0,w:0}); }
+function hwWeight(w){ const s=(DB.hw||{})[w.h]; if(!s) return 2; return Math.max(0.4,1+2*s.w-0.7*s.r); }
+function hwPick(pool,n){ const out=[], p=pool.slice(); while(out.length<n&&p.length){ const tot=p.reduce((a,w)=>a+hwWeight(w),0); let r=Math.random()*tot, k=0; for(;k<p.length;k++){ r-=hwWeight(p[k]); if(r<=0) break; } out.push(p.splice(Math.min(k,p.length-1),1)[0]); } return out; }
+function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+const HW_GRID=`<svg width="100%" height="100%" viewBox="0 0 100 100" style="position:absolute;inset:0" preserveAspectRatio="none"><g stroke="currentColor" stroke-width="0.4" stroke-dasharray="2 2" opacity=".35"><line x1="0" y1="50" x2="100" y2="50"/><line x1="50" y1="0" x2="50" y2="100"/><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></g><rect x="0.5" y="0.5" width="99" height="99" fill="none" stroke="currentColor" stroke-width="0.8" opacity=".5"/></svg>`;
+function hwStart(mode){
+ app.innerHTML=`<div class="card">กำลังโหลดลายเส้นตัวอักษร…</div>`;
+ loadStrokes().then(()=>{
+  const gs=DB.groups.length?DB.groups:["u10","u11","time","xmas"];
+  let pool=W.filter(w=>gs.includes(w.g)&&[...w.h].every(c=>STROKES[c]));
+  if(mode==="hwmiss") pool=W.filter(w=>((DB.hw||{})[w.h]||{}).w>0&&[...w.h].every(c=>STROKES[c]));
+  const words=mode==="hwmiss"?pool.sort((a,b)=>DB.hw[b.h].w-DB.hw[a.h].w).slice(0,8):hwPick(pool,8);
+  if(!words.length){ home(); return; }
+  R={mode,items:words.map(w=>({w})),i:0,n:words.length,ok:0,miss:[],trace:mode==="hwtrace"}; hwShow();
+ }).catch(()=>{ app.innerHTML=`<div class="card">โหลดลายเส้นไม่ได้ ลองต่ออินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่</div><button class="btn" id="home">กลับหน้าแรก</button>`; app.querySelector("#home").onclick=home; });
+}
+function hwShow(){
+ const it=R.items[R.i], w=it.w, chars=[...w.h]; let ci=0, mistakes=0, looked=!!R.trace, writer=null;
+ const size=Math.min(320,Math.floor(Math.min(window.innerWidth-64,window.innerHeight*0.45)));
+ app.innerHTML=`<div class="top"><button class="snd" id="quit">← ออก</button><span class="kind">คำที่ ${R.i+1}/${R.items.length} · ฝึกเขียน${it.retry?" · ลองอีกครั้ง":""}</span></div>
+ <div class="bar"><i style="width:${Math.round(Math.min(R.i,R.n)/R.items.length*100)}%"></i></div>
+ <div class="card"><div class="mid" style="text-align:center;font-size:26px">${esc(w.t)} ${sndBtn(w.h)}</div>
+  <div class="py" style="text-align:center" id="hwpy">${DB.showPy||R.trace?esc(w.p):""}</div>
+  <div style="text-align:center" class="small mute" id="hwstep"></div>
+  <div style="display:flex;justify-content:center;gap:6px;margin:8px 0" id="hwdone"></div>
+  <div style="position:relative;width:${size}px;height:${size}px;margin:6px auto;color:var(--mute);background:var(--card);border-radius:8px;touch-action:none" id="hwbox">${HW_GRID}<div id="hw" style="position:absolute;inset:0"></div></div>
+  <div class="row"><button class="btn" id="look" style="flex:1;text-align:center">💡 ดูวิธีเขียนตัวนี้</button><button class="btn" id="outl" style="flex:1;text-align:center">${R.trace?"ซ่อนเส้นจาง":"เปิดเส้นจาง"}</button></div>
+  <div id="fb"></div></div>`;
+ app.querySelector("#quit").onclick=()=>{ if(confirm("ออกจากรอบนี้? (รอบนี้จะไม่ถูกบันทึก)")) home(); };
+ let outline=R.trace;
+ const doneRow=()=>{ app.querySelector("#hwdone").innerHTML=chars.map((c,k)=>`<span class="zh" style="font-size:30px;min-width:40px;text-align:center;border-bottom:3px solid ${k===ci?"var(--acc2)":"var(--line)"}">${k<ci?esc(c):"&nbsp;"}</span>`).join("");
+  app.querySelector("#hwstep").textContent=chars.length>1&&ci<chars.length?`ตัวที่ ${ci+1} จาก ${chars.length}`:""; };
+ const quiz=()=>{ writer.quiz({showHintAfterMisses:3,highlightOnComplete:true,leniency:1.1,
+   onMistake:()=>{ mistakes++; },
+   onComplete:()=>{ ci++; doneRow(); if(ci<chars.length) setTimeout(next,500); else setTimeout(fin,400); } }); };
+ const next=()=>{ const el=app.querySelector("#hw"); el.innerHTML="";
+  writer=HanziWriter.create(el,chars[ci],{width:size,height:size,padding:12,showCharacter:false,showOutline:outline,
+   strokeColor:cssv("--ink"),outlineColor:cssv("--line"),drawingColor:cssv("--acc2"),highlightColor:cssv("--ok"),radicalColor:null,drawingWidth:Math.max(18,Math.round(size/14)),
+   charDataLoader:(c,done)=>done(STROKES[c])});
+  quiz(); };
+ const fin=()=>{ const ok=mistakes<=2&&!looked; if(!R.trace){ const s=hwStat(w.h); ok?s.r++:s.w++; save(DB); }
+  if(!it.retry){ if(ok||R.trace) R.ok++; else R.miss.push({ansZh:w.h,ansPy:w.p,ansTh:w.t}); }
+  app.querySelector("#look").disabled=true; app.querySelector("#outl").disabled=true; app.querySelector("#hwpy").textContent=w.p;
+  const fb=app.querySelector("#fb");
+  fb.innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"✅ เขียนได้เอง":R.trace?"✍️ เขียนตามเส้นครบแล้ว":"เขียนครบแล้ว"}</b> <span class="small">ขีดพลาด ${mistakes} ครั้ง${looked&&!R.trace?" · เปิดดูวิธีเขียนหรือเส้นจาง":""}</span>
+   <div class="ans">${zh(w.h)} ${sndBtn(w.h)}</div><div class="py">${esc(w.p)}</div><div>${esc(w.t)}</div>
+   ${!ok&&!it.retry&&!R.trace?`<div class="small mute" style="margin-top:6px">คำนี้จะกลับมาให้เขียนอีกครั้งท้ายรอบ</div>`:""}</div>
+   <button class="btn main" id="next">${R.i+1<R.items.length?"คำต่อไป":"ดูสรุป"}</button>`;
+  if(!ok&&!it.retry&&!R.trace) R.items.push({w,retry:true});
+  bindSay(); const nx=app.querySelector("#next"); nx.onclick=()=>{ R.i++; R.i<R.items.length?hwShow():finish(); }; nx.scrollIntoView({behavior:"smooth",block:"nearest"}); };
+ app.querySelector("#look").onclick=()=>{ looked=true; writer.cancelQuiz(); writer.hideCharacter(); writer.animateCharacter({onComplete:()=>{ setTimeout(()=>{ writer.hideCharacter(); quiz(); },600); }}); };
+ app.querySelector("#outl").onclick=e=>{ outline=!outline; if(outline) looked=true; e.target.textContent=outline?"ซ่อนเส้นจาง":"เปิดเส้นจาง"; outline?writer.showOutline():writer.hideOutline(); };
+ doneRow(); next();
+}
+
 /* ---------- screens ---------- */
 const app=document.getElementById("app");
 let R=null; // current round
@@ -284,6 +423,16 @@ function home(){
   <button class="btn" data-go="flash">🃏 บัตรคำ<small>ดูตัวจีน นึกในใจ แล้วแตะพลิกดูความหมาย</small></button>
   ${Object.values(DB.words).some(s=>s.w>0)?`<button class="btn" data-go="miss">🔁 ฝึกคำที่เคยพลาด</button>`:""}
  </div>
+ <div class="card"><b>✍️ ฝึกเขียนตัวจีนในแอป</b><div class="small mute">ใช้นิ้วหรือปากกาเขียนในช่องทีละขีด แอปตรวจลำดับและทิศทางของขีด ถ้าขีดผิดจะเด้งกลับ ผิด 3 ครั้งจะใบ้ให้</div>
+  <button class="btn main" data-go="hw">เขียนจากความจำ<small>ดูความหมาย แล้วเขียนเอง 8 คำ · ใช้คำจากเรื่องที่เลือกไว้ด้านล่าง</small></button>
+  <button class="btn" data-go="hwtrace">เขียนตามเส้นจาง<small>สำหรับคำที่ยังจำไม่ได้ ดูพินอินและเส้นจางได้ ไม่นับคะแนน</small></button>
+  ${Object.values(DB.hw||{}).some(s=>s.w>0)?`<button class="btn" data-go="hwmiss">🔁 เขียนคำที่เคยเขียนพลาด</button>`:""}
+ </div>
+ <div class="card"><b>📄 ชุดกระดาษในแอป</b><div class="small mute">ข้อเดียวกับชุดกระดาษที่พ่อให้ ทำในแอปแทนได้ ตรวจให้ทันที</div>
+  <button class="btn" data-go="pz">จีน Unit 10–11 สรุปและแบบฝึก<small>41 ข้อตามกระดาษ · ข้อเขียนเวลาใช้ต่อบัตร · ข้อแต่งประโยคเขียนบนกระดาษแล้วดูตัวอย่าง</small></button>
+  <button class="btn" data-go="px">คำศัพท์คริสต์มาส<small>17 ข้อตามกระดาษ</small></button>
+  <button class="btn" data-go="dlg">💬 อ่านบทสนทนาแล้วตอบ<small>บทสนทนาจากชุดกระดาษ + บทใหม่ 2 บท · 14 ข้อ</small></button>
+ </div>
  <div class="card">
   <b>เลือกเรื่องที่จะฝึก</b>
   ${Object.entries(GROUPS).map(([k,v])=>`<label class="chk"><input type="checkbox" data-g="${k}" ${DB.groups.includes(k)?"checked":""}> <span>${esc(v)}</span></label>`).join("")}
@@ -293,10 +442,10 @@ function home(){
  <p class="mute small">คะแนนในหน้านี้มาจากโจทย์ที่เราแต่งเอง ใช้ดูว่าคำไหนยังพลาด ไม่ได้บอกคะแนนสอบจริง</p>`;
  app.querySelectorAll("[data-g]").forEach(c=>c.onchange=()=>{ DB.groups=[...app.querySelectorAll("[data-g]:checked")].map(x=>x.dataset.g); save(DB); });
  app.querySelector("#showpy").onchange=e=>{ DB.showPy=e.target.checked; save(DB); };
- app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ const m=b.dataset.go; if(!DB.groups.length&&m!=="miss"){ alert("เลือกเรื่องที่จะฝึกอย่างน้อย 1 เรื่อง"); return; } m==="flash"?flash():start(m); });
+ app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ const m=b.dataset.go; if(!DB.groups.length&&!["miss","pz","px","dlg","hwmiss"].includes(m)){ alert("เลือกเรื่องที่จะฝึกอย่างน้อย 1 เรื่อง"); return; } m==="flash"?flash():m.startsWith("hw")?hwStart(m):start(m); });
 }
-const MODE_NAME={mix:"ฝึกรวม",time:"บอกเวลา",write:"เขียนบนกระดาษ",miss:"คำที่เคยพลาด"};
-function start(mode){ const items=buildRound(mode); if(!items.length){ home(); return; } R={mode,items,i:0,n:items.length,ok:0,miss:[]}; show(); }
+const MODE_NAME={mix:"ฝึกรวม",time:"บอกเวลา",write:"เขียนบนกระดาษ",miss:"คำที่เคยพลาด",pz:"ชุดกระดาษ Unit 10–11",px:"ชุดกระดาษคริสต์มาส",dlg:"อ่านบทสนทนา",hw:"ฝึกเขียนจากความจำ",hwtrace:"เขียนตามเส้นจาง",hwmiss:"เขียนคำที่เคยพลาด"};
+function start(mode){ if(mode.startsWith("hw")){ hwStart(mode); return; } const items=["pz","px","dlg"].includes(mode)?paperRound(mode):buildRound(mode); if(!items.length){ home(); return; } R={mode,items,i:0,n:items.length,ok:0,miss:[]}; show(); }
 
 function pyLine(it){ return DB.showPy&&it.word?`<div class="py" style="text-align:center">${esc((W.find(w=>w.h===it.word)||{}).p||"")}</div>`:""; }
 function show(){
@@ -346,7 +495,7 @@ function answered(it,ok,selfmark){
  const fb=app.querySelector("#fb");
  if(selfmark){ fb.innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"เยี่ยม เขียนได้เอง":"ไม่เป็นไร ข้อนี้จะกลับมาให้เขียนอีกครั้งท้ายรอบ"}</div>`; }
  else fb.innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"✅ ถูกต้อง":"❌ ยังไม่ใช่ คำตอบคือ"}</b>
-  <div class="ans">${zh(it.ansZh)} ${sndBtn(it.ansZh)}</div><div class="py">${esc(it.ansPy||"")}</div>${it.ansTh?`<div>${esc(it.ansTh)}</div>`:""}
+  ${it.ansZh?`<div class="ans">${zh(it.ansZh)} ${sndBtn(it.ansZh)}</div><div class="py">${esc(it.ansPy||"")}</div>`:""}${it.ansTh?`<div${it.ansZh?"":' class="ans"'}>${esc(it.ansTh)}</div>`:""}
   ${it.why?`<div class="small" style="margin-top:6px">💡 ${esc(it.why)}</div>`:""}
   ${!ok&&!it.retry?`<div class="small mute" style="margin-top:6px">ข้อนี้จะกลับมาอีกครั้งท้ายรอบ</div>`:""}</div>`;
  if(!ok&&!it.retry){ const copy=Object.assign({},it,{retry:true}); if(copy.type==="tiles") copy.tiles=shuffle(copy.tiles); R.items.push(copy); }
@@ -366,7 +515,7 @@ function flash(){
  const cards=shuffle(poolOf(DB.groups.length?DB.groups:["u10","u11","time","xmas"])); let i=0, open=false;
  const draw=()=>{ const w=cards[i];
   app.innerHTML=`<div class="top"><button class="snd" id="quit">← ออก</button><span class="kind">บัตรคำ ${i+1}/${cards.length}</span></div>
-  <div class="card flash" id="fc">${zh(w.h,"big")}${open?`<div class="py" style="font-size:22px">${esc(w.p)}</div><div style="font-size:20px">${esc(w.t)}</div>${sndBtn(w.h)}`:`<div class="mute">นึกความหมายและเสียงอ่านในใจ แล้วแตะเพื่อพลิก</div>`}</div>
+  <div class="card flash" id="fc">${zh(w.h,"big")}${sndBtn(w.h)}${open?`<div class="py" style="font-size:22px">${esc(w.p)}</div><div style="font-size:20px">${esc(w.t)}</div>`:`<div class="mute">นึกความหมายและเสียงอ่านในใจ แล้วแตะเพื่อพลิก</div>`}</div>
   <div class="row"><button class="btn" id="prev" style="flex:1;text-align:center" ${i?"":"disabled"}>← ก่อนหน้า</button><button class="btn main" id="nxt" style="flex:2">${i+1<cards.length?"ใบต่อไป →":"จบ"}</button></div>`;
   bindSay();
   app.querySelector("#fc").onclick=e=>{ if(e.target.closest("[data-say]")) return; open=!open; draw(); };

@@ -1090,3 +1090,33 @@ other Drive folders. Upload: `create_file` with `base64Content "sha256:<hex>:<ab
   write-in area is plain real lines, no box: `space(mm)` = stacked 11 mm divs with a bottom border; `td.wr` cells get the same
   lines (injected in `doc()`); `paper.py` `.space` likewise; `space(mm, draw=True)` stays a dashed blank box for figures. Never
   draw ruled lines with a CSS gradient again. The six files above were rebuilt again and replaced on PC + Drive.
+
+## Paper sets inside the practice pages + Chinese stroke writing (father, 12 Dec 2026 16:25; chat "ย้ายแบบฝึกจีน อังกฤษ เข้าแอป")
+The student prefers practising in the app to PDFs. For Chinese and English every paper item now also runs in the pages
+(`chinese.html`, `english.html`; still separate from `src/app.html`, no parent-page records). Paper items keep their wording and
+key (they were blind-checked when the PDFs were made); items written in this chat are marked `src:"new"` and were blind-checked here.
+- **english.html** tab อ่านเขียน: card "ทักษะอ่าน" (data `RS`): 📘 tips page (`rsTips`), 📄 the 5 Dec "Reading Skills" paper in
+  order (`rspdf`: 2 passages, 5 context, 8-blank cloze, 6 fact/opinion + opinion writing), 🔄 mixed round (`rsmix`: one passage,
+  least-practised first, + 4 context + 4 F/O + one cloze; new passage p3, 5 context, cloze c2, 6 F/O), ✍️ opinion writing
+  (`rsopn`). Item type `free` = textarea, self-check list + sample, not scored; the text goes into "📋 คัดลอกผล" (`rec.txt`).
+  The Unit 6–8 word paper needed nothing: the page already had all its words, sentences and passages.
+  Tab อังกฤษ 4: 📄 the 10 check items of the 3-tense summary (`g4chk`) and ⌨️ typed blanks (`g4type`, 22 items, `RS.G4T`,
+  several accepted forms each). Keys in localStorage stats: `r:` reading, `t:` typed tense.
+- **chinese.html:** card "📄 ชุดกระดาษในแอป": Unit 10–11 paper 41 items in order (`pz`: items 34–39 as time tiles, 40–41 written
+  on paper + sample), Christmas paper 17 items (`px`), 💬 dialogues (`dlg`: the paper's dialogue + 2 new). Card "✍️ ฝึกเขียนตัวจีน":
+  stroke-by-stroke writing with Hanzi Writer (`hwStart`/`hwShow`): from memory (`hw`, 8 words weighted by misses in `DB.hw`; right =
+  ≤ 2 stroke mistakes and no 💡/outline), tracing (`hwtrace`, not scored), missed words (`hwmiss`). Wrong words come back once.
+  The app checks stroke order, direction and shape, not neatness. Files in `zh/` (library MIT, stroke data Arphic PL, see
+  zh/README.md); `zh/strokes.json` holds only the 144 characters the page uses: a new Chinese word needs its characters added
+  there (the writing mode skips words whose characters are missing). Needs http(s) (GitHub Pages), not file://.
+- Blind check 12 Dec (a separate agent, 137 keyed items incl. the paper items re-typed into the pages): every multiple-choice
+  answer matched. Applied: new F/O item reworded (it mixed a fact and an opinion), typed tense items accept more right forms
+  (`is going to be`, `are watching`, `didn't eat`), and typed answers accept contractions both ways (`norm()` expands 'll 'd 've
+  're n't won't and 's going/been/just). Kept 一个电脑 (the class's HSK 1 textbook uses 个).
+- **Listen + reading for vocabulary (father, 12 Dec 16:35):** english.html: 🔊 (iPad English voice, `sayEn`, a capture-phase click
+  handler so a flashcard does not flip) and a rough Thai reading (`READ`, e.g. wealthy = เวล-ธี) on flashcards, word-meaning items,
+  every answer screen of a vocabulary item (`word` field) and the "ทวนอีกนิด" list; spelling items show them only after answering.
+  New vocabulary words need a `READ` entry. chinese.html: 🔊 now shows whenever the browser can speak (before: only when a Chinese
+  voice was found at render time), also on flashcard fronts, meaning items and the writing screen; the listening item still needs
+  a found Chinese voice. Pinyin stays hidden in questions (the exam has none) and shows after answering. This fits the 6 Dec rule:
+  read-aloud is off in the app, vocabulary keeps its listen buttons.
