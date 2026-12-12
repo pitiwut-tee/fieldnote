@@ -129,7 +129,7 @@ m1 = page(HM, f"""<h1>บัตรเริ่มพิสูจน์</h1>
 <div class="small">ไม่ต้องเขียนลงบัตรนี้ · อ่านกับพ่อ ศุกร์ 11 แล้ววางไว้ข้างๆ ทุกครั้งที่เขียนพิสูจน์ (ศุกร์ 11 · จันทร์ 14 · อังคาร 15)</div>
 {CARD}""")
 
-ROW = lambda n: ''.join(f'<tr style="height:10mm"><td class="n">{i}.</td><td class="s"></td><td class="r">( {"&nbsp;" * 40} )</td></tr>' for i in range(1, n + 1))
+ROW = lambda n: ''.join(f'<tr style="height:11mm"><td class="n">{i}.</td><td class="s"></td><td class="r">( {"&nbsp;" * 40} )</td></tr>' for i in range(1, n + 1))
 OPEN = (f'<table class="prf"><tr><td class="lab">กำหนดให้</td><td>{space(18)}</td></tr><tr><td class="lab">ต้องการพิสูจน์ว่า</td><td>{B}{B}</td></tr></table>'
         f'<table class="prf">{ROW(5)}</table>')
 

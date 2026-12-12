@@ -32,11 +32,11 @@ table.pf td.w { width: 16mm; border-bottom: none; font-weight: 700; } table.pf t
 .blank { display: inline-block; min-width: 22mm; border-bottom: 1.4px solid #000; height: 1.1em; vertical-align: bottom; }
 .blank.l { min-width: 55mm; }
 .space { border: 1.2px dashed #888; border-radius: 2mm; margin: 2mm 0; }
-/* 9 Dec 2026 (father): she writes slanted in an empty box, so every write-in area gets ruled lines (9 mm);
+/* 9 Dec 2026 (father): she writes slanted in an empty box, so every write-in area gets ruled lines (11 mm, #888, the spacing of the feedback lines she liked: father 12 Dec 14:58; was 9 mm #a8a8a8);
    space(mm, draw=True) keeps a box blank for drawing a figure. Table cells: lines only on big write-in cells
    (class "wr", 2+ lines of writing); small one-answer cells stay plain (father, 9 Dec 11:28). */
 .space, td.wr { background-image: repeating-linear-gradient(to bottom, transparent 0,
-  transparent calc(9mm - 0.9px), #a8a8a8 calc(9mm - 0.9px), #a8a8a8 9mm); background-origin: content-box;
+  transparent calc(11mm - 1px), #888 calc(11mm - 1px), #888 11mm); background-origin: content-box;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .space.draw { background-image: none; }
 .feel { font-size: 12pt; margin-top: 1.5mm; } .small { font-size: 11pt; color: #333; }

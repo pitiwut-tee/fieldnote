@@ -51,8 +51,8 @@ table.sl td:last-child { letter-spacing: 2mm; }
 .timebox { display: inline-block; border: 1.5px solid #000; width: 32mm; height: 10mm; vertical-align: middle; margin: 0 4mm; }
 .grid { border-collapse: collapse; width: 100%; font-size: 12pt; } .grid td, .grid th { border: 1px solid #000; padding: 1.2mm 2mm; text-align: center; }
 .grid td.c { font-size: 13pt; letter-spacing: 1mm; }
-.space { border: 1px dashed #aaa; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(9mm - 0.9px), #a8a8a8 calc(9mm - 0.9px), #a8a8a8 9mm); -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* 9 Dec 2026: ruled write-in space (father) */ .feel { margin-top: 2mm; font-size: 11.5pt; }
-.lines div { border-bottom: 1px solid #888; height: 10mm; }
+.space { border: 1px dashed #aaa; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(11mm - 1px), #888 calc(11mm - 1px), #888 11mm); -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* 9 Dec 2026: ruled write-in space (father) */ .feel { margin-top: 2mm; font-size: 11.5pt; }
+.lines div { border-bottom: 1px solid #888; height: 11mm; }
 .k { font-size: 10.5pt; line-height: 1.45; } .k .item { margin-bottom: 3mm; border-bottom: 1px solid #ccc; padding-bottom: 2mm; }
 .ans { font-weight: 700; font-size: 13pt; } .meta { color: #333; font-size: 9.5pt; } ul { margin: 1mm 0 1mm 5mm; padding-left: 4mm; }
 """

@@ -1081,3 +1081,8 @@ other Drive folders. Upload: `create_file` with `base64Content "sha256:<hex>:<ab
   story questions; flashcards; missed words), paper "8 อังกฤษนอกเวลา The Canterville Ghost" in 16 พุธ (PC + Drive). Blind check:
   100/100 items and 12/12 story answers matched; 4 definition fixes (duke vs Lord overlap). Builder /home/claude/work/eng/cg_*.py.
   Scanned pages may be upside down or sideways: rotate them in code, the father need not fix them.
+- **Ruled lines 11 mm (father, 12 Dec 14:58):** she found the 9 mm grey lines too tight; she likes the feedback-page lines
+  (`.lines div`, 11 mm, #888). `lib.py` `.space`/`td.wr` and `paper.py` `.space`/`.lines` now rule at 11 mm #888 (fix10 proof rows
+  11 mm). Rebuilt (text unchanged) and replaced on PC + Drive: cp2s (13/1), ค3 (14/1), ฝึกเริ่มพิสูจน์ (14/2), ค1 ตอนที่ 2 หน้า 5-6
+  (15/1), ค5 (15/2), cp2m (15/4). NOT rebuilt: today's 12 เสาร์ files (she may have written on them) and the other-subject sheets
+  of 5/9 Dec (their builders in /home/claude/work/q1 were lost with that container), which keep 9 mm lines.
