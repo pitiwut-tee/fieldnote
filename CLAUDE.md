@@ -1086,3 +1086,7 @@ other Drive folders. Upload: `create_file` with `base64Content "sha256:<hex>:<ab
   11 mm). Rebuilt (text unchanged) and replaced on PC + Drive: cp2s (13/1), ค3 (14/1), ฝึกเริ่มพิสูจน์ (14/2), ค1 ตอนที่ 2 หน้า 5-6
   (15/1), ค5 (15/2), cp2m (15/4). NOT rebuilt: today's 12 เสาร์ files (she may have written on them) and the other-subject sheets
   of 5/9 Dec (their builders in /home/claude/work/q1 were lost with that container), which keep 9 mm lines.
+  **Same day 15:04 (father's photo):** the gradient lines came out uneven in his PDF viewer and the dashed box looked odd. Now a
+  write-in area is plain real lines, no box: `space(mm)` = stacked 11 mm divs with a bottom border; `td.wr` cells get the same
+  lines (injected in `doc()`); `paper.py` `.space` likewise; `space(mm, draw=True)` stays a dashed blank box for figures. Never
+  draw ruled lines with a CSS gradient again. The six files above were rebuilt again and replaced on PC + Drive.

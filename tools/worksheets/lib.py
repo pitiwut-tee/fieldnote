@@ -1,5 +1,5 @@
 """Shared helpers for the paper/iPad "ชุดเขียน" worksheets (A4, write-on PDF)."""
-import math, os, subprocess
+import math, os, re, subprocess
 
 FONTDIR = '/home/claude/work/paper/node_modules/@fontsource/sarabun/files'
 
@@ -31,14 +31,12 @@ table.pf td.w { width: 16mm; border-bottom: none; font-weight: 700; } table.pf t
 .step { margin: 1mm 0 1mm 4mm; } .ans { font-weight: 700; }
 .blank { display: inline-block; min-width: 22mm; border-bottom: 1.4px solid #000; height: 1.1em; vertical-align: bottom; }
 .blank.l { min-width: 55mm; }
-.space { border: 1.2px dashed #888; border-radius: 2mm; margin: 2mm 0; }
-/* 9 Dec 2026 (father): she writes slanted in an empty box, so every write-in area gets ruled lines (11 mm, #888, the spacing of the feedback lines she liked: father 12 Dec 14:58; was 9 mm #a8a8a8);
-   space(mm, draw=True) keeps a box blank for drawing a figure. Table cells: lines only on big write-in cells
-   (class "wr", 2+ lines of writing); small one-answer cells stay plain (father, 9 Dec 11:28). */
-.space, td.wr { background-image: repeating-linear-gradient(to bottom, transparent 0,
-  transparent calc(11mm - 1px), #888 calc(11mm - 1px), #888 11mm); background-origin: content-box;
-  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.space.draw { background-image: none; }
+.space { margin: 2mm 0; overflow: hidden; }
+/* 12 Dec 2026 (father, photo of a PDF): ruled lines drawn as a CSS gradient came out uneven in PDF viewers, and the dashed box
+   around them looked odd. Now a write-in area is plain lines only: real elements, 11 mm apart, #888, like the feedback page
+   she liked. space(mm, draw=True) is still a dashed blank box for drawing a figure; td.wr cells get the same real lines. */
+.rl div, td.wr div.rl1 { height: 11mm; border-bottom: 1px solid #888; }
+.space.draw { border: 1.2px dashed #888; border-radius: 2mm; }
 .feel { font-size: 12pt; margin-top: 1.5mm; } .small { font-size: 11pt; color: #333; }
 .fig { margin: 1mm 0; } .fig svg { width: 80mm; height: auto; }
 .timebox { display: inline-block; border: 1.4px solid #000; width: 30mm; height: 9mm; vertical-align: middle; margin: 0 3mm; }
@@ -57,14 +55,23 @@ def page(hdr, body):
     return f'<div class="page"><div class="hdr"><span>{hdr[0]}</span><span>{hdr[1]}</span></div>{body}</div>'
 
 
+def _wr(m):
+    h = re.search(r'height:\s*(\d+)mm', m.group(1) or '')
+    n = max(1, int(h.group(1)) // 11) if h else 2
+    return f'<td class="wr"{m.group(1) or ""}>' + '<div class="rl1"></div>' * n + '</td>'
+
+
 def doc(title, pages):
+    body = re.sub(r'<td class="wr"((?: style="[^"]*")?)></td>', _wr, "".join(pages))
     return (f'<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>{title}</title>'
-            f'<style>{fontcss()}{CSS}</style></head><body>{"".join(pages)}</body></html>')
+            f'<style>{fontcss()}{CSS}</style></head><body>{body}</body></html>')
 
 
 def space(mm, draw=False):
-    """write-in area with ruled lines (9 mm apart); draw=True = blank box for drawing a figure"""
-    return f'<div class="space{" draw" if draw else ""}" style="height:{mm}mm"></div>'
+    """write-in area = plain ruled lines 11 mm apart (no box); draw=True = dashed blank box for drawing a figure"""
+    if draw:
+        return f'<div class="space draw" style="height:{mm}mm"></div>'
+    return f'<div class="space rl">' + '<div></div>' * max(1, int(mm // 11)) + '</div>'
 
 
 def to_pdf(files):

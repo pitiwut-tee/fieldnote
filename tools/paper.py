@@ -51,7 +51,7 @@ table.sl td:last-child { letter-spacing: 2mm; }
 .timebox { display: inline-block; border: 1.5px solid #000; width: 32mm; height: 10mm; vertical-align: middle; margin: 0 4mm; }
 .grid { border-collapse: collapse; width: 100%; font-size: 12pt; } .grid td, .grid th { border: 1px solid #000; padding: 1.2mm 2mm; text-align: center; }
 .grid td.c { font-size: 13pt; letter-spacing: 1mm; }
-.space { border: 1px dashed #aaa; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(11mm - 1px), #888 calc(11mm - 1px), #888 11mm); -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* 9 Dec 2026: ruled write-in space (father) */ .feel { margin-top: 2mm; font-size: 11.5pt; }
+.space { overflow: hidden; } .space div { height: 11mm; border-bottom: 1px solid #888; } /* 12 Dec 2026: plain real lines 11 mm, no box (gradient lines were uneven in PDF viewers) */ .feel { margin-top: 2mm; font-size: 11.5pt; }
 .lines div { border-bottom: 1px solid #888; height: 11mm; }
 .k { font-size: 10.5pt; line-height: 1.45; } .k .item { margin-bottom: 3mm; border-bottom: 1px solid #ccc; padding-bottom: 2mm; }
 .ans { font-weight: 700; font-size: 13pt; } .meta { color: #333; font-size: 9.5pt; } ul { margin: 1mm 0 1mm 5mm; padding-left: 4mm; }
@@ -114,7 +114,7 @@ def student(paper, S, perm):
         if it.get('proof') == 'school': h = 98
         p.append(f'''<div class="page"><div class="hdr"><span>{S["title"]} · ตอนที่ 2{tag}</span><span class="code">{code}-{it["n"]}</span></div>
 <div class="q">{it["q"]}</div>{figure(it)}{parts}{note}{proof}
-<div class="space" style="height:{h}mm;margin-top:3mm"></div>
+<div class="space" style="margin-top:3mm">{"<div></div>" * max(1, int(h // 11))}</div>
 <div class="feel">ข้อนี้ฉันรู้สึกว่า (วง 1 คำ): &nbsp; เข้าใจ &nbsp; · &nbsp; ไม่แน่ใจ &nbsp; · &nbsp; ไม่รู้จะเริ่มยังไง</div></div>''')
     # reflection
     p.append(f'''<div class="page"><div class="hdr"><span>{S["title"]}</span><span>หน้าสุดท้าย</span></div>
