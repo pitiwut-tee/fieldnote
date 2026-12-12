@@ -1090,6 +1090,11 @@ other Drive folders. Upload: `create_file` with `base64Content "sha256:<hex>:<ab
   write-in area is plain real lines, no box: `space(mm)` = stacked 11 mm divs with a bottom border; `td.wr` cells get the same
   lines (injected in `doc()`); `paper.py` `.space` likewise; `space(mm, draw=True)` stays a dashed blank box for figures. Never
   draw ruled lines with a CSS gradient again. The six files above were rebuilt again and replaced on PC + Drive.
+- **english.html answer leak fixed (father, 12 Dec 16:44):** some Thai meanings carry an English note ("ลงถึงพื้น ลงจอด (land →
+  landed)", "(อดีต threw)"), and spelling / Thai→English / meaning items showed it, giving the answer away. `thQ()` strips any bracket
+  holding Latin letters wherever a Thai meaning is part of a question; the full note still shows after answering and on flashcards.
+  Rule: never put the English answer (or its base form) inside a Thai gloss that a question displays. Note: another chat extended
+  english.html the same day (commit 3e7f5b8); the old builder in /home/claude/work/eng is stale, so edit the committed file directly.
 
 ## Paper sets inside the practice pages + Chinese stroke writing (father, 12 Dec 2026 16:25; chat "ย้ายแบบฝึกจีน อังกฤษ เข้าแอป")
 The student prefers practising in the app to PDFs. For Chinese and English every paper item now also runs in the pages
