@@ -146,6 +146,8 @@ math-parallel-1 (Z / C / F with 62°/118° figures, zigzag); remaining six are n
   Tabs (17 Nov): **หน้าแรกของพ่อ** (first; his one-page dashboard, see "Father's front page" below) · สถานะและบันทึกงาน
   (needs table, numbers, decisions, log) · 10 นาทีกับพ่อ · ทดลองที่บ้าน N.
   Since 24 Nov also **คิวสำรอง (หลัง ธ.ค.)** (tab id `3eeff4a8-2539`): work parked by the December focus, with why and when.
+  Since 12 Dec also **ทางเลือกโรงเรียน** (tab id `c1c707f2-3210`): backup-school research (entry rules, dates, effect on the
+  plan, open decisions). School names and targets stay in that private tab, never in this public repo.
 - Parent page (private artifact): https://claude.ai/artifact/59fiBfcRgbyEEC7mhXwqVR holds her results and his approvals.
 - Student page: GitHub Pages of the repo `pitiwut-tee/fieldnote`.
 
