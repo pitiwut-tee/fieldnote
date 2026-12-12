@@ -83,9 +83,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest("[data-en]"); if
 
 /* ---------- item makers: reading-writing ---------- */
 function mkSent(s){ const [u,a,t,d,th]=s; return {type:"mc",kind:"เติมคำในประโยค",key:"w:"+a,word:a,stem:`<div class="en">${esc(t).replace("___","<span class='gap'>&nbsp;?&nbsp;</span>")}</div>`,q:"คำไหนเติมแล้วถูกทั้งความหมายและไวยากรณ์",opts:[a,...d],ans:a,why:th,full:t.replace("___",a)}; }
-function mkMeaning(x){ return {type:"mc",kind:"ความหมาย",key:"w:"+x.w,word:x.w,stem:`<div class="big">${esc(x.w)}</div>${sayLine(x.w)}`,q:"คำนี้แปลว่าอะไร",opts:[x.t,...sameUnit(x,3,"t").map(y=>y.t)],ans:x.w+" = "+x.t,thopt:true}; }
-function mkReverse(x){ return {type:"mc",kind:"คำอังกฤษ",key:"w:"+x.w,word:x.w,stem:`<div class="big" style="font-size:24px">${esc(x.t)}</div>`,q:"คำภาษาอังกฤษคือข้อไหน",opts:[x.w,...sameUnit(x,3,"w").map(y=>y.w)],ans:x.w}; }
-function mkSpell(x){ return {type:"spell",kind:"สะกดคำ",key:"w:"+x.w,word:x.w,stem:`<div class="big" style="font-size:24px">${esc(x.t)}</div>`,q:`พิมพ์คำภาษาอังกฤษ (ขึ้นต้นด้วย <b>${esc(x.w[0])}</b> มี ${x.w.length} ตัวอักษร)`,ok:[x.w],ans:x.w}; }
+/* 12 Dec: a Thai meaning may carry an English note in brackets, e.g. "(land → landed)"; it gives the answer away in
+   spelling / reverse / meaning items, so questions show the Thai without it; the full note appears after answering. */
+function thQ(s){ return String(s).replace(/\s*\([^()]*[A-Za-z][^()]*\)/g,"").trim(); }
+function mkMeaning(x){ return {type:"mc",kind:"ความหมาย",key:"w:"+x.w,word:x.w,stem:`<div class="big">${esc(x.w)}</div>${sayLine(x.w)}`,q:"คำนี้แปลว่าอะไร",opts:[thQ(x.t),...sameUnit(x,3,"t").map(y=>thQ(y.t))],ans:x.w+" = "+x.t,thopt:true}; }
+function mkReverse(x){ return {type:"mc",kind:"คำอังกฤษ",key:"w:"+x.w,word:x.w,stem:`<div class="big" style="font-size:24px">${esc(thQ(x.t))}</div>`,q:"คำภาษาอังกฤษคือข้อไหน",opts:[x.w,...sameUnit(x,3,"w").map(y=>y.w)],ans:x.w}; }
+function mkSpell(x){ return {type:"spell",kind:"สะกดคำ",key:"w:"+x.w,word:x.w,stem:`<div class="big" style="font-size:24px">${esc(thQ(x.t))}</div>`,q:`พิมพ์คำภาษาอังกฤษ (ขึ้นต้นด้วย <b>${esc(x.w[0])}</b> มี ${x.w.length} ตัวอักษร)`,ok:[x.w],ans:x.w}; }
 function rwRound(mode){ const ws=words(); const S=D.SENT.filter(s=>DB.units.includes(s[0])); const it=[];
  if(mode==="spell"){ wpick(ws,10,x=>"w:"+x.w).forEach(x=>it.push(mkSpell(x))); return it; }
  if(mode==="miss"){ const bad=WALL.filter(x=>(DB.words["w:"+x.w]||{}).w>0).sort((a,b)=>DB.words["w:"+b.w].w-DB.words["w:"+a.w].w).slice(0,12);
@@ -146,8 +149,8 @@ function cgOthers(x,n,f){ const same=shuffle(CGW.filter(y=>y.w!==x.w&&y.p===x.p)
 function hl(s){ return esc(s).replace(/\*(.+?)\*/g,"<u><b>$1</b></u>"); }
 function mkCtx(x,en){ const [s,th]=pick(x.s); const form=(s.match(/\*(.+?)\*/)||[,x.w])[1];
  return {type:"mc",kind:en?"ความหมายในประโยค (ตัวเลือกอังกฤษ)":"ความหมายในประโยค",key:"c:"+x.w,word:x.w,stem:`<div class="en">${hl(s)}</div>`,
-  q:`คำที่ขีดเส้นใต้ <b>${esc(form)}</b> หมายถึงข้อไหน`,opts:[en?x.e:x.t,...cgOthers(x,3,en?"e":"t")],ans:`${x.w} = ${x.t}`,why:th,full:"",thopt:!en}; }
-function mkCgWord(x){ return {type:"mc",kind:"คำศัพท์",key:"c:"+x.w,word:x.w,stem:`<div class="big">${esc(x.w)}</div>${sayLine(x.w)}`,q:"คำนี้แปลว่าอะไร",opts:[x.t,...cgOthers(x,3,"t")],ans:`${x.w} = ${x.t}`,why:x.e,thopt:true}; }
+  q:`คำที่ขีดเส้นใต้ <b>${esc(form)}</b> หมายถึงข้อไหน`,opts:[en?x.e:thQ(x.t),...cgOthers(x,3,en?"e":"t").map(s=>thQ(s))],ans:`${x.w} = ${x.t}`,why:th,full:"",thopt:!en}; }
+function mkCgWord(x){ return {type:"mc",kind:"คำศัพท์",key:"c:"+x.w,word:x.w,stem:`<div class="big">${esc(x.w)}</div>${sayLine(x.w)}`,q:"คำนี้แปลว่าอะไร",opts:[thQ(x.t),...cgOthers(x,3,"t").map(s=>thQ(s))],ans:`${x.w} = ${x.t}`,why:x.e,thopt:true}; }
 function mkCgQ(i){ const [q,o,th]=D.CG_Q[i]; return {type:"mc",kind:"เนื้อเรื่อง",key:"q:"+i,stem:`<div class="en">${esc(q)}</div>`,q:"เลือกคำตอบที่ถูกตามเรื่อง",opts:o,ans:o[0],why:th}; }
 function cgRound(mode){ const it=[]; const key=x=>"c:"+x.w;
  if(mode==="cgmiss"){ const bad=CGW.filter(x=>(DB.words[key(x)]||{}).w>0); wpick(bad,Math.min(12,bad.length),key).forEach((x,i)=>it.push(i%2?mkCtx(x,true):mkCtx(x,false)));
