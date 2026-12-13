@@ -1165,4 +1165,10 @@ key (they were blind-checked when the PDFs were made); items written in this cha
   (เสฐียรโกเศศ, นาคะประทีป, นายตำรา ณ เมืองใต้, ศรีปราชญ์), Pali/Sanskrit/Khmer markers. Built (blind-checked, all matched):
   "10 ซ่อมก่อนสอบวิทย์" (tools/worksheets/fix13.py: ppm↔%, stock volume, distil for pure water, Rf) and "11 ไทย ซ่อมก่อนสอบ"
   (outside the repo, /home/claude/work/th/th3.py: 3 tables + 15 new MC), both in 13 อาทิตย์ (PC + Drive).
+- **science.html, "ทวนวิทย์ก่อนสอบ" (father, 13 Dec 16:22; DONE same day):** a separate page like english.html (repo root, GitHub
+  Pages, no parent-page records). 25 items, one key idea each, in midterm order (solutions → solubility / จุ-มี / crystals →
+  concentration % / ppm / dilution / stock volume / mixing → energy → every separation method → a written separation plan with a
+  model table to self-check); answer shows ✅ + 💡 หลักสำคัญ + working at once; ⚠️ "เคยพลาด" tags quote her real slips of 7–13 Dec
+  without blame; end page lists the wrong items' key ideas, "📋 คัดลอกผล", and a one-page "หลักสำคัญทั้งหมด" for the exam morning.
+  Own items, blind-checked (24/24 MC + plan matched; 4 wording fixes). It replaces sheet "10 ซ่อมก่อนสอบวิทย์" (she may skip it).
 
