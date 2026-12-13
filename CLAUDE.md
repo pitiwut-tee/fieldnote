@@ -1155,4 +1155,14 @@ key (they were blind-checked when the PDFs were made); items written in this cha
 - **Cloze answer leak fixed (father, 13 Dec 15:48):** in english.html reading-skills cloze items (`mkRsCloze`), the answer screen of
   ONE blank showed the whole story with every blank filled (`full`), so she saw the rest of the answers. Now `clozeSent(c,j)` shows only
   the sentence holding that blank; other blanks in it stay "(n) ____". Rule: an answer screen reveals only the item just answered.
+- **Sun 13 Dec results read (Drive "3 ส่งงาน", 4 files; our own items: a trend, never readiness).** Science round-2 mock (alone,
+  13:41–15:07 = 86 min vs 50): MC 14/15 (only 14 wrong: 250 ppm → "2.5%", divided by 100); written ≈ 15/19 vs ≈ 3/19 on 7 Dec:
+  W1 (ก) 266 ✓, (ข) 380 × 95 ÷ 100 (should be 266 × 100 ÷ 95 = 280; father explained afterwards), (ค) follows through; W2 filter ✓,
+  separating funnel ✓, step 3 "ตกผลึก" again for pure water (same as ว2 on 10 Dec: needs distillation); W3 boss 7/7 ((ค) with the
+  father guiding the idea, her own working). Confidence: 1–10 "มั่นใจ" all right; her words: ready = separation/concentration MC,
+  repair = Rf, ppm, the written items the father helped with. Thai: ปรนัยเพิ่ม 23/31 in 6 min (rushed: "มัจฉา = ลิง"); ดอกสร้อย ตอน ก
+  9/18, matching ~10/10, short answers blank; คำยืม 16/18 + reading 12/12, grouping swapped จมูก / ปัญญา / ฤดู. Weak: who-did-what
+  (เสฐียรโกเศศ, นาคะประทีป, นายตำรา ณ เมืองใต้, ศรีปราชญ์), Pali/Sanskrit/Khmer markers. Built (blind-checked, all matched):
+  "10 ซ่อมก่อนสอบวิทย์" (tools/worksheets/fix13.py: ppm↔%, stock volume, distil for pure water, Rf) and "11 ไทย ซ่อมก่อนสอบ"
+  (outside the repo, /home/claude/work/th/th3.py: 3 tables + 15 new MC), both in 13 อาทิตย์ (PC + Drive).
 
