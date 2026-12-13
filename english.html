@@ -122,7 +122,11 @@ function rsPassHtml(p){ return `<div class="pass"><b>${esc(p.title)}</b>${p.text
 function mkRsQ(p,j){ const [q,o,why]=p.qs[j]; return {type:"mc",kind:"อ่านเรื่อง · "+p.title,key:"r:"+p.id+"-"+j,stem:rsPassHtml(p),q:`<div class="en" style="font-size:19px">${esc(q)}</div>`,opts:o,ans:o[0],why,thopt:true}; }
 function mkRsCtx(c,i){ const [src,s,o,why]=c; return {type:"mc",kind:"เดาความหมายจากคำรอบๆ",key:"r:x"+i,stem:`<div class="en">${hl(s)}</div>`,q:"คำที่ขีดเส้นใต้แปลว่าอะไร",opts:o,ans:(s.match(/\*(.+?)\*/)||[,""])[1]+" = "+o[0],why,thopt:true}; }
 function rsClozeHtml(c,cur){ return `<div class="pass"><b>${esc(c.title)}</b><p>${esc(c.text).replace(/\[(\d+)\]/g,(m,n)=>+n===cur?`<span class="gap sel">(${n}) ?</span>`:`<span class="mute">(${n}) ____</span>`)}</p></div>`; }
-function mkRsCloze(c,j){ const [o,why]=c.blanks[j]; return {type:"mc",kind:"เติมคำในช่องว่าง · "+c.title,key:"r:"+c.id+"-"+j,stem:rsClozeHtml(c,j+1),q:`เลือกคำเติมช่อง (${j+1})`,opts:o,ans:`(${j+1}) ${o[0]}`,why,full:c.text.replace(/\[(\d+)\]/g,(m,n)=>c.blanks[n-1][0][0])}; }
+function mkRsCloze(c,j){ const [o,why]=c.blanks[j]; return {type:"mc",kind:"เติมคำในช่องว่าง · "+c.title,key:"r:"+c.id+"-"+j,stem:rsClozeHtml(c,j+1),q:`เลือกคำเติมช่อง (${j+1})`,opts:o,ans:`(${j+1}) ${o[0]}`,why,full:clozeSent(c,j)}; }
+/* after answering blank j, show only the sentence that holds blank j (other blanks stay "____"): never the whole filled story */
+function clozeSent(c,j){ const t=c.text.replace(/\[(\d+)\]/g,(m,n)=>+n===j+1?"\u0001"+c.blanks[j][0][0]+"\u0002":"("+n+") ____");
+ const ss=t.match(/[^.!?]*[.!?]+["')]?|[^.!?]+$/g)||[t]; const hit=ss.find(x=>x.includes("\u0001"))||t;
+ return hit.trim().replace("\u0001","").replace("\u0002",""); }
 function mkRsFo(f,i){ const [src,s,a,why]=f; const F="Fact (ข้อเท็จจริง)", O="Opinion (ความคิดเห็น)"; return {type:"mc",kind:"Fact หรือ Opinion",key:"r:f"+i,stem:`<div class="en">${esc(s)}</div>`,q:"ประโยคนี้เป็นข้อเท็จจริงหรือความคิดเห็น",opts:a==="F"?[F,O]:[O,F],ans:a==="F"?F:O,why,thopt:true}; }
 function mkRsOpn(o){ return {type:"free",kind:"เขียนความเห็น",stem:`<div class="en">${esc(o[1])}</div>`,q:"เขียน 3–4 ประโยค ใช้ <b>In my opinion, … · First, … · Second, …</b>",sample:o[2]}; }
 function rsRound(mode){ const it=[];

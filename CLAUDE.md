@@ -1152,3 +1152,7 @@ key (they were blind-checked when the PDFs were made); items written in this cha
   shows "👀 เจอแล้ว X/Y คำ" (English อ่านเขียน for the ticked units, นอกเวลา, Chinese for the ticked groups). Measured in the browser:
   English 4 rounds to all 51 (16/32/45/51), นอกเวลา 5, spelling-only 6, Chinese 7. Stats are per device + browser (localStorage);
   "📋 คัดลอกผล" never feeds the pick. Pages are not in verify.js; test by playing rounds in Playwright.
+- **Cloze answer leak fixed (father, 13 Dec 15:48):** in english.html reading-skills cloze items (`mkRsCloze`), the answer screen of
+  ONE blank showed the whole story with every blank filled (`full`), so she saw the rest of the answers. Now `clozeSent(c,j)` shows only
+  the sentence holding that blank; other blanks in it stay "(n) ____". Rule: an answer screen reveals only the item just answered.
+
