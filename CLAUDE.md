@@ -1172,3 +1172,14 @@ key (they were blind-checked when the PDFs were made); items written in this cha
   without blame; end page lists the wrong items' key ideas, "📋 คัดลอกผล", and a one-page "หลักสำคัญทั้งหมด" for the exam morning.
   Own items, blind-checked (24/24 MC + plan matched; 4 wording fixes). It replaces sheet "10 ซ่อมก่อนสอบวิทย์" (she may skip it).
 
+
+## Practice pages 15 Dec 2026 (father, night before the Thu 17 exams)
+- **social.html** (repo root, like science.html; localStorage `socreview.v1`): 6 topics with a summary + MC each (geography skills,
+  Europe ×3, Buddhism, the Christian liturgical year from this term's worksheet); 🎲 random 30, ❌ missed. Blind-checked. Her
+  Christian-studies worksheet (she asked an AI, then wrote) was checked: 20/20 right. Never write the school, teacher or her name.
+- **chinese.html writing:** no stroke-order checking (the exam does not check it). Free canvas with the faint character behind from
+  the start (`HW_GHOST`), hide/show, undo, clear; no score; she judges herself.
+- **english.html นอกเวลา:** the exam asks about the STORY in English (MC + short written answers), not word meanings. Story bank:
+  `D.CG_Q` 54 MC [q, opts, thai, chapter] and `D.CG_W` 15 written [q, sample, thai, [[point, regex]], chapter]; modes cgmix2
+  (12 MC + 3 written, main), cgstory (random 15), cgall (by chapter), cgwrite (8 written). A `free` item with `points` shows key
+  points + sample instead of the opinion checklist. Vocabulary modes stay as secondary. Blind check 15 Dec: 54/54 matched.

@@ -154,9 +154,73 @@ function g4tRound(mode){ const all=RS.G4T.map((x,i)=>[x,i]);
 
 /* ---------- screens ---------- */
 const app=document.getElementById("app"); let R=null;
-const MODE_NAME={mix:"อ่านเขียน ฝึกรวม",spell:"อ่านเขียน สะกดคำ",miss:"อ่านเขียน คำที่เคยพลาด",pass:"อ่านเขียน เติมคำในเรื่อง",g4mix:"อังกฤษ 4 ฝึกรวม",verbs:"อังกฤษ 4 กริยา 3 ช่อง",g4miss:"อังกฤษ 4 ข้อที่เคยพลาด",cgmix:"นอกเวลา ฝึกรวม",cgctx:"นอกเวลา ความหมายในประโยค",cgstory:"นอกเวลา เนื้อเรื่อง",cgmiss:"นอกเวลา คำที่เคยพลาด",rspdf:"อ่านเขียน ทักษะอ่าน (ชุดกระดาษ)",rsmix:"อ่านเขียน ทักษะอ่าน รอบผสม",rsopn:"อ่านเขียน เขียนความเห็น",g4chk:"อังกฤษ 4 ข้อเช็ก 10 ข้อ (ใบสรุป)",g4type:"อังกฤษ 4 พิมพ์คำในช่อง"};
+const MODE_NAME={cgmix2:"นอกเวลา เนื้อเรื่องรวม",cgall:"นอกเวลา choice ทั้งหมด",cgwrite:"นอกเวลา ตอบแบบเขียน",mix:"อ่านเขียน ฝึกรวม",spell:"อ่านเขียน สะกดคำ",miss:"อ่านเขียน คำที่เคยพลาด",pass:"อ่านเขียน เติมคำในเรื่อง",g4mix:"อังกฤษ 4 ฝึกรวม",verbs:"อังกฤษ 4 กริยา 3 ช่อง",g4miss:"อังกฤษ 4 ข้อที่เคยพลาด",cgmix:"นอกเวลา ฝึกรวม",cgctx:"นอกเวลา ความหมายในประโยค",cgstory:"นอกเวลา เนื้อเรื่อง",cgmiss:"นอกเวลา คำที่เคยพลาด",rspdf:"อ่านเขียน ทักษะอ่าน (ชุดกระดาษ)",rsmix:"อ่านเขียน ทักษะอ่าน รอบผสม",rsopn:"อ่านเขียน เขียนความเห็น",g4chk:"อังกฤษ 4 ข้อเช็ก 10 ข้อ (ใบสรุป)",g4type:"อังกฤษ 4 พิมพ์คำในช่อง"};
 
 // ---- นอกเวลา: The Canterville Ghost ----
+/* Story questions (father, 15 Dec 2026: the real exam asks about the story in English, multiple choice + short written
+   answers, not word meanings in new sentences). Our own questions from the class reader; blind-checked 15 Dec.
+   CG_Q: [question, [answer, d1, d2, d3], Thai note, chapter]. CG_W: [question, sample answer, Thai, [[point, regex]...], chapter]. */
+D.CG_Q=D.CG_Q.map((q,i)=>q.length>3?q:[q[0],q[1],q[2],[1,1,2,2,3,3,4,4,5,5,6,6][i]||1]).concat([
+ ["Where did Mr Otis come from?",["America","England","Wales","Scotland"],"คุณโอทิสเป็นนักธุรกิจชาวอเมริกัน",1],
+ ["What did Lord Canterville say happened to the Duchess of Bolton?",["Two skeleton hands were put on her shoulders.","She saw a black dog in the garden.","She fell down the stairs.","She heard music in the library."],"มือโครงกระดูกสองข้างวางบนไหล่ของเธอ เธอป่วยมาหลายปี",1],
+ ["What did Mr Otis say he would do if there really was a ghost?",["send it home to America, where people would pay to see it","ask a doctor to help it","sell the house again","call the police"],"จะส่งผีไปอเมริกา ให้คนจ่ายเงินดู",1],
+ ["How old was Virginia?",["fifteen","twelve","eighteen","ten"],"เวอร์จิเนียอายุ 15 ปี",1],
+ ["What was Washington famous for at the London parties?",["his fine dancing","his singing","his cooking","his horse-riding"],"วอชิงตันมีชื่อเสียงเรื่องเต้นรำเก่ง",1],
+ ["Who asked Virginia to marry him after he saw her on horseback?",["the young Duke of Cheshire","Lord Canterville","Washington","Sir Simon"],"ดยุกหนุ่มแห่งเชสเชอร์ แต่ครอบครัวส่งเขากลับไปโรงเรียน",1],
+ ["Who was waiting for the family at the door of Canterville Chase?",["Mrs Umney, the housekeeper","Lord Canterville","the young Duke","a doctor"],"นางอัมนีย์ แม่บ้าน ใส่ชุดดำรออยู่",1],
+ ["Whose blood was the stain on the library floor, according to Mrs Umney?",["Lady Eleanore de Canterville","the Duchess of Bolton","Mrs Umney","Lady Stutfield"],"เลือดของเลดี้เอเลนอร์ ภรรยาที่เซอร์ไซมอนฆ่า",1],
+ ["When did Sir Simon kill his wife?",["in 1575","in 1752","in 1890","in 1500"],"ปี 1575 (1752 คือปีที่ลอร์ดออกัสตัสยิงตัวเอง · 1890 คือปีที่เวอร์จิเนียแต่งงาน)",1],
+ ["What did Washington use on the bloodstain?",["Pinkerton's Famous Stain Cleaner","Tammany's Sun Oil","Dr Dobell's medicine","water and soap"],"น้ำยาขจัดคราบของพิงเคอร์ตัน",1],
+ ["What did Mr Otis say to stop Mrs Umney from fainting again?",["She would have to pay money if she fainted.","He gave her medicine.","He sent her home.","He threw water on her face."],"บอกว่าเป็นลมต้องจ่ายเงิน เหมือนทำถ้วยแตก",1],
+ ["What happened every morning after Washington cleaned the floor?",["The bloodstain was there again.","The ghost wrote a letter.","Mrs Umney fainted.","The library door was open."],"คราบเลือดกลับมาทุกเช้า แม้ล็อกหน้าต่างและประตู",2],
+ ["What did the ghost look like when Mr Otis first saw him?",["an old man with red eyes and heavy chains","a big black dog","a young man in armour","a woman in a white dress"],"ชายแก่ตาแดงเหมือนไฟ ผมยาวสกปรก โซ่ที่แขนขา",2],
+ ["What did the ghost do with the bottle of oil?",["He knocked it on to the floor.","He drank it.","He used it at once.","He gave it to Virginia."],"ผีโกรธ ปัดขวดตกพื้น",2],
+ ["How long had the ghost frightened people at Canterville?",["three hundred years","thirty years","nine years","one hundred years"],"300 ปี",2],
+ ["Who was the only person who did not laugh at the colour of the bloodstain?",["Virginia","Washington","Mrs Otis","the twins"],"เวอร์จิเนียไม่หัวเราะ เพราะผีขโมยสีของเธอ",3],
+ ["What happened when the ghost tried to put on the suit of armour?",["It was too heavy, and it fell to the floor with a loud crash.","It fitted him well and he frightened everyone.","The twins hid it.","Mr Otis bought it from him."],"ชุดเกราะหนักเกินไป ล้มดังโครม",3],
+ ["What did the twins shoot at the ghost?",["little balls of paper","stones","water","nutshells"],"ยิงลูกกระดาษด้วยปืนเป่า (pea-shooter)",3],
+ ["What did Mrs Otis bring the ghost?",["Dr Dobell's stomach medicine","a sandwich","a candle","a pillow"],"ยาแก้ปวดท้องของ ดร.โดเบลล์",3],
+ ["What did the ghost begin to turn himself into?",["a big black dog","a bird","a horse","a skeleton in armour"],"สุนัขดำตัวใหญ่ (มุกเด่นของผี) แต่ได้ยินเสียงฝาแฝดจึงหายไป",3],
+ ["Where did the ghost drop his knife when he ran from the 'second ghost'?",["into one of Mr Otis's shoes","into the fireplace","out of the window","on the library floor"],"ทิ้งมีดลงในรองเท้าของคุณโอทิส",3],
+ ["What was written on the paper on the 'second ghost'?",["The Otis Ghost. The only true and real ghost.","Welcome to Canterville Chase.","Go back to America!","When a golden girl has prayed for you."],"\"ผีโอทิส ผีจริงตัวเดียว ตัวอื่นปลอมหมด\"",3],
+ ["What did the ghost decide to stop doing in Chapter 4?",["putting the bloodstain on the library floor","walking in the passages","wearing his chains","living in the house"],"เลิกทำคราบเลือด เพราะครอบครัวไม่ต้องการ",4],
+ ["What did the ghost take from Mr Otis's bedroom?",["the bottle of Tammany's Sun Oil","a pair of shoes","a gun","some money"],"แอบเอาน้ำมันหยอดโซ่มาใช้ แล้วพบว่ามีประโยชน์จริง",4],
+ ["As which famous character did the ghost plan to visit the twins?",["the Duke With No Head","the Horseman of Death","the Black Dog","the Golden Girl"],"\"ดยุกไร้หัว\" แต่โดนเหยือกน้ำหล่นใส่",4],
+ ["What happened to the ghost after the jug of water fell on him?",["He was ill with a bad cold.","He laughed with the twins.","He broke his leg.","He left the house for ever."],"เปียกทั้งตัว วันต่อมาเป็นหวัด",4],
+ ["What was Washington holding when the ghost ran from the twins on the 19th of September?",["a big garden-syringe","a candle","a gun","a brush"],"กระบอกฉีดน้ำรดต้นไม้ ผีหนีเข้าเตาผิง",4],
+ ["What did Mr Otis write to Lord Canterville?",["that they thought the ghost had gone away","that he wanted to sell the house","that Virginia was missing","that the ghost was very rude"],"เขียนจดหมายบอกว่าคิดว่าผีไปแล้ว",4],
+ ["Why did the ghost never visit the young Duke?",["He was too frightened of the twins to go out.","He liked the Duke very much.","The Duke left the house.","Virginia asked him not to."],"ผีกลัวฝาแฝดเกินกว่าจะออกจากห้อง",4],
+ ["Why did Virginia go up the back stairs?",["A tree had made a big hole in her skirt, and she wanted to change it.","She wanted to find the ghost.","She was playing a trick.","Her mother called her."],"กระโปรงขาดเพราะกิ่งไม้ตอนขี่ม้า เลยแอบขึ้นบันไดหลังไปเปลี่ยน",5],
+ ["How did Sir Simon die?",["His wife's brothers locked him in a room without food or water.","He fell down the stairs.","He was ill for many years.","He was killed in a storm."],"พี่น้องของภรรยาขังไว้ไม่ให้กินไม่ให้ดื่มจนตาย",5],
+ ["What did Virginia offer the ghost when she heard he had no food?",["a sandwich","her paint box","some oil","a pillow"],"เสนอแซนด์วิช แต่ผีบอกว่าไม่กินอะไรแล้ว",5],
+ ["Why was Virginia angry with the ghost about her paints?",["He took her paints for the bloodstain, so she could not paint sunsets.","He broke her paint box.","He painted on her walls.","He gave her paints to the twins."],"ผีขโมยสีแดงไปทำคราบเลือด เธอวาดรูปพระอาทิตย์ตกไม่ได้",5],
+ ["How long had the ghost not slept?",["three hundred years","three nights","ten years","since the Otis family came"],"ไม่ได้นอนมา 300 ปี",5],
+ ["Where were the old words that told how peace would come to Canterville?",["on the library window","on the bloodstain","in a letter from Lord Canterville","on the secret door"],"เขียนอยู่ที่หน้าต่างห้องสมุด",5],
+ ["What did Mr Otis, Washington and the Duke do when Virginia was missing?",["They rode out on horses and looked in the woods and fields.","They called the police at once.","They went to sleep.","They waited in the library."],"ขี่ม้าออกตามหาในป่าและทุ่ง",6],
+ ["What did the family find in the little secret room?",["a skeleton chained to the wall, with a plate and a water jug too far away","a box of jewels and a letter","the twins hiding","a suit of armour"],"โครงกระดูกถูกล่ามโซ่ จานกับเหยือกน้ำอยู่ไกลเกินเอื้อม",6],
+ ["Who came from Wales for Sir Simon's funeral?",["Lord Canterville","the Duke of Cheshire's father","Mrs Umney","the Duchess of Bolton"],"ลอร์ดแคนเทอร์วิลล์มาจากเวลส์",6],
+ ["What did Virginia put on the ground next to Sir Simon?",["a cross made of beautiful white flowers","the box of jewels","a candle","her paint box"],"ไม้กางเขนทำจากดอกไม้สีขาว",6],
+ ["Why did Lord Canterville say Virginia could keep the jewels?",["Mr Otis bought the house and everything in it, and Virginia had been a wonderful friend to his family.","The jewels were not real.","He did not like jewels.","The ghost asked him to."],"ซื้อบ้านและทุกอย่างในบ้านไปแล้ว และเวอร์จิเนียเป็นเพื่อนที่ดีของครอบครัว",6],
+ ["When did Virginia marry the young Duke of Cheshire?",["in the spring of 1890","in 1575","the next day","in the summer of 1752"],"ฤดูใบไม้ผลิ ปี 1890",6],
+ ["What did the ghost help Virginia to understand?",["Life and Death, and that Love is stronger than both","how to paint","how to ride a horse","why Americans like old houses"],"ชีวิต ความตาย และความรักแข็งแกร่งกว่าทั้งสองอย่าง",6]
+]);
+D.CG_W=[
+ ["Why did Mr Otis buy Canterville Chase even though people said there was a ghost?","He did not believe in ghosts. He said that if there was a ghost, he would send it to America.","เขาไม่เชื่อเรื่องผี และบอกว่าถ้ามีผีจริงจะส่งไปอเมริกา",[["did not believe in ghosts",/believ|no ghost|not.*ghost/i],["send it to America",/america/i]],1],
+ ["What did Washington do to the bloodstain, and what happened next?","He cleaned it with Pinkerton's Famous Stain Cleaner. Then a storm began with lightning and thunder, and Mrs Umney fainted.","เช็ดด้วยน้ำยาพิงเคอร์ตัน แล้วเกิดพายุ ฟ้าแลบฟ้าร้อง นางอัมนีย์เป็นลม",[["cleaned it / Pinkerton",/clean|pinkerton/i],["storm / thunder",/storm|thunder|lightning/i],["Mrs Umney fainted",/faint/i]],1],
+ ["Why was the ghost so angry after he met Mr Otis?","Mr Otis was not afraid of him. He gave the ghost some oil for his noisy chains, and then the twins threw a pillow at his head.","คุณโอทิสไม่กลัว กลับให้น้ำมันหยอดโซ่ แล้วฝาแฝดยังขว้างหมอนใส่",[["not afraid",/not afraid|wasn.t afraid|no.*afraid/i],["oil for the chains",/oil/i],["pillow",/pillow/i]],2],
+ ["Why did the colour of the bloodstain change?","The ghost used Virginia's paints to make the bloodstain, because it was difficult to get real blood. When the red paint was gone, he used other colours.","ผีใช้สีวาดรูปของเวอร์จิเนียทำคราบเลือด พอสีแดงหมดก็ใช้สีอื่น",[["Virginia's paints",/paint/i]],3],
+ ["What was the 'second ghost', and who made it?","The twins made it. It was a white bed sheet, a brush and a turnip with holes in it, with a paper that said 'The Otis Ghost'.","ฝาแฝดทำผีปลอมจากผ้าปูที่นอน แปรง และหัวผักกาดเจาะรู",[["the twins",/twin/i],["sheet / turnip",/sheet|turnip|brush/i]],3],
+ ["Name two tricks the twins played on the ghost in Chapter 4.","They put butter on the top stair, so he fell down the stairs. They also put a heavy jug of water on their door, so it fell on him.","ทาเนยที่บันไดขั้นบนจนผีตกบันได และวางเหยือกน้ำให้หล่นใส่ (ตอบอย่างอื่นก็ได้: วางของในมุมมืด, กระโดดออกมาตะโกน BOO, โปรยเปลือกถั่ว)",[["two tricks (butter / water / BOO / nutshells)",/butter|stair|jug|water|boo|nut|corner/i]],4],
+ ["Why did the ghost stop trying to frighten the family?","The twins played so many tricks on him that he became tired, ill and afraid of them.","ฝาแฝดแกล้งจนผีเหนื่อย ป่วย และกลัว",[["the twins' tricks",/twin|trick/i],["tired / ill / afraid",/tired|ill|sick|afraid|frighten/i]],4],
+ ["How did Sir Simon die?","His wife's brothers locked him in a room without food or water until he died.","พี่น้องของภรรยาขังเขาไว้ ไม่ให้อาหารและน้ำจนตาย",[["wife's brothers",/brother/i],["locked / no food",/lock|food|water/i]],5],
+ ["Why did Virginia begin to feel sorry for the ghost?","He had not slept for three hundred years. He was lonely, unhappy and very tired.","ผีไม่ได้นอนมา 300 ปี เหงา ไม่มีความสุข และเหนื่อยมาก",[["not slept 300 years",/sleep|slept|300|three hundred/i],["lonely / unhappy / tired",/lonely|unhappy|sad|tired/i]],5],
+ ["What is the 'Garden of Death'?","It is a quiet place on the other side of the woods, with long grass and white flowers, where the ghost could sleep and have peace.","สถานที่เงียบสงบอีกฝั่งของป่า ที่ผีจะได้หลับพักอย่างสงบ",[["sleep / peace / rest",/sleep|peace|rest|quiet/i]],5],
+ ["What did the old words on the library window mean?","A girl had to pray and cry for the ghost. Then the house would be quiet and the ghost could have peace.","ต้องมีเด็กหญิงที่ดีมาสวดภาวนาและร้องไห้ให้ผี แล้วบ้านจะสงบ ผีจะได้พัก",[["pray",/pray/i],["cry",/cry|cried/i],["peace / quiet",/peace|quiet/i]],5],
+ ["What did the family find in the secret room?","They found a skeleton chained to the wall. A plate and a water jug were on the floor, but they were too far away for the skeleton to reach.","โครงกระดูกถูกล่ามกับกำแพง มีจานกับเหยือกน้ำที่อยู่ไกลเกินเอื้อม",[["skeleton",/skeleton/i],["chained",/chain/i]],6],
+ ["What did Virginia get from the ghost, and what did Lord Canterville say about it?","She got a box of beautiful jewels. Lord Canterville said that she could keep them, because Mr Otis bought the house and everything in it.","ได้กล่องเพชรพลอย ลอร์ดแคนเทอร์วิลล์บอกให้เก็บไว้ เพราะซื้อบ้านและทุกอย่างในบ้านไปแล้ว",[["box of jewels",/jewel/i],["she could keep them",/keep/i]],6],
+ ["Whom did Virginia marry, and when?","She married the young Duke of Cheshire (Cecil) in the spring of 1890.","แต่งงานกับดยุกหนุ่มแห่งเชสเชอร์ (เซซิล) ฤดูใบไม้ผลิปี 1890",[["Duke of Cheshire",/duke|cheshire|cecil/i],["1890",/1890/]],6],
+ ["What did Virginia learn from Sir Simon?","He helped her to understand about Life and Death, and that Love is stronger than both.","เข้าใจเรื่องชีวิตและความตาย และความรักแข็งแกร่งกว่าทั้งสองอย่าง",[["Life and Death",/life|death/i],["Love is stronger",/love/i]],6]
+];
 const CGW=(D.CG||[]).map(([w,t,e,p,s])=>({w,t,e,p,s}));
 function cgOthers(x,n,f){ const same=shuffle(CGW.filter(y=>y.w!==x.w&&y.p===x.p)), other=shuffle(CGW.filter(y=>y.w!==x.w&&y.p!==x.p)); return same.concat(other).slice(0,n).map(y=>y[f]); }
 function hl(s){ return esc(s).replace(/\*(.+?)\*/g,"<u><b>$1</b></u>"); }
@@ -164,21 +228,27 @@ function mkCtx(x,en){ const [s,th]=pick(x.s); const form=(s.match(/\*(.+?)\*/)||
  return {type:"mc",kind:en?"ความหมายในประโยค (ตัวเลือกอังกฤษ)":"ความหมายในประโยค",key:"c:"+x.w,word:x.w,stem:`<div class="en">${hl(s)}</div>`,
   q:`คำที่ขีดเส้นใต้ <b>${esc(form)}</b> หมายถึงข้อไหน`,opts:[en?x.e:thQ(x.t),...cgOthers(x,3,en?"e":"t").map(s=>thQ(s))],ans:`${x.w} = ${x.t}`,why:th,full:"",thopt:!en}; }
 function mkCgWord(x){ return {type:"mc",kind:"คำศัพท์",key:"c:"+x.w,word:x.w,stem:`<div class="big">${esc(x.w)}</div>${sayLine(x.w)}`,q:"คำนี้แปลว่าอะไร",opts:[thQ(x.t),...cgOthers(x,3,"t").map(s=>thQ(s))],ans:`${x.w} = ${x.t}`,why:x.e,thopt:true}; }
-function mkCgQ(i){ const [q,o,th]=D.CG_Q[i]; return {type:"mc",kind:"เนื้อเรื่อง",key:"q:"+i,stem:`<div class="en">${esc(q)}</div>`,q:"เลือกคำตอบที่ถูกตามเรื่อง",opts:o,ans:o[0],why:th}; }
+function mkCgQ(i){ const [q,o,th,ch]=D.CG_Q[i]; return {type:"mc",kind:"เนื้อเรื่อง บทที่ "+ch,key:"q:"+i,stem:`<div class="en">${esc(q)}</div>`,q:"เลือกคำตอบที่ถูกตามเรื่อง",opts:o,ans:o[0],why:th}; }
+function mkCgW(i){ const [q,sample,th,pts]=D.CG_W[i]; return {type:"free",kind:"เนื้อเรื่อง ตอบแบบเขียน",key:"w:"+i,stem:`<div class="en">${esc(q)}</div>`,q:"ตอบเป็นภาษาอังกฤษ 1–2 ประโยค",sample,th,points:pts,minw:2}; }
 function cgRound(mode){ const it=[]; const key=x=>"c:"+x.w;
+ if(mode==="cgmix2"){ shuffle(D.CG_Q.map((q,i)=>i)).slice(0,12).forEach(i=>it.push(mkCgQ(i))); const ws=shuffle(D.CG_W.map((q,i)=>i)).slice(0,3); return shuffle(it).concat(ws.map(mkCgW)); }
+ if(mode==="cgall") return D.CG_Q.map((q,i)=>i).sort((a,b)=>D.CG_Q[a][3]-D.CG_Q[b][3]).map(mkCgQ);
+ if(mode==="cgwrite") return shuffle(D.CG_W.map((q,i)=>i)).slice(0,8).map(mkCgW);
  if(mode==="cgmiss"){ const bad=CGW.filter(x=>(DB.words[key(x)]||{}).w>0); wpick(bad,Math.min(12,bad.length),key).forEach((x,i)=>it.push(i%2?mkCtx(x,true):mkCtx(x,false)));
   D.CG_Q.forEach((q,i)=>{ if((DB.words["q:"+i]||{}).w>0) it.push(mkCgQ(i)); }); return shuffle(it).slice(0,16); }
- if(mode==="cgstory") return shuffle(D.CG_Q.map((q,i)=>mkCgQ(i)));
+ if(mode==="cgstory") return shuffle(D.CG_Q.map((q,i)=>i)).slice(0,15).map(mkCgQ);
  if(mode==="cgctx"){ wpick(CGW,12,key).forEach((x,i)=>it.push(mkCtx(x,i%2===1))); return it; }
  wpick(CGW,13,key).forEach((x,i)=>it.push(i<4?mkCtx(x,false):i<8?mkCtx(x,true):i<10?mkCgWord(x):mkCtx(x,false)));
  shuffle(D.CG_Q.map((q,i)=>i)).slice(0,3).forEach(i=>it.push(mkCgQ(i))); return shuffle(it); }
 function cgHome(){ const miss=Object.keys(DB.words).some(k=>(k[0]==="c"||k[0]==="q")&&k[1]===":"&&DB.words[k].w>0);
- return `<div class="card"><div class="small mute">The Canterville Ghost · ศัพท์ ${CGW.length} คำจาก glossary ท้ายเล่ม · ข้อสอบที่น้องจำได้: เอาคำไปอยู่ในประโยคใหม่ แล้วถามความหมาย</div>
-  ${seenLine(CGW,x=>"c:"+x.w,"คำ")}
-  <button class="btn main" data-go="cgmix">ฝึกรวม (แนะนำ)<small>16 ข้อ · ความหมายในประโยคใหม่ (ตัวเลือกไทยและอังกฤษ) · เนื้อเรื่อง 3 ข้อ</small></button>
-  <button class="btn" data-go="cgctx">🔎 ความหมายในประโยคใหม่ล้วน<small>12 ข้อ แบบเดียวกับข้อสอบที่น้องเล่า</small></button>
+ return `<div class="card"><div class="small mute">The Canterville Ghost · ข้อสอบถามเรื่องราวในเนื้อเรื่อง เป็นภาษาอังกฤษ มีทั้ง choice และเขียนตอบ</div>
+  <button class="btn main" data-go="cgmix2">ฝึกรวมเนื้อเรื่อง (แนะนำ)<small>choice 12 ข้อ + ตอบแบบเขียน 3 ข้อ · ถาม–ตอบภาษาอังกฤษ แบบข้อสอบ</small></button>
   <button class="btn" data-go="cgsum">📖 อ่านเรื่องย่อภาษาไทย<small>6 บท อ่านก่อนทำข้อเนื้อเรื่อง</small></button>
-  <button class="btn" data-go="cgstory">❓ คำถามเนื้อเรื่อง<small>${D.CG_Q.length} ข้อ</small></button>
+  <button class="btn" data-go="cgstory">❓ choice เนื้อเรื่อง สุ่ม 15 ข้อ<small>จากทั้งหมด ${D.CG_Q.length} ข้อ</small></button>
+  <button class="btn" data-go="cgall">📚 choice เนื้อเรื่องทั้งหมด เรียงตามบท<small>${D.CG_Q.length} ข้อ บทที่ 1 → 6</small></button>
+  <button class="btn" data-go="cgwrite">✍️ ตอบแบบเขียน 8 ข้อ<small>พิมพ์ตอบสั้นๆ แล้วเทียบกับคำตอบตัวอย่าง (มี ${D.CG_W.length} ข้อ)</small></button>
+  <div class="small mute" style="margin-top:8px">ศัพท์ (ไม่ใช่แนวข้อสอบแล้ว ทำได้ถ้ามีเวลา)</div>
+  <button class="btn" data-go="cgmix">ฝึกศัพท์รวม<small>ความหมายในประโยคใหม่</small></button>
   <button class="btn" data-go="cgflash">🃏 บัตรคำ<small>ดูคำ นึกความหมาย แล้วแตะพลิก</small></button>
   ${miss?`<button class="btn" data-go="cgmiss">🔁 ฝึกคำที่เคยพลาด</button>`:""}</div>`; }
 function cgSum(){ app.innerHTML=`<div class="top"><button class="chip" id="quit">← กลับ</button><span class="kind">เรื่องย่อ (เราเล่าเอง)</span></div>`+
@@ -249,12 +319,12 @@ function show(){
  if(it.type==="mc"){ let sel=null;
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ if(b.disabled) return; app.querySelectorAll(".opt").forEach(x=>x.classList.remove("picked")); b.classList.add("picked"); sel=+b.dataset.k; send.disabled=false; });
   send.onclick=()=>{ if(sel===null) return; const ok=sel===0; app.querySelectorAll(".opt").forEach(x=>{ x.disabled=true; if(+x.dataset.k===0) x.classList.add("right"); else if(+x.dataset.k===sel) x.classList.add("wrong"); }); send.remove(); answered(it,ok,it.opts[sel]); };
- } else if(it.type==="free"){ const fr=app.querySelector("#fr"); fr.oninput=()=>send.disabled=fr.value.trim().split(/\s+/).length<4;
+ } else if(it.type==="free"){ const fr=app.querySelector("#fr"); fr.oninput=()=>send.disabled=fr.value.trim().split(/\s+/).length<(it.minw||4);
   send.onclick=()=>{ const v=fr.value.trim(); fr.disabled=true; send.remove(); R.txt.push(v); const sn=(v.match(/[.!?](\s|$)/g)||[]).length;
-   const chk=[["In my opinion",/in my opinion/i.test(v)],["First",/\bfirst\b/i.test(v)],["Second",/\bsecond\b/i.test(v)],["3–4 ประโยค (นับจุด)",sn>=3],["ขึ้นต้นประโยคด้วยตัวใหญ่",/^[A-Z]/.test(v)]];
-   app.querySelector("#fb").innerHTML=`<div class="fb" style="background:var(--tile)"><b>เช็กของตัวเอง</b>${chk.map(([t,ok])=>`<div>${ok?"✅":"⬜"} ${esc(t)}</div>`).join("")}
-    <div style="margin-top:8px"><b>ตัวอย่าง (ความเห็นตรงข้ามก็ได้ ขอให้มีเหตุผล 2 ข้อ)</b><div class="en" style="font-size:18px">${esc(it.sample)}</div></div>
-    <div class="small mute" style="margin-top:6px">ข้อนี้ไม่นับคะแนน สิ่งที่เขียนจะอยู่ในผลที่คัดลอกส่งพ่อ</div></div><button class="btn main" id="next">${R.i+1<R.items.length?"ข้อต่อไป":"ดูสรุป"}</button>`;
+   const chk=it.points?it.points.map(([t,re])=>[t,re.test(v)]).concat([["ขึ้นต้นประโยคด้วยตัวใหญ่ จบด้วยจุด",/^[A-Z]/.test(v)&&/[.!?]$/.test(v)]]):[["In my opinion",/in my opinion/i.test(v)],["First",/\bfirst\b/i.test(v)],["Second",/\bsecond\b/i.test(v)],["3–4 ประโยค (นับจุด)",sn>=3],["ขึ้นต้นประโยคด้วยตัวใหญ่",/^[A-Z]/.test(v)]];
+   app.querySelector("#fb").innerHTML=`<div class="fb" style="background:var(--tile)"><b>${it.points?"ใจความที่ควรมี (แอปดูจากคำ ✅ อาจพลาดได้ เทียบเองด้วย)":"เช็กของตัวเอง"}</b>${chk.map(([t,ok])=>`<div>${ok?"✅":"⬜"} ${esc(t)}</div>`).join("")}
+    <div style="margin-top:8px"><b>${it.points?"คำตอบตัวอย่าง (คำอื่นก็ได้ ขอให้ใจความครบ)":"ตัวอย่าง (ความเห็นตรงข้ามก็ได้ ขอให้มีเหตุผล 2 ข้อ)"}</b><div class="en" style="font-size:18px">${esc(it.sample)}</div>${it.th?`<div class="small mute">${esc(it.th)}</div>`:""}</div>
+    <div class="small mute" style="margin-top:6px">ข้อเขียนไม่นับคะแนน สิ่งที่เขียนจะอยู่ในผลที่คัดลอกส่งพ่อ</div></div><button class="btn main" id="next">${R.i+1<R.items.length?"ข้อต่อไป":"ดูสรุป"}</button>`;
    const nx=app.querySelector("#next"); nx.onclick=()=>{ R.i++; R.i<R.items.length?show():finish(); }; nx.scrollIntoView({behavior:"smooth",block:"nearest"}); }; }
  else { const ty=app.querySelector("#ty"); ty.focus();
   ty.oninput=()=>send.disabled=!ty.value.trim(); ty.onkeydown=e=>{ if(e.key==="Enter"&&ty.value.trim()) send.click(); };
