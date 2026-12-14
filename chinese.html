@@ -366,54 +366,61 @@ function hwWeight(w){ const s=(DB.hw||{})[w.h]; if(!s) return 2; return Math.max
 function hwPick(pool,n){ const out=[], p=pool.slice(); while(out.length<n&&p.length){ const tot=p.reduce((a,w)=>a+hwWeight(w),0); let r=Math.random()*tot, k=0; for(;k<p.length;k++){ r-=hwWeight(p[k]); if(r<=0) break; } out.push(p.splice(Math.min(k,p.length-1),1)[0]); } return out; }
 function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 const HW_GRID=`<svg width="100%" height="100%" viewBox="0 0 100 100" style="position:absolute;inset:0" preserveAspectRatio="none"><g stroke="currentColor" stroke-width="0.4" stroke-dasharray="2 2" opacity=".35"><line x1="0" y1="50" x2="100" y2="50"/><line x1="50" y1="0" x2="50" y2="100"/><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></g><rect x="0.5" y="0.5" width="99" height="99" fill="none" stroke="currentColor" stroke-width="0.8" opacity=".5"/></svg>`;
+/* Free writing (student, 15 Dec 2026): the school exam does not check stroke order, so writing is a free canvas.
+   She writes, taps "ดูเฉลย", the real character appears over her strokes, and she marks herself ✓ / ✗.
+   "เขียนตามเส้นจาง" shows the faint character from the start and is not scored. */
 function hwStart(mode){
- app.innerHTML=`<div class="card">กำลังโหลดลายเส้นตัวอักษร…</div>`;
- loadStrokes().then(()=>{
-  const gs=DB.groups.length?DB.groups:["u10","u11","time","xmas"];
-  let pool=W.filter(w=>gs.includes(w.g)&&[...w.h].every(c=>STROKES[c]));
-  if(mode==="hwmiss") pool=W.filter(w=>((DB.hw||{})[w.h]||{}).w>0&&[...w.h].every(c=>STROKES[c]));
-  const words=mode==="hwmiss"?pool.sort((a,b)=>DB.hw[b.h].w-DB.hw[a.h].w).slice(0,8):hwPick(pool,8);
-  if(!words.length){ home(); return; }
-  R={mode,items:words.map(w=>({w})),i:0,n:words.length,ok:0,miss:[],trace:mode==="hwtrace"}; hwShow();
- }).catch(()=>{ app.innerHTML=`<div class="card">โหลดลายเส้นไม่ได้ ลองต่ออินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่</div><button class="btn" id="home">กลับหน้าแรก</button>`; app.querySelector("#home").onclick=home; });
+ const gs=DB.groups.length?DB.groups:["u10","u11","time","xmas"];
+ let pool=W.filter(w=>gs.includes(w.g));
+ if(mode==="hwmiss") pool=W.filter(w=>((DB.hw||{})[w.h]||{}).w>0);
+ const words=mode==="hwmiss"?pool.sort((a,b)=>DB.hw[b.h].w-DB.hw[a.h].w).slice(0,8):hwPick(pool,8);
+ if(!words.length){ home(); return; }
+ R={mode,items:words.map(w=>({w})),i:0,n:words.length,ok:0,miss:[],trace:mode==="hwtrace"}; hwShow();
 }
 function hwShow(){
- const it=R.items[R.i], w=it.w, chars=[...w.h]; let ci=0, mistakes=0, looked=!!R.trace, writer=null;
- const size=Math.min(320,Math.floor(Math.min(window.innerWidth-64,window.innerHeight*0.45)));
- app.innerHTML=`<div class="top"><button class="snd" id="quit">← ออก</button><span class="kind">คำที่ ${R.i+1}/${R.items.length} · ฝึกเขียน${it.retry?" · ลองอีกครั้ง":""}</span></div>
+ const it=R.items[R.i], w=it.w, chars=[...w.h];
+ const per=chars.length>2?2:chars.length;
+ const size=Math.min(chars.length===1?300:220,Math.floor((Math.min(window.innerWidth,680)-64-(per-1)*10)/per));
+ app.innerHTML=`<div class="top"><button class="snd" id="quit">← ออก</button><span class="kind">คำที่ ${R.i+1}/${R.items.length} · ${R.trace?"เขียนตามเส้นจาง":"เขียนจากความจำ"}${it.retry?" · ลองอีกครั้ง":""}</span></div>
  <div class="bar"><i style="width:${Math.round(Math.min(R.i,R.n)/R.items.length*100)}%"></i></div>
  <div class="card"><div class="mid" style="text-align:center;font-size:26px">${esc(w.t)} ${sndBtn(w.h)}</div>
   <div class="py" style="text-align:center" id="hwpy">${DB.showPy||R.trace?esc(w.p):""}</div>
-  <div style="text-align:center" class="small mute" id="hwstep"></div>
-  <div style="display:flex;justify-content:center;gap:6px;margin:8px 0" id="hwdone"></div>
-  <div style="position:relative;width:${size}px;height:${size}px;margin:6px auto;color:var(--mute);background:var(--card);border-radius:8px;touch-action:none" id="hwbox">${HW_GRID}<div id="hw" style="position:absolute;inset:0"></div></div>
-  <div class="row"><button class="btn" id="look" style="flex:1;text-align:center">💡 ดูวิธีเขียนตัวนี้</button><button class="btn" id="outl" style="flex:1;text-align:center">${R.trace?"ซ่อนเส้นจาง":"เปิดเส้นจาง"}</button></div>
-  <div id="fb"></div></div>`;
+  <div class="small mute" style="text-align:center">เขียน ${chars.length} ตัว · ลำดับขีดไม่ต้องสนใจ เขียนให้รูปตัวอักษรถูกก็พอ</div>
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0" id="boxes">${chars.map((c,k)=>`
+   <div style="position:relative;width:${size}px;height:${size}px;color:var(--mute);background:var(--card);border-radius:8px;touch-action:none">${HW_GRID}
+    <div class="zh ghost" data-k="${k}" style="position:absolute;inset:0;display:${R.trace?"flex":"none"};align-items:center;justify-content:center;font-size:${Math.round(size*0.78)}px;line-height:1;color:var(--acc2);opacity:${R.trace?0.22:0.45};pointer-events:none">${esc(c)}</div>
+    <canvas data-k="${k}" width="${size*2}" height="${size*2}" style="position:absolute;inset:0;width:${size}px;height:${size}px;touch-action:none"></canvas></div>`).join("")}</div>
+  <div class="row"><button class="btn" id="undo" style="flex:1;text-align:center">↩️ ย้อนเส้น</button><button class="btn" id="clr" style="flex:1;text-align:center">🧽 ล้างทั้งหมด</button></div>
+  <div id="fb"><button class="btn main" id="see">${R.trace?"เขียนเสร็จแล้ว":"เขียนเสร็จแล้ว ดูเฉลย"}</button></div></div>`;
  app.querySelector("#quit").onclick=()=>{ if(confirm("ออกจากรอบนี้? (รอบนี้จะไม่ถูกบันทึก)")) home(); };
- let outline=R.trace;
- const doneRow=()=>{ app.querySelector("#hwdone").innerHTML=chars.map((c,k)=>`<span class="zh" style="font-size:30px;min-width:40px;text-align:center;border-bottom:3px solid ${k===ci?"var(--acc2)":"var(--line)"}">${k<ci?esc(c):"&nbsp;"}</span>`).join("");
-  app.querySelector("#hwstep").textContent=chars.length>1&&ci<chars.length?`ตัวที่ ${ci+1} จาก ${chars.length}`:""; };
- const quiz=()=>{ writer.quiz({showHintAfterMisses:3,highlightOnComplete:true,leniency:1.1,
-   onMistake:()=>{ mistakes++; },
-   onComplete:()=>{ ci++; doneRow(); if(ci<chars.length) setTimeout(next,500); else setTimeout(fin,400); } }); };
- const next=()=>{ const el=app.querySelector("#hw"); el.innerHTML="";
-  writer=HanziWriter.create(el,chars[ci],{width:size,height:size,padding:12,showCharacter:false,showOutline:outline,
-   strokeColor:cssv("--ink"),outlineColor:cssv("--line"),drawingColor:cssv("--acc2"),highlightColor:cssv("--ok"),radicalColor:null,drawingWidth:Math.max(18,Math.round(size/14)),
-   charDataLoader:(c,done)=>done(STROKES[c])});
-  quiz(); };
- const fin=()=>{ const ok=mistakes<=2&&!looked; if(!R.trace){ const s=hwStat(w.h); ok?s.r++:s.w++; save(DB); }
+ const ink=cssv("--ink")||"#222", strokes=[];
+ const cvs=[...app.querySelectorAll("canvas")];
+ const redraw=cv=>{ const g=cv.getContext("2d"); g.clearRect(0,0,cv.width,cv.height); g.lineCap="round"; g.lineJoin="round"; g.strokeStyle=ink; g.lineWidth=Math.max(10,cv.width/22);
+  strokes.filter(s=>s.cv===cv).forEach(s=>{ g.beginPath(); s.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); if(s.pts.length===1) g.lineTo(s.pts[0][0]+0.1,s.pts[0][1]); g.stroke(); }); };
+ cvs.forEach(cv=>{ let cur=null;
+  const pt=e=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]; };
+  cv.addEventListener("pointerdown",e=>{ e.preventDefault(); cv.setPointerCapture(e.pointerId); cur={cv,pts:[pt(e)]}; strokes.push(cur); redraw(cv); });
+  cv.addEventListener("pointermove",e=>{ if(!cur) return; e.preventDefault(); cur.pts.push(pt(e)); redraw(cv); });
+  const end=()=>{ cur=null; }; cv.addEventListener("pointerup",end); cv.addEventListener("pointercancel",end); });
+ app.querySelector("#undo").onclick=()=>{ const s=strokes.pop(); if(s) redraw(s.cv); };
+ app.querySelector("#clr").onclick=()=>{ strokes.length=0; cvs.forEach(redraw); };
+ const record=ok=>{ if(!R.trace){ const s=hwStat(w.h); ok?s.r++:s.w++; save(DB); }
   if(!it.retry){ if(ok||R.trace) R.ok++; else R.miss.push({ansZh:w.h,ansPy:w.p,ansTh:w.t}); }
-  app.querySelector("#look").disabled=true; app.querySelector("#outl").disabled=true; app.querySelector("#hwpy").textContent=w.p;
-  const fb=app.querySelector("#fb");
-  fb.innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"✅ เขียนได้เอง":R.trace?"✍️ เขียนตามเส้นครบแล้ว":"เขียนครบแล้ว"}</b> <span class="small">ขีดพลาด ${mistakes} ครั้ง${looked&&!R.trace?" · เปิดดูวิธีเขียนหรือเส้นจาง":""}</span>
-   <div class="ans">${zh(w.h)} ${sndBtn(w.h)}</div><div class="py">${esc(w.p)}</div><div>${esc(w.t)}</div>
-   ${!ok&&!it.retry&&!R.trace?`<div class="small mute" style="margin-top:6px">คำนี้จะกลับมาให้เขียนอีกครั้งท้ายรอบ</div>`:""}</div>
-   <button class="btn main" id="next">${R.i+1<R.items.length?"คำต่อไป":"ดูสรุป"}</button>`;
   if(!ok&&!it.retry&&!R.trace) R.items.push({w,retry:true});
-  bindSay(); const nx=app.querySelector("#next"); nx.onclick=()=>{ R.i++; R.i<R.items.length?hwShow():finish(); }; nx.scrollIntoView({behavior:"smooth",block:"nearest"}); };
- app.querySelector("#look").onclick=()=>{ looked=true; writer.cancelQuiz(); writer.hideCharacter(); writer.animateCharacter({onComplete:()=>{ setTimeout(()=>{ writer.hideCharacter(); quiz(); },600); }}); };
- app.querySelector("#outl").onclick=e=>{ outline=!outline; if(outline) looked=true; e.target.textContent=outline?"ซ่อนเส้นจาง":"เปิดเส้นจาง"; outline?writer.showOutline():writer.hideOutline(); };
- doneRow(); next();
+  R.i++; R.i<R.items.length?hwShow():finish(); };
+ app.querySelector("#see").onclick=()=>{
+  if(!strokes.length&&!R.trace&&!confirm("ยังไม่ได้เขียนเลย จะดูเฉลยเลยไหม")) return;
+  app.querySelectorAll(".ghost").forEach(g=>{ g.style.display="flex"; g.style.opacity="0.45"; });
+  app.querySelector("#hwpy").textContent=w.p; app.querySelector("#undo").disabled=true; app.querySelector("#clr").disabled=true;
+  const fb=app.querySelector("#fb");
+  if(R.trace){ fb.innerHTML=`<div class="fb ok"><div class="ans">${zh(w.h)} ${sndBtn(w.h)}</div><div class="py">${esc(w.p)}</div><div>${esc(w.t)}</div></div><button class="btn main" id="ok">${R.i+1<R.items.length?"คำต่อไป":"ดูสรุป"}</button>`;
+   bindSay(); app.querySelector("#ok").onclick=()=>record(true); return; }
+  fb.innerHTML=`<div class="fb"><div class="small mute">ตัวสีจางคือตัวที่ถูก ซ้อนอยู่บนที่เธอเขียน เทียบดูว่าครบทุกขีด ไม่ขาด ไม่เกิน ส่วนประกอบอยู่ถูกที่ไหม</div>
+   <div class="ans">${zh(w.h)} ${sndBtn(w.h)}</div><div class="py">${esc(w.p)}</div><div>${esc(w.t)}</div></div>
+   <div class="row"><button class="btn" id="ok" style="flex:1;text-align:center">✅ เขียนถูก</button><button class="btn" id="no" style="flex:1;text-align:center">❌ ยังไม่ถูก</button></div>
+   ${!it.retry?`<div class="small mute">ถ้ากด "ยังไม่ถูก" คำนี้จะกลับมาให้เขียนอีกครั้งท้ายรอบ</div>`:""}`;
+  bindSay(); app.querySelector("#ok").onclick=()=>record(true); app.querySelector("#no").onclick=()=>record(false);
+  fb.scrollIntoView({behavior:"smooth",block:"nearest"}); };
 }
 
 /* ---------- screens ---------- */
@@ -432,9 +439,9 @@ function home(){
   <button class="btn" data-go="flash">🃏 บัตรคำ<small>ดูตัวจีน นึกในใจ แล้วแตะพลิกดูความหมาย</small></button>
   ${Object.values(DB.words).some(s=>s.w>0)?`<button class="btn" data-go="miss">🔁 ฝึกคำที่เคยพลาด</button>`:""}
  </div>
- <div class="card"><b>✍️ ฝึกเขียนตัวจีนในแอป</b><div class="small mute">ใช้นิ้วหรือปากกาเขียนในช่องทีละขีด แอปตรวจลำดับและทิศทางของขีด ถ้าขีดผิดจะเด้งกลับ ผิด 3 ครั้งจะใบ้ให้</div>
+ <div class="card"><b>✍️ ฝึกเขียนตัวจีนในแอป</b><div class="small mute">เขียนในช่องด้วยนิ้วหรือปากกา เขียนขีดไหนก่อนก็ได้ (ข้อสอบไม่ตรวจลำดับขีด) เขียนเสร็จกดดูเฉลย ตัวที่ถูกจะซ้อนขึ้นมาให้เทียบ แล้วกดเองว่าถูกหรือไม่</div>
   <button class="btn main" data-go="hw">เขียนจากความจำ<small>ดูความหมาย แล้วเขียนเอง 8 คำ · ใช้คำจากเรื่องที่เลือกไว้ด้านล่าง</small></button>
-  <button class="btn" data-go="hwtrace">เขียนตามเส้นจาง<small>สำหรับคำที่ยังจำไม่ได้ ดูพินอินและเส้นจางได้ ไม่นับคะแนน</small></button>
+  <button class="btn" data-go="hwtrace">เขียนตามเส้นจาง<small>สำหรับคำที่ยังจำไม่ได้ มีตัวจางให้เขียนทับ ไม่นับคะแนน</small></button>
   ${Object.values(DB.hw||{}).some(s=>s.w>0)?`<button class="btn" data-go="hwmiss">🔁 เขียนคำที่เคยเขียนพลาด</button>`:""}
  </div>
  <div class="card"><b>📄 ชุดกระดาษในแอป</b><div class="small mute">ข้อเดียวกับชุดกระดาษที่พ่อให้ ทำในแอปแทนได้ ตรวจให้ทันที</div>
