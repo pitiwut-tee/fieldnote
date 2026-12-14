@@ -229,13 +229,13 @@ function mkCtx(x,en){ const [s,th]=pick(x.s); const form=(s.match(/\*(.+?)\*/)||
   q:`คำที่ขีดเส้นใต้ <b>${esc(form)}</b> หมายถึงข้อไหน`,opts:[en?x.e:thQ(x.t),...cgOthers(x,3,en?"e":"t").map(s=>thQ(s))],ans:`${x.w} = ${x.t}`,why:th,full:"",thopt:!en}; }
 function mkCgWord(x){ return {type:"mc",kind:"คำศัพท์",key:"c:"+x.w,word:x.w,stem:`<div class="big">${esc(x.w)}</div>${sayLine(x.w)}`,q:"คำนี้แปลว่าอะไร",opts:[thQ(x.t),...cgOthers(x,3,"t").map(s=>thQ(s))],ans:`${x.w} = ${x.t}`,why:x.e,thopt:true}; }
 function mkCgQ(i){ const [q,o,th,ch]=D.CG_Q[i]; return {type:"mc",kind:"เนื้อเรื่อง บทที่ "+ch,key:"q:"+i,stem:`<div class="en">${esc(q)}</div>`,q:"เลือกคำตอบที่ถูกตามเรื่อง",opts:o,ans:o[0],why:th}; }
-function mkCgW(i){ const [q,sample,th,pts]=D.CG_W[i]; return {type:"free",kind:"เนื้อเรื่อง ตอบแบบเขียน",key:"w:"+i,stem:`<div class="en">${esc(q)}</div>`,q:"ตอบเป็นภาษาอังกฤษ 1–2 ประโยค",sample,th,points:pts,minw:2}; }
+function mkCgW(i){ const [q,sample,th,pts]=D.CG_W[i]; return {type:"free",kind:"เนื้อเรื่อง ตอบแบบเขียน",key:"cw:"+i,stem:`<div class="en">${esc(q)}</div>`,q:"ตอบเป็นภาษาอังกฤษ 1–2 ประโยค",sample,th,points:pts,minw:2}; }
 function cgRound(mode){ const it=[]; const key=x=>"c:"+x.w;
  if(mode==="cgmix2"){ shuffle(D.CG_Q.map((q,i)=>i)).slice(0,12).forEach(i=>it.push(mkCgQ(i))); const ws=shuffle(D.CG_W.map((q,i)=>i)).slice(0,3); return shuffle(it).concat(ws.map(mkCgW)); }
  if(mode==="cgall") return D.CG_Q.map((q,i)=>i).sort((a,b)=>D.CG_Q[a][3]-D.CG_Q[b][3]).map(mkCgQ);
  if(mode==="cgwrite") return shuffle(D.CG_W.map((q,i)=>i)).slice(0,8).map(mkCgW);
- if(mode==="cgmiss"){ const bad=CGW.filter(x=>(DB.words[key(x)]||{}).w>0); wpick(bad,Math.min(12,bad.length),key).forEach((x,i)=>it.push(i%2?mkCtx(x,true):mkCtx(x,false)));
-  D.CG_Q.forEach((q,i)=>{ if((DB.words["q:"+i]||{}).w>0) it.push(mkCgQ(i)); }); return shuffle(it).slice(0,16); }
+ if(mode==="cgmiss"){ D.CG_Q.forEach((q,i)=>{ if((DB.words["q:"+i]||{}).w>0) it.push(mkCgQ(i)); }); const st=shuffle(it).slice(0,16);
+  const bad=CGW.filter(x=>(DB.words[key(x)]||{}).w>0); wpick(bad,Math.min(16-st.length,bad.length),key).forEach((x,i)=>st.push(i%2?mkCtx(x,true):mkCtx(x,false))); return st; }
  if(mode==="cgstory") return shuffle(D.CG_Q.map((q,i)=>i)).slice(0,15).map(mkCgQ);
  if(mode==="cgctx"){ wpick(CGW,12,key).forEach((x,i)=>it.push(mkCtx(x,i%2===1))); return it; }
  wpick(CGW,13,key).forEach((x,i)=>it.push(i<4?mkCtx(x,false):i<8?mkCtx(x,true):i<10?mkCgWord(x):mkCtx(x,false)));
@@ -250,7 +250,7 @@ function cgHome(){ const miss=Object.keys(DB.words).some(k=>(k[0]==="c"||k[0]===
   <div class="small mute" style="margin-top:8px">ศัพท์ (ไม่ใช่แนวข้อสอบแล้ว ทำได้ถ้ามีเวลา)</div>
   <button class="btn" data-go="cgmix">ฝึกศัพท์รวม<small>ความหมายในประโยคใหม่</small></button>
   <button class="btn" data-go="cgflash">🃏 บัตรคำ<small>ดูคำ นึกความหมาย แล้วแตะพลิก</small></button>
-  ${miss?`<button class="btn" data-go="cgmiss">🔁 ฝึกคำที่เคยพลาด</button>`:""}</div>`; }
+  ${miss?`<button class="btn" data-go="cgmiss">🔁 ทวนข้อที่เคยพลาด</button>`:""}</div>`; }
 function cgSum(){ app.innerHTML=`<div class="top"><button class="chip" id="quit">← กลับ</button><span class="kind">เรื่องย่อ (เราเล่าเอง)</span></div>`+
  D.CG_CH.map(([h,b])=>`<div class="card"><b>${esc(h)}</b><p style="line-height:1.8">${esc(b)}</p></div>`).join("")+`<button class="btn main" id="go">ไปทำคำถามเนื้อเรื่อง</button>`;
  app.querySelector("#quit").onclick=home; app.querySelector("#go").onclick=()=>start("cgstory"); window.scrollTo(0,0); }
