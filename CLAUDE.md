@@ -1183,3 +1183,11 @@ key (they were blind-checked when the PDFs were made); items written in this cha
   `D.CG_Q` 54 MC [q, opts, thai, chapter] and `D.CG_W` 15 written [q, sample, thai, [[point, regex]], chapter]; modes cgmix2
   (12 MC + 3 written, main), cgstory (random 15), cgall (by chapter), cgwrite (8 written). A `free` item with `points` shows key
   points + sample instead of the opinion checklist. Vocabulary modes stay as secondary. Blind check 15 Dec: 54/54 matched.
+- **Tue 15 Dec work read (Drive "3 ส่งงาน", 5 files; our own items: a trend, never readiness).** Math round-2 mock: MC 14/18 in
+  14 min (7 Dec math MC was weaker on the same subtopics); wrong 4 (midpoint 27.5 from 25 + 30), 6 (tallest bar, after writing the
+  cumulative counts), 10 (SSA, picked ม.ด.ม.), 14 (converse taken as true); written: W1 (ก) right, (ข) total of 3 not found; W2 values
+  right, no reasons; W3 only givens; W4–W5 blank; no end time. ค1 ตอนที่ 2: item 4 full proof right; item 3 used "BE = DE (E is the
+  midpoint)" = the thing to prove, no alternate angle. ฝึกเริ่มพิสูจน์: 1 right (ฉ.ด.ด.), 2 stopped before the common angle, 3–4 blank.
+  ค3: item 1 all right; item 2 (ข) averaged the 5 midpoints again (25.5, right 17.5); item 3 range = last − first of the unsorted list.
+  Buddhism sheet MC 9/24 (chant ↔ name, ปัญญา 3, sitting posture). Built "9 ชุดซ่อมคณิต" + "10 ใบเตือนคณิต" (tools/worksheets/fix15.py,
+  blind-checked: all answers matched; fixes: W2 figure added to item 10, step order in the trap box, tick marks) in 16 พุธ (PC + Drive).
