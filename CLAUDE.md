@@ -1205,3 +1205,6 @@ key (they were blind-checked when the PDFs were made); items written in this cha
   Modes: ⚡ 15 words EN→TH and TH→EN (new words first, a wrong item comes back at the end of the round), 🪐 12 fact clues,
   🃏 flashcards with 🔊, missed items; localStorage `isciword.v1`. Distractors never come from a near-synonym group (`SIM`).
   Blind check: 34/34 clues matched; fixes: meteoroid clue (asteroid also fitted), mantle and phases glosses, SIM groups.
+  **Same day 14:40 (her idea, via the father):** 🎯 "ทายคำ": the English word, then ONE shared bank of every Thai meaning (75) +
+  15 Thai science decoys (`DECOY`) as tappable chips, sorted in Thai order; typing Thai letters filters the bank (substring match).
+  Same scoring and end-of-round retry as ⚡. No new questions, so no new blind check (decoys are not any word's meaning).

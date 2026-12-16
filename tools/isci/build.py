@@ -9,6 +9,8 @@ def grp(a):
         if a in v: return k
     raise Exception(a)
 FF = [[q,a,grp(a)] for q,a in F]
+DECOY = ["หลุมดำ","สุริยุปราคา","จันทรุปราคา","แสงเหนือ","ความเร็วแสง","กล้องจุลทรรศน์","ฤดูกาล","แรงเสียดทาน","พลังงานแสงอาทิตย์",
+         "ดาวเทียมสื่อสาร","ปีแสง","ขั้วโลก","เส้นศูนย์สูตร","น้ำขึ้นน้ำลง","คลื่นแม่เหล็กไฟฟ้า"]
 html = r'''<!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ศัพท์วิทย์สากล">
@@ -39,6 +41,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 const W=__W__;
 const F=__F__;
 const G=__G__;
+const DECOY=__D__;
 const SIM=[["satellite","moon"],["orbit","revolution"],["gas giant","Jovian"],["ellipse","elliptical","elongated"],["mass","massive","density","dense"],
  ["debris","remains"],["crater","meteorite","meteor","meteoroid"],["asteroid","dwarf planet","asteroid belt"]];
 const near=(a,b)=>SIM.some(g=>g.includes(a)&&g.includes(b));
@@ -69,6 +72,7 @@ function home(){ const nW=W.filter(w=>seen("w:"+w[0])).length, nF=F.filter((f,i)
  app.innerHTML=`<h1>ศัพท์วิทย์สากล</h1><p class="mute">สอบพฤหัส 17 ธ.ค. · The Solar System + ใครเสนอแบบจำลอง · รอบละ 2–4 นาที คำใหม่มาก่อน ข้อที่ผิดจะกลับมาท้ายรอบ</p>
  <div class="card"><b>👀 เจอแล้ว ${nW}/${W.length} คำ · ข้อดาว/คน ${nF}/${F.length}</b><br><span class="mute">ทำ "ฝึกเร็ว" ซ้ำหลายรอบจนครบทุกคำ แล้วค่อยทำ "ดาวไหน ใครเสนอ"</span></div>
  <button class="btn main" data-go="quick">⚡ ฝึกเร็ว 15 คำ<small style="color:inherit;opacity:.85">อังกฤษ→ไทย และ ไทย→อังกฤษ สลับกัน</small></button>
+ <button class="btn" data-go="guess">🎯 ทายคำ 15 คำ<small>เห็นคำอังกฤษ เลือกคำแปลจากคลังคำไทยทั้งหมด · พิมพ์ตัวอักษรไทยเพื่อกรองได้</small></button>
  <button class="btn" data-go="fact">🪐 ดาวไหน · ใครเสนอ · วัตถุอะไร (12 ข้อ)<small>อ่านคำใบ้ภาษาอังกฤษแบบข้อสอบ แล้วเลือกคำตอบ</small></button>
  <button class="btn" data-go="cards">🃏 บัตรคำ ${W.length} คำ<small>แตะบัตรเพื่อพลิก · 🔊 ฟังเสียง</small></button>
  ${miss?`<button class="btn" data-go="miss">🔁 ข้อที่เคยพลาด (${miss})</button>`:""}
@@ -79,6 +83,7 @@ function home(){ const nW=W.filter(w=>seen("w:"+w[0])).length, nF=F.filter((f,i)
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert("คัดลอกแล้ว ไปวางในแชทให้พ่อได้เลย"),()=>prompt("คัดลอกข้อความนี้",t)); }; }
 function start(m){ let it=[];
  if(m==="cards") return cards(0,shuffle(W.map((w,i)=>i)));
+ if(m==="guess"){ const ks=pick(W.map(w=>"w:"+w[0]),15); R={m,it:ks.map(k=>({i:wi(k.slice(2))})),i:0,ok:0,n:ks.length}; return guess(); }
  if(m==="quick") it=pick(W.map(w=>"w:"+w[0]),15).map((k,j)=>mkWord(wi(k.slice(2)),j%2===0));
  if(m==="fact") it=pick(F.map((f,i)=>"f:"+i),12).map(k=>mkFact(+k.slice(2)));
  if(m==="miss") it=shuffle(Object.keys(DB.w).filter(k=>DB.w[k].w>DB.w[k].r*0.5&&DB.w[k].w>0)).slice(0,15).map((k,j)=>k[0]==="w"?mkWord(wi(k.slice(2)),j%2===0):mkFact(+k.slice(2)));
@@ -93,8 +98,26 @@ function show(){ const x=R.it[R.i]; window.scrollTo(0,0); const opts=shuffle(x.o
   if(!ok && !x.again) R.it.push(Object.assign({},x,{again:true}));
   app.querySelector("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"✅ ถูก":"❌ คำตอบ: <b>"+esc(x.o[0])+"</b>"}${x.after?"<br>"+x.after:""}</div><button class="btn main" id="nx">ต่อไป →</button>`;
   app.querySelector("#nx").onclick=()=>{ R.i++; R.i<R.it.length?show():done(); }; app.querySelector("#nx").scrollIntoView({block:"end",behavior:"smooth"}); }); }
+const BANK=W.map(w=>w[1]).concat(DECOY).sort((a,b)=>a.localeCompare(b,"th"));
+function guess(){ const x=R.it[R.i]; const [en,th,rd]=W[x.i]; window.scrollTo(0,0);
+ app.innerHTML=`<div class="top"><button class="chip" id="q">← ออก</button><span class="mute">${R.i+1}/${R.it.length}${x.again?" · ลองอีกครั้ง":""}</span></div><div class="bar"><i style="width:${Math.round(R.i/R.it.length*100)}%"></i></div>
+ <div class="card"><div class="big">${esc(en)} ${sayBtn(en)}</div><div class="rd">อ่านว่า ${esc(rd)}</div>
+ <input id="flt" placeholder="พิมพ์ตัวอักษรไทยเพื่อกรอง เช่น ดาว" autocomplete="off" style="width:100%;font:inherit;padding:10px 12px;margin:10px 0 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+ <div class="mute" id="cnt"></div><div id="fb"></div><div id="bank"></div></div>`;
+ app.querySelector("#q").onclick=home;
+ const bank=app.querySelector("#bank"), flt=app.querySelector("#flt");
+ const draw=()=>{ const t=flt.value.trim(); const L=BANK.filter(m=>!t||m.includes(t));
+  app.querySelector("#cnt").textContent=t?`พบ ${L.length} คำ`:`คำแปลทั้งหมด ${L.length} คำ (มีคำหลอกปนอยู่)`;
+  bank.innerHTML=L.map(m=>`<button class="opt" data-m="${esc(m)}" style="display:inline-block;width:auto;padding:8px 12px;margin:4px 3px;font-size:17px">${esc(m)}</button>`).join("")||'<p class="mute">ไม่มีคำที่ตรง ลองพิมพ์ใหม่</p>';
+  bank.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>answer(b.dataset.m)); };
+ const answer=m=>{ const ok=m===th; if(!x.again){ const s=st("w:"+en); ok?s.r++:s.w++; if(ok) R.ok++; } save();
+  if(!ok&&!x.again) R.it.push({i:x.i,again:true});
+  bank.innerHTML=""; flt.disabled=true; app.querySelector("#cnt").textContent="";
+  app.querySelector("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"✅ ถูก":"❌ เลือก \""+esc(m)+"\""}<br><b>${esc(en)}</b> = ${esc(th)}</div><button class="btn main" id="nx">ต่อไป →</button>`;
+  app.querySelector("#nx").onclick=()=>{ R.i++; R.i<R.it.length?guess():done(); }; };
+ flt.oninput=draw; draw(); }
 function stamp(){ const d=new Date(); return `${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
-function done(){ DB.last=`${stamp()} ${R.m==="fact"?"ดาว/คน":"ศัพท์"} ถูกรอบแรก ${R.ok}/${R.n}`; save();
+function done(){ DB.last=`${stamp()} ${R.m==="fact"?"ดาว/คน":R.m==="guess"?"ทายคำ":"ศัพท์"} ถูกรอบแรก ${R.ok}/${R.n}`; save();
  app.innerHTML=`<h1>จบรอบ</h1><div class="card"><div class="score">${R.ok}/${R.n}</div><p class="mute" style="text-align:center">ตอบถูกในครั้งแรก · ข้อที่ผิดได้ทำซ้ำท้ายรอบแล้ว</p></div>
  <button class="btn main" id="again">ทำอีกรอบ</button><button class="btn" id="home">กลับหน้าแรก</button>`;
  app.querySelector("#again").onclick=()=>start(R.m); app.querySelector("#home").onclick=home; }
@@ -107,7 +130,7 @@ function cards(i,ord){ const [en,th,rd]=W[ord[i]]; let back=false; window.scroll
  draw(); }
 home();
 </script></body></html>'''
-html = html.replace('__W__', json.dumps(W, ensure_ascii=False)).replace('__F__', json.dumps(FF, ensure_ascii=False)).replace('__G__', json.dumps(G, ensure_ascii=False))
+html = html.replace('__W__', json.dumps(W, ensure_ascii=False)).replace('__F__', json.dumps(FF, ensure_ascii=False)).replace('__G__', json.dumps(G, ensure_ascii=False)).replace('__D__', json.dumps(DECOY, ensure_ascii=False))
 open(__import__('os').path.join(__import__('os').path.dirname(__file__), '../../scienceword.html'), 'w').write(html)
 # blind payloads
 import random; random.seed(5)
