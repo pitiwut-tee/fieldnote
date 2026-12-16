@@ -59,7 +59,7 @@ function home(){ const nW=W.filter(w=>seen("w:"+w[0])).length, nF=F.filter((f,i)
  app.innerHTML=`<h1>ศัพท์วิทย์สากล</h1><p class="mute">สอบพฤหัส 17 ธ.ค. · The Solar System + ใครเสนอแบบจำลอง · รอบละ 2–4 นาที คำใหม่มาก่อน ข้อที่ผิดจะกลับมาท้ายรอบ</p>
  <div class="card"><b>👀 เจอแล้ว ${nW}/${W.length} คำ · ข้อดาว/คน ${nF}/${F.length}</b><br><span class="mute">ทำ "ฝึกเร็ว" ซ้ำหลายรอบจนครบทุกคำ แล้วค่อยทำ "ดาวไหน ใครเสนอ"</span></div>
  <button class="btn main" data-go="quick">⚡ ฝึกเร็ว 15 คำ<small style="color:inherit;opacity:.85">อังกฤษ→ไทย และ ไทย→อังกฤษ สลับกัน</small></button>
- <button class="btn" data-go="guess">🎯 ทายคำ 15 คำ<small>เห็นคำอังกฤษ เลือกคำแปลจากคลังคำไทยทั้งหมด · พิมพ์ตัวอักษรไทยเพื่อกรองได้</small></button>
+ <button class="btn" data-go="guess">🎯 ทายคำ รอบละ 10 คำ<small>เห็นคำอังกฤษ เลือกคำแปลจากคลังคำไทย 13 คำของรอบนั้น (มีคำหลอกปน) · พิมพ์ตัวอักษรไทยเพื่อกรองได้</small></button>
  <button class="btn" data-go="fact">🪐 ดาวไหน · ใครเสนอ · วัตถุอะไร (12 ข้อ)<small>อ่านคำใบ้ภาษาอังกฤษแบบข้อสอบ แล้วเลือกคำตอบ</small></button>
  <button class="btn" data-go="cards">🃏 บัตรคำ ${W.length} คำ<small>แตะบัตรเพื่อพลิก · 🔊 ฟังเสียง</small></button>
  ${miss?`<button class="btn" data-go="miss">🔁 ข้อที่เคยพลาด (${miss})</button>`:""}
@@ -70,7 +70,9 @@ function home(){ const nW=W.filter(w=>seen("w:"+w[0])).length, nF=F.filter((f,i)
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert("คัดลอกแล้ว ไปวางในแชทให้พ่อได้เลย"),()=>prompt("คัดลอกข้อความนี้",t)); }; }
 function start(m){ let it=[];
  if(m==="cards") return cards(0,shuffle(W.map((w,i)=>i)));
- if(m==="guess"){ const ks=pick(W.map(w=>"w:"+w[0]),15); R={m,it:ks.map(k=>({i:wi(k.slice(2))})),i:0,ok:0,n:ks.length}; return guess(); }
+ if(m==="guess"){ const ks=pick(W.map(w=>"w:"+w[0]),10); const its=ks.map(k=>({i:wi(k.slice(2))}));
+  const bank=its.map(x=>W[x.i][1]).concat(shuffle(DECOY).slice(0,3)).sort((a,b)=>a.localeCompare(b,"th"));
+  R={m,it:its,i:0,ok:0,n:ks.length,bank}; return guess(); }
  if(m==="quick") it=pick(W.map(w=>"w:"+w[0]),15).map((k,j)=>mkWord(wi(k.slice(2)),j%2===0));
  if(m==="fact") it=pick(F.map((f,i)=>"f:"+i),12).map(k=>mkFact(+k.slice(2)));
  if(m==="miss") it=shuffle(Object.keys(DB.w).filter(k=>DB.w[k].w>DB.w[k].r*0.5&&DB.w[k].w>0)).slice(0,15).map((k,j)=>k[0]==="w"?mkWord(wi(k.slice(2)),j%2===0):mkFact(+k.slice(2)));
@@ -93,8 +95,8 @@ function guess(){ const x=R.it[R.i]; const [en,th,rd]=W[x.i]; window.scrollTo(0,
  <div class="mute" id="cnt"></div><div id="fb"></div><div id="bank"></div></div>`;
  app.querySelector("#q").onclick=home;
  const bank=app.querySelector("#bank"), flt=app.querySelector("#flt");
- const draw=()=>{ const t=flt.value.trim(); const L=BANK.filter(m=>!t||m.includes(t));
-  app.querySelector("#cnt").textContent=t?`พบ ${L.length} คำ`:`คำแปลทั้งหมด ${L.length} คำ (มีคำหลอกปนอยู่)`;
+ const draw=()=>{ const t=flt.value.trim(); const L=(R.bank||BANK).filter(m=>!t||m.includes(t));
+  app.querySelector("#cnt").textContent=t?`พบ ${L.length} คำ`:`คำแปลของรอบนี้ ${L.length} คำ (คำศัพท์ 10 คำ + คำหลอก 3 คำ)`;
   bank.innerHTML=L.map(m=>`<button class="opt" data-m="${esc(m)}" style="display:inline-block;width:auto;padding:8px 12px;margin:4px 3px;font-size:17px">${esc(m)}</button>`).join("")||'<p class="mute">ไม่มีคำที่ตรง ลองพิมพ์ใหม่</p>';
   bank.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>answer(b.dataset.m)); };
  const answer=m=>{ const ok=m===th; if(!x.again){ const s=st("w:"+en); ok?s.r++:s.w++; if(ok) R.ok++; } save();

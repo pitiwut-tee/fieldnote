@@ -1208,3 +1208,5 @@ key (they were blind-checked when the PDFs were made); items written in this cha
   **Same day 14:40 (her idea, via the father):** 🎯 "ทายคำ": the English word, then ONE shared bank of every Thai meaning (75) +
   15 Thai science decoys (`DECOY`) as tappable chips, sorted in Thai order; typing Thai letters filters the bank (substring match).
   Same scoring and end-of-round retry as ⚡. No new questions, so no new blind check (decoys are not any word's meaning).
+  **15:24 (father: 75 meanings at once was too many):** a guess round is now 10 random words (new first) and its bank is only
+  those 10 meanings + 3 random decoys (13 chips, `R.bank`).
