@@ -109,7 +109,7 @@ function rwRound(mode){ const ws=words(); const S=D.SENT.filter(s=>DB.units.incl
 /* ---------- item makers: English 4 ---------- */
 function mkVerb(v){ const [b,v2,v3,th]=v; const ask=Math.random()<0.55?3:2; const ans=ask===3?v3:v2;
  return {type:"spell",kind:"กริยา 3 ช่อง",key:"v:"+b,stem:`<div class="big">${esc(b)}</div><div class="th" style="text-align:center">${esc(th)}</div>`,q:`พิมพ์ <b>${ask===3?"ช่อง 3 (Past Participle)":"ช่อง 2 (Past Simple)"}</b> ของคำนี้`,ok:ans.split("/"),ans:`${b} → ${v2} → ${v3}`}; }
-function mkG(g){ return {type:"mc",kind:D.G4GROUPS[g.g],key:"g:"+g.id,stem:`<div class="en">${esc(g.q).replace("___","<span class='gap'>&nbsp;?&nbsp;</span>")}</div>`,q:g.th?`<span class="th">${esc(g.th)}</span>`:"เลือกคำตอบที่ถูก",opts:g.o,ans:g.o[0],why:g.why,full:g.q.includes("___")?g.q.replace("___",g.o[0]):""}; }
+function mkG(g){ return {type:"mc",kind:"เลือกคำที่ถูก",grp:D.G4GROUPS[g.g],key:"g:"+g.id,stem:`<div class="en">${esc(g.q).replace("___","<span class='gap'>&nbsp;?&nbsp;</span>")}</div>`,q:g.th?`<span class="th">${esc(g.th)}</span>`:"เลือกคำตอบที่ถูก",opts:g.o,ans:g.o[0],why:(g.g==="mixt"?"":"เรื่อง: "+D.G4GROUPS[g.g]+" · ")+g.why,full:g.q.includes("___")?g.q.replace("___",g.o[0]):""}; }
 function g4Round(mode){ const it=[];
  if(mode==="verbs"){ wpick(D.VERBS,12,v=>"v:"+v[0]).forEach(v=>it.push(mkVerb(v))); return it; }
  const G=D.G4.filter(g=>DB.g4.includes(g.g));
@@ -344,7 +344,7 @@ function answered(it,ok,got){
 function stamp(){ const d=new Date(); return d.getDate()+"/"+(d.getMonth()+1)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
 function finish(){
  const min=Math.round((Date.now()-R.t0)/60000);
- const rec={d:stamp(),mode:MODE_NAME[R.mode]||R.mode,n:R.n,ok:R.ok,min,miss:R.miss.map(m=>({a:m.it.ans,got:m.got,k:m.it.kind}))}; if(R.txt.length) rec.txt=R.txt;
+ const rec={d:stamp(),mode:MODE_NAME[R.mode]||R.mode,n:R.n,ok:R.ok,min,miss:R.miss.map(m=>({a:m.it.ans,got:m.got,k:m.it.grp||m.it.kind}))}; if(R.txt.length) rec.txt=R.txt;
  DB.sessions.push(rec); DB.sessions=DB.sessions.slice(-40); save(DB);
  app.innerHTML=`<h1>จบรอบแล้ว</h1><div class="card"><div class="score">${R.ok}/${R.n}</div><div class="mute" style="text-align:center">ข้อที่ถูกตั้งแต่ครั้งแรก · ${min} นาที</div></div>
  ${R.miss.length?`<div class="card"><b>ทวนอีกนิด</b><table class="miss">${R.miss.map(m=>`<tr><td><b>${esc(m.it.ans)}</b>${m.it.word?` ${sndEn(m.it.word)}`:""}${m.it.full?`<br><span class="small">${esc(m.it.full)}</span>`:""}</td><td class="small mute">ตอบ: ${esc(m.got)}</td></tr>`).join("")}</table></div>`:`<div class="card">ถูกทุกข้อตั้งแต่ครั้งแรก</div>`}

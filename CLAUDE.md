@@ -1191,3 +1191,6 @@ key (they were blind-checked when the PDFs were made); items written in this cha
   ค3: item 1 all right; item 2 (ข) averaged the 5 midpoints again (25.5, right 17.5); item 3 range = last − first of the unsorted list.
   Buddhism sheet MC 9/24 (chant ↔ name, ปัญญา 3, sitting posture). Built "9 ชุดซ่อมคณิต" + "10 ใบเตือนคณิต" (tools/worksheets/fix15.py,
   blind-checked: all answers matched; fixes: W2 figure added to item 10, step order in the trap box, tick marks) in 16 พุธ (PC + Drive).
+- **english.html tense items no longer name the tense in the header (father, 16 Dec 13:17: it gave the answer away).** `mkG` kind is
+  "เลือกคำที่ถูก"; the group goes to `grp` (result records) and to the explanation after answering ("เรื่อง: …"). Rule for every
+  practice page: the header above a question may say the item TYPE, never the rule or topic that decides the answer.
