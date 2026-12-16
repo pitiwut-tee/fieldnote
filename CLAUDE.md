@@ -1199,3 +1199,9 @@ key (they were blind-checked when the PDFs were made); items written in this cha
   (school format, model table + self-check) in 5 sections (central values/range, grouped tables, parallel lines, congruence,
   reasoning); ⚠️ tags quote her real slips of 7–15 Dec; "ในห้องสอบ" tips on the key-ideas page (match the answer-sheet box to the
   item number: in the 15 Dec mock she knew MC 4–14 but marked wrong boxes, father 16 Dec). Blind check: 27/27 matched; 3 wording fixes.
+- **scienceword.html, "ศัพท์วิทย์สากล" (father, 16 Dec 14:35; exam Thu 17 10:35):** fast vocabulary drill for the English-medium
+  science subject (Basic Science Unit 3 The Solar System + who proposed each model), built by `tools/isci/build.py` from
+  `tools/isci/words.py` (75 words with a rough Thai reading, 34 English fact clues → planet / dwarf planet / person / object).
+  Modes: ⚡ 15 words EN→TH and TH→EN (new words first, a wrong item comes back at the end of the round), 🪐 12 fact clues,
+  🃏 flashcards with 🔊, missed items; localStorage `isciword.v1`. Distractors never come from a near-synonym group (`SIM`).
+  Blind check: 34/34 clues matched; fixes: meteoroid clue (asteroid also fitted), mantle and phases glosses, SIM groups.
